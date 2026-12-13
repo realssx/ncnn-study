@@ -9,12 +9,13 @@
 - `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
 - `results/` — 实验数据（CSV + 原始输出）
 
-## 上游贡献（进行中）
+## 上游贡献
 
-| 分支 | 内容 | 状态 |
+| PR | 内容 | 状态 |
 |---|---|---|
-| `fix/crop-outc-7285` | Crop 单输入 outc 缺省空输出修复 + 回归测试 | 本地全绿，待提交 |
-| `fix/nms-docstring-7242` | python nms() docstring 参数修正 | 待提交 |
+| [#7416](https://github.com/Tencent/ncnn/pull/7416) | Crop 单输入 outc 缺省空输出修复 + 回归测试（issue #7285） | 已提交，等待 review |
+| [#7417](https://github.com/Tencent/ncnn/pull/7417) | benchncnn_llm 在 CRLF 参数下 int8 基准崩溃修复（Windows 专属） | 已提交，等待 review |
+| [#7418](https://github.com/Tencent/ncnn/pull/7418) | python nms() docstring 参数修正（issue #7242） | 已提交，等待 review |
 
 ## 实验规程（沿用上学期）
 
