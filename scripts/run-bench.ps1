@@ -12,7 +12,7 @@ param(
     [int]$MaxWaitMin = 10          # cooldown wait limit (minutes)
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 if ($GpuDevice -ge 0) {
     $benchDir = "D:\tools\ncnn-src\build-vulkan\benchmark"
