@@ -48,16 +48,27 @@ $startTemp = if ($GpuDevice -ge 0) { Get-GpuTemp } else { -1 }
 $output = & $exe $Runs $Threads 0 $GpuDevice 0 2>&1
 $output | Out-File $rawFile -Append -Encoding utf8
 
-# append to CSV (model, backend, min_ms, max_ms, avg_ms, start_temp_c, timestamp)
+# append to CSV (vision format: model, backend, min_ms, max_ms, avg_ms, start_temp_c, timestamp)
 $csv = "D:\caozuoxitong\ncnn-study\results\benchmark.csv"
 if (-not (Test-Path $csv)) {
     "model,backend,min_ms,max_ms,avg_ms,start_temp_c,timestamp" | Out-File $csv -Encoding utf8
 }
+# LLM format: model, backend, prefill_tps, decode_tps, start_temp_c, timestamp
+$csvLlm = "D:\caozuoxitong\ncnn-study\results\benchmark-llm.csv"
+if (-not (Test-Path $csvLlm)) {
+    "model,backend,prefill_tps,decode_tps,start_temp_c,timestamp" | Out-File $csvLlm -Encoding utf8
+}
 $backend = if ($GpuDevice -ge 0) { "Vulkan" } else { "CPU" }
+$llmRows = 0
 foreach ($line in $output) {
     if ($line -match '^\s*(\S+)\s+min =\s*([\d.]+)\s+max =\s*([\d.]+)\s+avg =\s*([\d.]+)') {
         $row = "{0},{1},{2},{3},{4},{5},{6}" -f $Matches[1], $backend, $Matches[2], $Matches[3], $Matches[4], $startTemp, $stamp
         $row | Out-File $csv -Append -Encoding utf8
     }
+    elseif ($line -match '^\s*(\S+)\s+([\d.]+)\s+([\d.]+)\s*$') {
+        $row = "{0},{1},{2},{3},{4},{5}" -f $Matches[1], $backend, $Matches[2], $Matches[3], $startTemp, $stamp
+        $row | Out-File $csvLlm -Append -Encoding utf8
+        $llmRows++
+    }
 }
-Write-Host "done: $rawFile ; CSV appended"
+Write-Host "done: $rawFile ; CSV appended (llm rows: $llmRows)"
