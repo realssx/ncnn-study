@@ -14,7 +14,7 @@
 | PR | 内容 | 状态 |
 |---|---|---|
 | [#7416](https://github.com/Tencent/ncnn/pull/7416) | Crop 单输入 outc 缺省空输出修复 + 回归测试（issue #7285） | 已提交，等待 review |
-| [#7417](https://github.com/Tencent/ncnn/pull/7417) | benchncnn_llm 在 CRLF 参数下 int8 基准崩溃修复（Windows 专属） | 已提交，等待 review |
+| [#7417](https://github.com/Tencent/ncnn/pull/7417) | benchncnn_llm 在 CRLF 参数下 int8 基准崩溃修复（Windows 专属） | ✅ 已合并（nihui，2026-12-15） |
 | [#7418](https://github.com/Tencent/ncnn/pull/7418) | python nms() docstring 参数修正（issue #7242） | 已提交，等待 review |
 
 ## 实验规程（沿用上学期）
