@@ -1,0 +1,15 @@
+{
+  "schema": "gen_samples_v1",
+  "model_dir": "D:\\tools\\ncnn-models\\qwen3_0.6b",
+  "backend": "cpu",
+  "threads": 8,
+  "decoding": "greedy do_sample=0, repetition_penalty=1.0, max_new_tokens=48",
+  "prompt_format": "Qwen chat template (<|im_start|>user ... assistant)",
+  "load_seconds": 6.64281,
+  "total_seconds": 42.3619,
+  "samples": [
+    {"prompt": "What is the capital of France? Answer in one short sentence. /no_think", "output": "<think>\n\n</think>\n\nThe capital of France is Paris.", "gen_seconds": 7.03774},
+    {"prompt": "Compute 17 * 23. Give only the final number. /no_think", "output": "<think>\n\n</think>\n\n17 × 23 = 391.  \n**Final answer:** 391.", "gen_seconds": 16.0387},
+    {"prompt": "用一句话解释为什么笔记本长时间运行推理会变慢。 /no_think", "output": "<think>\n\n</think>\n\n笔记本长时间运行推理会变慢，因为持续的计算需求会增加硬件的负担，导致性能下降。", "gen_seconds": 16.4987}
+  ]
+}

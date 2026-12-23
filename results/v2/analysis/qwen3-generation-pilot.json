@@ -1,0 +1,53 @@
+{
+  "schema": "qwen3_generation_pilot_v1",
+  "protocol": {
+    "decoding": "greedy do_sample=0, repetition_penalty=1.0, max_new_tokens=48",
+    "prompt_format": "Qwen chat template (<|im_start|>user ... assistant)",
+    "threads": 8,
+    "prompts": "accuracy/gen_prompts_v1.txt",
+    "note": "/no_think appended to each prompt; raw output includes empty <think> tags"
+  },
+  "samples": [
+    {
+      "index": 1,
+      "prompt": "What is the capital of France? Answer in one short sentence. /no_think",
+      "fp32_output": "<think>\n\n</think>\n\nThe capital of France is Paris.",
+      "int8_output": "<think>\n\n</think>\n\nThe capital of France is Paris.",
+      "fp32_answer": "The capital of France is Paris.",
+      "int8_answer": "The capital of France is Paris.",
+      "exact_answer_match": true,
+      "char_similarity": 1.0,
+      "fp32_gen_seconds": 7.03774,
+      "int8_gen_seconds": 6.1361
+    },
+    {
+      "index": 2,
+      "prompt": "Compute 17 * 23. Give only the final number. /no_think",
+      "fp32_output": "<think>\n\n</think>\n\n17 × 23 = 391.  \n**Final answer:** 391.",
+      "int8_output": "<think>\n\n</think>\n\n17 × 23 = 391.  \n**Final answer:** 391.",
+      "fp32_answer": "17 × 23 = 391.  \n**Final answer:** 391.",
+      "int8_answer": "17 × 23 = 391.  \n**Final answer:** 391.",
+      "exact_answer_match": true,
+      "char_similarity": 1.0,
+      "fp32_gen_seconds": 16.0387,
+      "int8_gen_seconds": 13.6363
+    },
+    {
+      "index": 3,
+      "prompt": "用一句话解释为什么笔记本长时间运行推理会变慢。 /no_think",
+      "fp32_output": "<think>\n\n</think>\n\n笔记本长时间运行推理会变慢，因为持续的计算需求会增加硬件的负担，导致性能下降。",
+      "int8_output": "<think>\n\n</think>\n\n长时间运行推理会使笔记本电脑的性能下降，因为处理器需要持续处理大量计算任务。",
+      "fp32_answer": "笔记本长时间运行推理会变慢，因为持续的计算需求会增加硬件的负担，导致性能下降。",
+      "int8_answer": "长时间运行推理会使笔记本电脑的性能下降，因为处理器需要持续处理大量计算任务。",
+      "exact_answer_match": false,
+      "char_similarity": 0.36363636363636365,
+      "fp32_gen_seconds": 16.4987,
+      "int8_gen_seconds": 12.108
+    }
+  ],
+  "caveats": [
+    "Only 3 hand-written prompts; qualitative pilot, not an accuracy benchmark.",
+    "No repeated sampling/other temperatures; greedy max_new_tokens=48; no explicit termination flag recorded.",
+    "Text differences in 1/3 prompts do not imply degradation; both answers are semantically similar and plausible."
+  ]
+}

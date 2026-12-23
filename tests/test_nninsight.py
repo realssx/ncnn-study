@@ -250,6 +250,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("<svg", text)
         for needle in ("+14.62%", "3.17942", "2.77392", "68.833029", "69.207260", "13/20", "15/20", "single_valid_option_only", "insufficient_evidence", "REJECTED.md"):
             self.assertIn(needle, text)
+        self.assertIn("The capital of France is Paris.", text)
         self.assertNotIn("100%%", text)
 
 

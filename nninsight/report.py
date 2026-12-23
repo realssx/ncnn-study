@@ -55,6 +55,7 @@ def generate_report(root, out_path):
     rs = _load(an / "resnet18-vk-thermal-comparison.json")
     qp = _load(an / "qwen3-int8-ppl-pilot.json")
     qt = _load(an / "qwen3-task-accuracy-pilot.json")
+    qg = _load(an / "qwen3-generation-pilot.json")
     ev = _load(root / "evidence" / "evidence_pack_v1.json")
     adv_v = _load(an / "advisor_demo_vgg16_real.json")
     adv_q = _load(an / "advisor_demo_qwen3_real.json")
@@ -209,6 +210,12 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     p = qt["paired"]
     add('<p class="muted">差值 int8−fp32：<b>%+.1f 个百分点</b>；配对 both_correct=%d、both_wrong=%d、fp32_only=%d、int8_only=%d（%s）；McNemar 精确双侧 p=%.3f。<b>不能说 int8 更准，也不能说任务准确率无损</b>：20题小样本/差2题不显著/区间重叠。</p>' % (
         qt["delta_accuracy_pp"], len(p["both_correct"]), len(p["both_wrong"]), len(p["fp32_only_correct"]), len(p["int8_only_correct"]), _e("、".join(p["int8_only_correct"])), p["mcnemar_exact_two_sided_p"]))
+    add('<h3>生成样例（3条提示，greedy，定性只看）</h3>')
+    gen_rows = []
+    for r in qg.get("samples", []):
+        gen_rows.append([_e(r["index"]), _e(r["prompt"]), _e(r["fp32_answer"]), _e(r["int8_answer"]), ("是" if r["exact_answer_match"] else "否") + " / 相似度%.2f" % r["char_similarity"]])
+    add(_table(["#", "提示", "fp32 答案（去空think）", "int8 答案（去空think）", "一致?"], gen_rows))
+    add('<p class="muted">前2条答案完全一致（Paris；17×23=391，均答对）；第3条中文解释语义相同但措辞不同。只有3条手写提示、未重复采样/未记录显式结束标志；<b>不能把措辞差异当质量下降</b>，也不是准确率基准。</p>')
     add('<p class="tag">来源：<code>results/v2/analysis/qwen3-int8-ppl-pilot.{md,json}</code>、<code>qwen3-task-accuracy-pilot.{md,json}</code>；原始 run：<code>results/v2/20261223-ppl-qwen3-*</code>、<code>20261223-task-qwen3-*</code>。</p></section>')
 
     # audit / limitations

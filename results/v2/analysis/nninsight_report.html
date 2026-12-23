@@ -27,7 +27,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 </style></head><body><div class="wrap">
 <header><h1>nninsight · 热稳态评测与配置选型报告</h1>
 <div class="sub">热约束下消费级笔记本 ncnn 多后端推理的热稳态评测与配置选型系统</div>
-<div class="meta">生成时间：2026-12-23 21:15 ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>
+<div class="meta">生成时间：2026-12-23 21:21 ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>
 <div class="cards">
 <div class="card"><div class="num">+14.62%</div><div class="lab">vgg16 Vulkan 热稳态均值延迟偏差（冷 2.774 → 热 3.179 ms，n=5/5）</div></div>
 <div class="card"><div class="num">+0.5437% / −0.0921%</div><div class="lab">qwen3 int8 PPL 相对变化（seq512 / seq128；小语料，方向不一致）</div></div>
@@ -285,6 +285,22 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <tr><td>int8_block64</td><td>15/20</td><td>75.0%</td><td>53.1%–88.8%</td><td>31.49</td></tr>
 </tbody></table>
 <p class="muted">差值 int8−fp32：<b>+10.0 个百分点</b>；配对 both_correct=13、both_wrong=5、fp32_only=0、int8_only=2（en_lang_01、zh_sci_01）；McNemar 精确双侧 p=0.500。<b>不能说 int8 更准，也不能说任务准确率无损</b>：20题小样本/差2题不显著/区间重叠。</p>
+<h3>生成样例（3条提示，greedy，定性只看）</h3>
+<table class="">
+<thead><tr>
+<th>#</th>
+<th>提示</th>
+<th>fp32 答案（去空think）</th>
+<th>int8 答案（去空think）</th>
+<th>一致?</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>What is the capital of France? Answer in one short sentence. /no_think</td><td>The capital of France is Paris.</td><td>The capital of France is Paris.</td><td>是 / 相似度1.00</td></tr>
+<tr><td>2</td><td>Compute 17 * 23. Give only the final number. /no_think</td><td>17 × 23 = 391.  
+**Final answer:** 391.</td><td>17 × 23 = 391.  
+**Final answer:** 391.</td><td>是 / 相似度1.00</td></tr>
+<tr><td>3</td><td>用一句话解释为什么笔记本长时间运行推理会变慢。 /no_think</td><td>笔记本长时间运行推理会变慢，因为持续的计算需求会增加硬件的负担，导致性能下降。</td><td>长时间运行推理会使笔记本电脑的性能下降，因为处理器需要持续处理大量计算任务。</td><td>否 / 相似度0.36</td></tr>
+</tbody></table>
+<p class="muted">前2条答案完全一致（Paris；17×23=391，均答对）；第3条中文解释语义相同但措辞不同。只有3条手写提示、未重复采样/未记录显式结束标志；<b>不能把措辞差异当质量下降</b>，也不是准确率基准。</p>
 <p class="tag">来源：<code>results/v2/analysis/qwen3-int8-ppl-pilot.{md,json}</code>、<code>qwen3-task-accuracy-pilot.{md,json}</code>；原始 run：<code>results/v2/20261223-ppl-qwen3-*</code>、<code>20261223-task-qwen3-*</code>。</p></section>
 <section id="limits"><h2>7　证据审计、局限与下一步</h2>
 <p><b>自动 ingest 排除的稳态 run（保留不删）：</b></p><ul>

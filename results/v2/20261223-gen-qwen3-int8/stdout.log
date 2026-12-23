@@ -1,0 +1,33 @@
+[ncnn_llm_gpt] Vulkan disabled, using CPU only
+Loading model from D:\tools\ncnn-models\qwen3_0.6b_int8
+  decoder param: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_decoder.ncnn.param
+  decoder bin: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_decoder.ncnn.bin
+  embed param: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_embed_token.ncnn.param
+  embed bin: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_embed_token.ncnn.bin
+  proj_out param: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_proj_out.ncnn.param
+  proj_out bin: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_embed_token.ncnn.bin
+PROMPT: What is the capital of France? Answer in one short sentence. /no_think
+OUTPUT: <think>
+
+</think>
+
+The capital of France is Paris.
+GEN_SECONDS: 6.136
+---
+PROMPT: Compute 17 * 23. Give only the final number. /no_think
+OUTPUT: <think>
+
+</think>
+
+17 × 23 = 391.  
+**Final answer:** 391.
+GEN_SECONDS: 13.636
+---
+PROMPT: 用一句话解释为什么笔记本长时间运行推理会变慢。 /no_think
+OUTPUT: <think>
+
+</think>
+
+长时间运行推理会使笔记本电脑的性能下降，因为处理器需要持续处理大量计算任务。
+GEN_SECONDS: 12.108
+---

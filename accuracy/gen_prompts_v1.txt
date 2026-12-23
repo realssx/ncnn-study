@@ -1,0 +1,4 @@
+# One user prompt per line; lines starting with # are ignored.
+What is the capital of France? Answer in one short sentence. /no_think
+Compute 17 * 23. Give only the final number. /no_think
+用一句话解释为什么笔记本长时间运行推理会变慢。 /no_think
