@@ -6,9 +6,22 @@
 ## 目录
 
 - `docs/01-环境搭建.md` — Windows + MSVC + Ninja 双后端构建实录（含国内网络绕行）
+- `docs/04-实验协议v1.md` — 实验问题、变量、冷机/热稳态定义、遥测字段与排除规则
 - `docs/03-开源作品赛项目宪章.md` — 作品赛题目、交付物、创新点、里程碑与验收标准
 - `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
 - `results/` — 实验数据（CSV + 原始输出）
+
+## nninsight 采集器（v0.1）
+
+纯 Python 标准库，无第三方依赖。每条运行保存 `manifest.json`、未混合 shell 报错的 `stdout.log`/`stderr.log`、以及 1 Hz GPU 遥测 `telemetry.csv`（温度/功耗/利用率/图形与显存频率/显存/clock event reasons）。
+
+```powershell
+python -m nninsight doctor
+python -m nninsight collect --outdir results/v2 --run-id demo --interval 1.0 -- <benchmark command>
+python -m unittest discover -s tests -p "test_nninsight.py" -v
+```
+
+注意：现有 `results/benchmark*.csv` 是旧脚本的冷机探索基线；正式数据放 `results/v2/<run_id>/`。
 
 ## 上游贡献
 

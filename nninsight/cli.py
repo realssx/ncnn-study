@@ -1,0 +1,58 @@
+"""Command line entry point for nninsight."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import __version__
+from .collector import run_and_record
+from .parse import parse_run_dir
+from .telemetry import TelemetryUnavailable, query_gpu
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="nninsight", description="Reproducible ncnn inference measurement with GPU telemetry.")
+    parser.add_argument("--version", action="version", version="nninsight " + __version__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("doctor", help="print one nvidia-smi telemetry sample")
+    collect = sub.add_parser("collect", help="run a benchmark command and record stdout/stderr/telemetry")
+    collect.add_argument("--outdir", default="results/v2", help="directory that receives one subfolder per run")
+    collect.add_argument("--run-id", default=None)
+    collect.add_argument("--interval", type=float, default=1.0, help="telemetry sampling interval in seconds")
+    collect.add_argument("--timeout-s", type=float, default=None)
+    collect.add_argument("bench_cmd", nargs=argparse.REMAINDER, help="command after '--'")
+    parse = sub.add_parser("parse", help="parse stdout/stderr of an existing run into parsed.csv")
+    parse.add_argument("run_dir")
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "doctor":
+        try:
+            sample = query_gpu()
+        except TelemetryUnavailable as exc:
+            print("nvidia-smi unavailable: %s" % exc, file=sys.stderr)
+            return 1
+        print(json.dumps(sample, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "collect":
+        command = list(args.bench_cmd)
+        if command and command[0] == "--":
+            command = command[1:]
+        if not command:
+            print("collect: missing command after '--'", file=sys.stderr)
+            return 2
+        manifest = run_and_record(command, Path(args.outdir), run_id=args.run_id, interval_s=args.interval, timeout_s=args.timeout_s)
+        print(json.dumps({"run_id": manifest["run_id"], "exit_code": manifest["exit_code"], "duration_s": manifest["duration_s"], "telemetry": manifest["telemetry"]}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "parse":
+        info = parse_run_dir(Path(args.run_dir))
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return 0 if info["kind"] != "unknown" else 1
+
+    return 2
