@@ -18,6 +18,7 @@
 ```powershell
 python -m nninsight doctor
 python -m nninsight collect --outdir results/v2 --run-id demo --interval 1.0 -- <benchmark command>
+python -m nninsight analyze --out-prefix results/v2/analysis/demo --run-dir results/v2/demo ...
 python -m unittest discover -s tests -p "test_nninsight.py" -v
 ```
 

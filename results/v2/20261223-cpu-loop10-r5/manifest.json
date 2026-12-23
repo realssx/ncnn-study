@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1",
+  "protocol_version": "1.0",
+  "run_id": "20261223-cpu-loop10-r5",
+  "started_at_utc": "2026-12-23T09:46:03.090Z",
+  "finished_at_utc": "2026-12-23T09:46:11.683Z",
+  "duration_s": 8.593,
+  "command": [
+    "D:\\tools\\ncnn-src\\build-cpu\\benchmark\\benchncnn.exe",
+    "10",
+    "8",
+    "0",
+    "-1",
+    "0"
+  ],
+  "cwd": "D:\\caozuoxitong\\ncnn-study",
+  "exit_code": 0,
+  "timed_out": false,
+  "error": null,
+  "host": {
+    "hostname": "LAPTOP-G21DF2AN",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.14"
+  },
+  "telemetry": {
+    "method": "nvidia-smi",
+    "interval_s": 1.0,
+    "samples": 10,
+    "errors": 0,
+    "last_error": null,
+    "gpu_index": 0,
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_driver": null,
+    "temp_c_min": 66.0,
+    "temp_c_max": 66.0,
+    "power_w_min": 12.39,
+    "power_w_max": 12.46,
+    "first_sample": {
+      "run_id": "20261223-cpu-loop10-r5",
+      "t_s": 0.047,
+      "wall_time_utc": "2026-12-23T09:46:03.142Z",
+      "gpu_index": 0,
+      "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "gpu_temp_c": 66.0,
+      "gpu_power_w": 12.42,
+      "gpu_util_pct": 21.0,
+      "gpu_clock_graphics_mhz": 915.0,
+      "gpu_clock_memory_mhz": 6001.0,
+      "gpu_mem_used_mb": 1068.0,
+      "clock_event_reasons_hex": "0x0000000000000001"
+    },
+    "last_sample": {
+      "run_id": "20261223-cpu-loop10-r5",
+      "t_s": 8.593,
+      "wall_time_utc": "2026-12-23T09:46:11.681Z",
+      "gpu_index": 0,
+      "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "gpu_temp_c": 66.0,
+      "gpu_power_w": 12.42,
+      "gpu_util_pct": 21.0,
+      "gpu_clock_graphics_mhz": 915.0,
+      "gpu_clock_memory_mhz": 6001.0,
+      "gpu_mem_used_mb": 1068.0,
+      "clock_event_reasons_hex": "0x0000000000000001"
+    }
+  },
+  "files": {
+    "stdout": "stdout.log",
+    "stderr": "stderr.log",
+    "telemetry": "telemetry.csv"
+  },
+  "notes": {},
+  "parsed": {
+    "kind": "vision",
+    "rows": 35,
+    "params": {
+      "loop_count": 10,
+      "num_threads": 8,
+      "powersave": 0,
+      "gpu_device": -1,
+      "cooling_down": 0
+    },
+    "file": "parsed.csv",
+    "columns": [
+      "model",
+      "min_ms",
+      "max_ms",
+      "avg_ms"
+    ]
+  }
+}

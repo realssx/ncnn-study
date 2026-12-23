@@ -1,0 +1,40 @@
+loop_count = 10
+num_threads = 8
+powersave = 0
+gpu_device = -1
+cooling_down = 0
+          squeezenet  min =    2.51  max =    3.27  avg =    2.89
+     squeezenet_int8  min =    2.07  max =    3.04  avg =    2.31
+           mobilenet  min =    3.32  max =    4.69  avg =    4.17
+      mobilenet_int8  min =    1.65  max =    3.46  avg =    2.35
+        mobilenet_v2  min =    3.11  max =    4.13  avg =    3.63
+        mobilenet_v3  min =    2.30  max =    3.59  avg =    3.08
+          shufflenet  min =    2.33  max =    2.94  avg =    2.73
+       shufflenet_v2  min =    2.40  max =    3.00  avg =    2.60
+             mnasnet  min =    2.68  max =    4.49  avg =    3.34
+     proxylessnasnet  min =    3.09  max =    5.27  avg =    3.84
+     efficientnet_b0  min =    5.65  max =    7.03  avg =    6.20
+   efficientnetv2_b0  min =    5.88  max =    8.19  avg =    7.42
+        regnety_400m  min =    6.48  max =    7.86  avg =    7.07
+           blazeface  min =    0.77  max =    1.14  avg =    0.84
+           googlenet  min =    8.53  max =   10.30  avg =    9.54
+      googlenet_int8  min =    6.81  max =    7.55  avg =    7.03
+            resnet18  min =    6.95  max =    9.18  avg =    7.78
+       resnet18_int8  min =    4.96  max =    8.28  avg =    5.89
+             alexnet  min =    6.34  max =    7.43  avg =    6.91
+               vgg16  min =   42.82  max =   46.64  avg =   44.56
+          vgg16_int8  min =   29.78  max =   33.82  avg =   31.70
+            resnet50  min =   16.72  max =   20.29  avg =   18.89
+       resnet50_int8  min =    9.87  max =   12.68  avg =   11.44
+      squeezenet_ssd  min =   10.43  max =   12.56  avg =   11.67
+ squeezenet_ssd_int8  min =    9.11  max =   10.40  avg =    9.84
+       mobilenet_ssd  min =   10.35  max =   12.45  avg =   11.27
+  mobilenet_ssd_int8  min =    7.39  max =    8.90  avg =    8.09
+      mobilenet_yolo  min =   18.88  max =   23.75  avg =   21.60
+  mobilenetv2_yolov3  min =   12.94  max =   15.09  avg =   14.05
+         yolov4-tiny  min =   17.36  max =   18.89  avg =   18.27
+           nanodet_m  min =    6.22  max =    7.52  avg =    6.71
+    yolo-fastest-1.1  min =    2.65  max =    3.29  avg =    2.95
+      yolo-fastestv2  min =    3.41  max =    4.03  avg =    3.77
+  vision_transformer  min =   75.73  max =   82.22  avg =   79.03
+          FastestDet  min =    3.20  max =    3.68  avg =    3.39

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from nninsight.collector import run_and_record
 from nninsight.parse import parse_benchmark_text
+from nninsight.analyze import _describe
 from nninsight.telemetry import TELEMETRY_COLUMNS, parse_gpu_sample
 
 
@@ -94,6 +95,17 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(kind, "llm")
         self.assertEqual([r["model"] for r in rows], ["hunyuan_0.5b", "qwen3_0.6b_int8g32"])
         self.assertAlmostEqual(rows[1]["decode_tps"], 15.77)
+
+
+class StatsTests(unittest.TestCase):
+    def test_describe(self):
+        s = _describe([2.0, 4.0])
+        self.assertEqual(s["n"], 2)
+        self.assertAlmostEqual(s["mean"], 3.0)
+        self.assertAlmostEqual(s["sd"], 1.41421356, places=5)
+        self.assertAlmostEqual(s["cv_pct"], 47.140452, places=3)
+        self.assertEqual(s["min"], 2.0)
+        self.assertEqual(s["max"], 4.0)
 
 
 if __name__ == "__main__":

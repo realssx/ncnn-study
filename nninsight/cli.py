@@ -8,6 +8,7 @@ from pathlib import Path
 from . import __version__
 from .collector import run_and_record
 from .parse import parse_run_dir
+from .analyze import summarize_run_dirs, write_summary
 from .telemetry import TelemetryUnavailable, query_gpu
 
 
@@ -25,6 +26,9 @@ def build_parser() -> argparse.ArgumentParser:
     collect.add_argument("bench_cmd", nargs=argparse.REMAINDER, help="command after '--'")
     parse = sub.add_parser("parse", help="parse stdout/stderr of an existing run into parsed.csv")
     parse.add_argument("run_dir")
+    analyze = sub.add_parser("analyze", help="summarize repeatability across parsed runs")
+    analyze.add_argument("--run-dir", action="append", required=True)
+    analyze.add_argument("--out-prefix", required=True, help="path without suffix for CSV/MD outputs")
     return parser
 
 
@@ -54,5 +58,14 @@ def main(argv=None) -> int:
         info = parse_run_dir(Path(args.run_dir))
         print(json.dumps(info, ensure_ascii=False, indent=2))
         return 0 if info["kind"] != "unknown" else 1
+
+    if args.command == "analyze":
+        kind, metrics = summarize_run_dirs([Path(p) for p in args.run_dir])
+        if kind == "unknown":
+            print("analyze: no parsed runs", file=sys.stderr)
+            return 1
+        written = write_summary(kind, metrics, Path(args.out_prefix))
+        print(json.dumps({"kind": kind, "runs": len(args.run_dir), "outputs": [str(p) for p in written]}, ensure_ascii=False, indent=2))
+        return 0
 
     return 2
