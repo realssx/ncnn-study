@@ -18,6 +18,27 @@ LLM_RE = re.compile(r"^\s*(\S+)\s+([\d.]+)\s+([\d.]+)\s*$")
 PARAM_RE = re.compile(r"^\s*(loop_count|num_threads|powersave|gpu_device|cooling_down)\s*=\s*(-?\d+)\s*$")
 
 
+def parse_runner_summary(text: str) -> Dict[str, object]:
+    """Parse the ``NSUM key=value ...`` line emitted by nninsight_runner."""
+    for line in text.splitlines():
+        if not line.startswith("NSUM "):
+            continue
+        out: Dict[str, object] = {}
+        for token in line.split()[1:]:
+            if "=" not in token:
+                continue
+            key, raw = token.split("=", 1)
+            try:
+                out[key] = int(raw)
+            except ValueError:
+                try:
+                    out[key] = float(raw)
+                except ValueError:
+                    out[key] = raw
+        return out
+    return {}
+
+
 def parse_benchmark_text(text: str) -> Tuple[str, List[Dict[str, object]], Dict[str, int]]:
     """Detect and parse a benchmark table.
 
@@ -78,6 +99,9 @@ def parse_run_dir(run_dir: Path) -> Dict[str, object]:
             text += path.read_text(encoding="utf-8", errors="replace") + "\n"
     kind, rows, params = parse_benchmark_text(text)
     parsed_info: Dict[str, object] = {"kind": kind, "rows": len(rows), "params": params}
+    runner_summary = parse_runner_summary(text)
+    if runner_summary:
+        parsed_info["runner_summary"] = runner_summary
     if rows:
         out_csv = run_dir / "parsed.csv"
         columns = list(rows[0].keys())

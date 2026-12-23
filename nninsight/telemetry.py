@@ -159,6 +159,15 @@ class TelemetryRecorder:
             for row in rows:
                 writer.writerow({key: ("" if row.get(key) is None else row.get(key)) for key in TELEMETRY_COLUMNS})
 
+    @property
+    def last_temp_c(self):
+        with self._lock:
+            for row in reversed(self.rows):
+                value = row.get("gpu_temp_c")
+                if isinstance(value, (int, float)):
+                    return float(value)
+        return None
+
     def start(self) -> None:
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self._t0 = time.monotonic()

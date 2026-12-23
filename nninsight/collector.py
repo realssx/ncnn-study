@@ -27,6 +27,7 @@ def run_and_record(
     cwd: Optional[Path] = None,
     interval_s: float = 1.0,
     timeout_s: Optional[float] = None,
+    max_temp_c: Optional[float] = None,
     query=query_gpu,
     notes: Optional[Dict[str, object]] = None,
 ) -> Dict[str, object]:
@@ -48,6 +49,7 @@ def run_and_record(
     t0 = time.monotonic()
     exit_code = None
     timed_out = False
+    safety_aborted = False
     error = None
 
     recorder.start()
@@ -55,12 +57,22 @@ def run_and_record(
         with stdout_path.open("wb") as stdout_fh, stderr_path.open("wb") as stderr_fh:
             try:
                 proc = subprocess.Popen(command, cwd=str(cwd) if cwd else None, stdout=stdout_fh, stderr=stderr_fh)
-                try:
-                    exit_code = proc.wait(timeout=timeout_s)
-                except subprocess.TimeoutExpired:
-                    timed_out = True
-                    proc.kill()
-                    exit_code = proc.wait()
+                deadline = (time.monotonic() + timeout_s) if timeout_s is not None else None
+                # Poll so a hot GPU can be stopped between telemetry samples. The
+                # recorder samples at interval_s; killing the child leaves all
+                # evidence in place and is reported in manifest.safety.
+                while proc.poll() is None:
+                    temp = recorder.last_temp_c
+                    if max_temp_c is not None and max_temp_c > 0 and temp is not None and temp >= max_temp_c:
+                        safety_aborted = True
+                        proc.kill()
+                        break
+                    if deadline is not None and time.monotonic() >= deadline:
+                        timed_out = True
+                        proc.kill()
+                        break
+                    time.sleep(0.2)
+                exit_code = proc.wait()
             except OSError as exc:
                 error = str(exc)
     finally:
@@ -68,6 +80,13 @@ def run_and_record(
 
     duration_s = round(time.monotonic() - t0, 3)
     telemetry = recorder.summary()
+    temp_exceeded = max_temp_c is not None and max_temp_c > 0 and telemetry["temp_c_max"] is not None and telemetry["temp_c_max"] >= max_temp_c
+    safety = {
+        "max_temp_c": max_temp_c,
+        "aborted": safety_aborted,
+        "temp_exceeded": bool(temp_exceeded),
+        "peak_temp_c": telemetry.get("temp_c_max"),
+    }
     manifest = {
         "schema_version": "0.1",
         "protocol_version": "1.0",
@@ -80,6 +99,7 @@ def run_and_record(
         "exit_code": exit_code,
         "timed_out": timed_out,
         "error": error,
+        "safety": safety,
         "host": {
             "hostname": socket.gethostname(),
             "platform": platform.platform(),

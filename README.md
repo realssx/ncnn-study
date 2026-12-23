@@ -24,6 +24,8 @@ python -m unittest discover -s tests -p "test_nninsight.py" -v
 
 注意：现有 `results/benchmark*.csv` 是旧脚本的冷机探索基线；正式数据放 `results/v2/<run_id>/`。
 
+`runner/` 提供单模型 C++ benchmark（同一 Vulkan-enabled ncnn 构建同时跑 CPU/Vulkan），支持 `--warmup-sec` / `--measure-sec` 做热稳态测量；构建与用法见 `runner/README.md`。
+
 ## 上游贡献
 
 | PR | 内容 | 状态 |

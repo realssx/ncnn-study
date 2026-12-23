@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from nninsight.collector import run_and_record
-from nninsight.parse import parse_benchmark_text
+from nninsight.parse import parse_benchmark_text, parse_runner_summary
 from nninsight.analyze import _describe
 from nninsight.telemetry import TELEMETRY_COLUMNS, parse_gpu_sample
 
@@ -72,6 +72,36 @@ class CollectorTests(unittest.TestCase):
             saved = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["run_id"], "unit-test-run")
 
+    def test_temperature_guard_aborts(self):
+        def hot_query():
+            return {
+                "gpu_index": 0,
+                "gpu_name": "Fake GPU",
+                "driver_version": "1.0",
+                "gpu_temp_c": 90.0,
+                "gpu_power_w": 10.0,
+                "gpu_util_pct": 99.0,
+                "gpu_clock_graphics_mhz": 900.0,
+                "gpu_clock_memory_mhz": 5000.0,
+                "gpu_mem_used_mb": 100.0,
+                "clock_event_reasons_hex": "0x20",
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t0 = time.monotonic()
+            manifest = run_and_record(
+                [sys.executable, "-c", "import time; time.sleep(10)"],
+                Path(tmp),
+                run_id="unit-test-hot",
+                interval_s=0.05,
+                max_temp_c=85.0,
+                query=hot_query,
+            )
+            elapsed = time.monotonic() - t0
+            self.assertTrue(manifest["safety"]["aborted"])
+            self.assertTrue(manifest["safety"]["temp_exceeded"])
+            self.assertLess(elapsed, 5.0)
+
 
 class ParseTests(unittest.TestCase):
     def test_vision_table(self):
@@ -95,6 +125,14 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(kind, "llm")
         self.assertEqual([r["model"] for r in rows], ["hunyuan_0.5b", "qwen3_0.6b_int8g32"])
         self.assertAlmostEqual(rows[1]["decode_tps"], 15.77)
+
+    def test_runner_summary(self):
+        text = "NSUM model=vgg16 backend=vulkan threads=8 warmup=10 warmup_sec=120.0 measure_sec=60.0 count=18440 mean_ms=3.2521 min_ms=2.6020 max_ms=5.2690 sd_ms=0.4448 p50_ms=3.1910\n"
+        s = parse_runner_summary(text)
+        self.assertEqual(s["model"], "vgg16")
+        self.assertEqual(s["count"], 18440)
+        self.assertAlmostEqual(s["mean_ms"], 3.2521)
+        self.assertAlmostEqual(s["p50_ms"], 3.1910)
 
 
 class StatsTests(unittest.TestCase):

@@ -1,0 +1,6 @@
+run_id,t_s,wall_time_utc,gpu_index,gpu_name,gpu_temp_c,gpu_power_w,gpu_util_pct,gpu_clock_graphics_mhz,gpu_clock_memory_mhz,gpu_mem_used_mb,clock_event_reasons_hex
+20261223-pilot-vgg16-vulkan-cold-warm300-l500,0.047,2026-12-23T09:56:49.251Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,60.0,5.02,36.0,210.0,405.0,1160.0,0x0000000000000001
+20261223-pilot-vgg16-vulkan-cold-warm300-l500,1.109,2026-12-23T09:56:50.312Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,62.0,15.68,7.0,1890.0,8201.0,1301.0,0x0000000000000001
+20261223-pilot-vgg16-vulkan-cold-warm300-l500,2.188,2026-12-23T09:56:51.394Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,64.0,26.03,88.0,1890.0,8201.0,1655.0,0x0000000000000001
+20261223-pilot-vgg16-vulkan-cold-warm300-l500,3.25,2026-12-23T09:56:52.457Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,70.0,60.51,87.0,2700.0,8201.0,1651.0,0x0000000000000000
+20261223-pilot-vgg16-vulkan-cold-warm300-l500,4.109,2026-12-23T09:56:53.313Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,71.0,63.55,87.0,2700.0,8201.0,1162.0,0x0000000000000000

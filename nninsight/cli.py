@@ -23,6 +23,8 @@ def build_parser() -> argparse.ArgumentParser:
     collect.add_argument("--run-id", default=None)
     collect.add_argument("--interval", type=float, default=1.0, help="telemetry sampling interval in seconds")
     collect.add_argument("--timeout-s", type=float, default=None)
+    collect.add_argument("--max-temp-c", type=float, default=89.0, help="hard safety limit: kill the run when GPU reaches this temperature; <=0 disables")
+    collect.add_argument("--note", action="append", default=[], help="extra manifest metadata key=value; repeatable")
     collect.add_argument("bench_cmd", nargs=argparse.REMAINDER, help="command after '--'")
     parse = sub.add_parser("parse", help="parse stdout/stderr of an existing run into parsed.csv")
     parse.add_argument("run_dir")
@@ -50,8 +52,15 @@ def main(argv=None) -> int:
         if not command:
             print("collect: missing command after '--'", file=sys.stderr)
             return 2
-        manifest = run_and_record(command, Path(args.outdir), run_id=args.run_id, interval_s=args.interval, timeout_s=args.timeout_s)
-        print(json.dumps({"run_id": manifest["run_id"], "exit_code": manifest["exit_code"], "duration_s": manifest["duration_s"], "telemetry": manifest["telemetry"]}, ensure_ascii=False, indent=2))
+        notes = {}
+        for item in args.note:
+            if "=" not in item:
+                print("collect: --note must be key=value", file=sys.stderr)
+                return 2
+            key, value = item.split("=", 1)
+            notes[key] = value
+        manifest = run_and_record(command, Path(args.outdir), run_id=args.run_id, interval_s=args.interval, timeout_s=args.timeout_s, max_temp_c=args.max_temp_c, notes=notes)
+        print(json.dumps({"run_id": manifest["run_id"], "exit_code": manifest["exit_code"], "duration_s": manifest["duration_s"], "safety": manifest["safety"], "telemetry": manifest["telemetry"]}, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "parse":

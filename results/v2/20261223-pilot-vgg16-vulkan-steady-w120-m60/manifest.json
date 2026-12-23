@@ -1,0 +1,114 @@
+{
+  "schema_version": "0.1",
+  "protocol_version": "1.0",
+  "run_id": "20261223-pilot-vgg16-vulkan-steady-w120-m60",
+  "started_at_utc": "2026-12-23T09:50:15.471Z",
+  "finished_at_utc": "2026-12-23T09:53:17.337Z",
+  "duration_s": 181.875,
+  "command": [
+    ".\\\\runner\\\\build\\\\nninsight_runner.exe",
+    "--model",
+    "vgg16",
+    "--backend",
+    "vulkan",
+    "--threads",
+    "8",
+    "--warmup",
+    "10",
+    "--warmup-sec",
+    "120",
+    "--measure-sec",
+    "60"
+  ],
+  "cwd": "D:\\caozuoxitong\\ncnn-study",
+  "exit_code": 0,
+  "timed_out": false,
+  "error": null,
+  "host": {
+    "hostname": "LAPTOP-G21DF2AN",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.14"
+  },
+  "telemetry": {
+    "method": "nvidia-smi",
+    "interval_s": 1.0,
+    "samples": 172,
+    "errors": 0,
+    "last_error": null,
+    "gpu_index": 0,
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_driver": null,
+    "temp_c_min": 61.0,
+    "temp_c_max": 87.0,
+    "power_w_min": 11.96,
+    "power_w_max": 72.39,
+    "first_sample": {
+      "run_id": "20261223-pilot-vgg16-vulkan-steady-w120-m60",
+      "t_s": 0.047,
+      "wall_time_utc": "2026-12-23T09:50:15.516Z",
+      "gpu_index": 0,
+      "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "gpu_temp_c": 61.0,
+      "gpu_power_w": 11.96,
+      "gpu_util_pct": 19.0,
+      "gpu_clock_graphics_mhz": 915.0,
+      "gpu_clock_memory_mhz": 6001.0,
+      "gpu_mem_used_mb": 1097.0,
+      "clock_event_reasons_hex": "0x0000000000000001"
+    },
+    "last_sample": {
+      "run_id": "20261223-pilot-vgg16-vulkan-steady-w120-m60",
+      "t_s": 181.875,
+      "wall_time_utc": "2026-12-23T09:53:17.336Z",
+      "gpu_index": 0,
+      "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "gpu_temp_c": 86.0,
+      "gpu_power_w": 60.51,
+      "gpu_util_pct": 87.0,
+      "gpu_clock_graphics_mhz": 2400.0,
+      "gpu_clock_memory_mhz": 8201.0,
+      "gpu_mem_used_mb": 1146.0,
+      "clock_event_reasons_hex": "0x0000000000000020"
+    }
+  },
+  "files": {
+    "stdout": "stdout.log",
+    "stderr": "stderr.log",
+    "telemetry": "telemetry.csv"
+  },
+  "notes": {
+    "phase": "steady",
+    "soak_sec": "120",
+    "measure_sec": "60",
+    "model": "vgg16",
+    "backend": "vulkan",
+    "gpu_device": "0",
+    "note": "continuous load; measured window last 60s"
+  },
+  "parsed": {
+    "kind": "vision",
+    "rows": 1,
+    "params": {},
+    "runner_summary": {
+      "model": "vgg16",
+      "backend": "vulkan",
+      "threads": 8,
+      "warmup": 10,
+      "warmup_sec": 120.0,
+      "measure_sec": 60.0,
+      "count": 18440,
+      "mean_ms": 3.2521,
+      "min_ms": 2.602,
+      "max_ms": 5.269,
+      "sd_ms": 0.4448,
+      "p50_ms": 3.191
+    },
+    "file": "parsed.csv",
+    "columns": [
+      "model",
+      "min_ms",
+      "max_ms",
+      "avg_ms"
+    ]
+  }
+}

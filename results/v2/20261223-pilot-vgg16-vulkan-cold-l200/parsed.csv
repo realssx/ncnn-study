@@ -1,0 +1,2 @@
+run_id,model,min_ms,max_ms,avg_ms
+20261223-pilot-vgg16-vulkan-cold-l200,vgg16,2.77,8.62,4.16
