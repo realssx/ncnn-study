@@ -1,16 +1,40 @@
 {
   "schema": "evidence_pack_v1",
-  "generated_from": [
-    "vgg16-vk-thermal-comparison.json",
-    "resnet18-vk-thermal-comparison.json",
-    "qwen3-int8-ppl-pilot.json"
-  ],
-  "notes": [
-    "Candidates with status pending/exploratory require more evidence before ranking.",
-    "Only steady-state latency evidence counts for valid candidates; old cold-only baseline is not used.",
-    "qwen3 accuracy is PPL only on a small self-authored 348-token corpus, not task accuracy."
-  ],
+  "generated_by": "nninsight.evidence.build_evidence_pack",
+  "rules": {
+    "max_start_temp_c": 66.0,
+    "min_valid_n": 5,
+    "steady_only": true,
+    "exclude_profile_kind": true
+  },
   "candidates": [
+    {
+      "id": "resnet18/vulkan/fp32/t8",
+      "model": "resnet18",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "exploratory",
+      "steady": {
+        "n_runs": 3,
+        "mean_ms": 1.2706,
+        "p50_ms": 1.1926666666666668,
+        "sd_ms": 0.05570430863048205,
+        "cv_pct": 4.38409480800268,
+        "p50_sd_ms": 0.0757451868657892,
+        "peak_temp_c": 84.53448275862068,
+        "throttled_runs": 0,
+        "total_runs": 3,
+        "run_ids": [
+          "20261223-resnet18-vk-steady-r1",
+          "20261223-resnet18-vk2-steady-r1",
+          "20261223-resnet18-vk2-steady-r2"
+        ],
+        "source": "auto-ingested from results/v2 manifests (phase=steady, exit=0, pre_temp<=66.0C)"
+      },
+      "accuracy": null,
+      "notes": "Auto-ingested 3 valid steady runs; excluded/confounded runs are in the ingest audit."
+    },
     {
       "id": "vgg16/vulkan/fp32/t8",
       "model": "vgg16",
@@ -24,7 +48,8 @@
         "p50_ms": 3.128,
         "sd_ms": 0.18579245678982775,
         "cv_pct": 5.8435959008192615,
-        "peak_temp_c": 86.79,
+        "p50_sd_ms": 0.19113346122539615,
+        "peak_temp_c": 86.78947368421052,
         "throttled_runs": 5,
         "total_runs": 5,
         "run_ids": [
@@ -34,11 +59,86 @@
           "20261223-vgg16-vk3-steady-r1",
           "20261223-vgg16-vk4-steady-r1"
         ],
-        "source": "results/v2/analysis/vgg16-vk-thermal-comparison.json",
-        "protocol": "v2: 5 cold + 5 steady; steady=warmup120s+measure60s"
+        "source": "auto-ingested from results/v2 manifests (phase=steady, exit=0, pre_temp<=66.0C)"
       },
       "accuracy": null,
-      "notes": "Only config with 5 valid thermal-steady repeats. Cold mean 2.77392ms vs steady mean 3.17942ms (+14.62%)."
+      "notes": "Auto-ingested 5 valid steady runs; excluded/confounded runs are in the ingest audit."
+    },
+    {
+      "id": "qwen3_0.6b/cpu/fp32/t8",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "steady": null,
+      "accuracy": {
+        "metric": "PPL",
+        "ppl": 68.833029,
+        "reference_ppl": 68.833029,
+        "delta_pct": 0.0,
+        "seq_len": 512,
+        "predicted_tokens": 347,
+        "corpus_tokens": 348,
+        "evidence_quality": "pilot_small_authored_corpus",
+        "context_probes": [
+          {
+            "seq_len": 128,
+            "ppl": 93.375107,
+            "reference_ppl": 93.375107,
+            "delta_pct": 0.0,
+            "predicted_tokens": 345,
+            "run_id": "20261223-ppl-qwen3-fp32-s128"
+          },
+          {
+            "seq_len": 512,
+            "ppl": 68.833029,
+            "reference_ppl": 68.833029,
+            "delta_pct": 0.0,
+            "predicted_tokens": 347,
+            "run_id": "20261223-ppl-qwen3-fp32"
+          }
+        ]
+      },
+      "notes": "PPL from 2 run(s); no steady-state latency evidence."
+    },
+    {
+      "id": "qwen3_0.6b/cpu/int8_block64/t8",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "int8_block64",
+      "threads": 8,
+      "status": "pending",
+      "steady": null,
+      "accuracy": {
+        "metric": "PPL",
+        "ppl": 69.20726,
+        "reference_ppl": 68.833029,
+        "delta_pct": 0.5436794013525148,
+        "seq_len": 512,
+        "predicted_tokens": 347,
+        "corpus_tokens": 348,
+        "evidence_quality": "pilot_small_authored_corpus",
+        "context_probes": [
+          {
+            "seq_len": 128,
+            "ppl": 93.289075,
+            "reference_ppl": 93.375107,
+            "delta_pct": -0.09213590512940906,
+            "predicted_tokens": 345,
+            "run_id": "20261223-ppl-qwen3-int8-s128"
+          },
+          {
+            "seq_len": 512,
+            "ppl": 69.20726,
+            "reference_ppl": 68.833029,
+            "delta_pct": 0.5436794013525148,
+            "predicted_tokens": 347,
+            "run_id": "20261223-ppl-qwen3-int8"
+          }
+        ]
+      },
+      "notes": "PPL from 2 run(s); no steady-state latency evidence."
     },
     {
       "id": "vgg16/cpu/fp32/t8",
@@ -63,33 +163,6 @@
       "notes": "No thermal-steady int8 measurement; accuracy delta unmeasured."
     },
     {
-      "id": "resnet18/vulkan/fp32/t8",
-      "model": "resnet18",
-      "backend": "vulkan",
-      "precision": "fp32",
-      "threads": 8,
-      "status": "exploratory",
-      "steady": {
-        "n_runs": 3,
-        "mean_ms": 1.2706,
-        "p50_ms": 1.1926666666666668,
-        "sd_ms": 0.05570430863048205,
-        "cv_pct": 4.38409480800268,
-        "peak_temp_c": 84.53,
-        "throttled_runs": 0,
-        "total_runs": 3,
-        "run_ids": [
-          "20261223-resnet18-vk-steady-r1",
-          "20261223-resnet18-vk2-steady-r1",
-          "20261223-resnet18-vk2-steady-r2"
-        ],
-        "source": "results/v2/analysis/resnet18-vk-thermal-comparison.json",
-        "protocol": "pilot: 3 cold + 3 usable steady (start66C); n<5; one steady has 138ms outlier"
-      },
-      "accuracy": null,
-      "notes": "No 0x20 in steady runs; mean +13.40% but mechanism unresolved; confounded initial steady runs excluded."
-    },
-    {
       "id": "resnet18/cpu/fp32/t8",
       "model": "resnet18",
       "backend": "cpu",
@@ -99,66 +172,210 @@
       "steady": null,
       "accuracy": null,
       "notes": "No thermal-steady CPU measurement."
-    },
-    {
-      "id": "qwen3_0.6b/cpu/fp32/t8",
-      "model": "qwen3_0.6b",
-      "backend": "cpu",
-      "precision": "fp32",
-      "threads": 8,
-      "status": "pending",
-      "steady": null,
-      "accuracy": {
-        "metric": "PPL",
-        "ppl": 68.833029,
-        "reference_ppl": 68.833029,
-        "delta_pct": 0.0,
-        "seq_len": 512,
-        "predicted_tokens": 347,
-        "corpus_tokens": 348,
-        "evidence_quality": "pilot_small_authored_corpus"
-      },
-      "notes": "PPL reference on 348-token authored corpus; no steady-state latency measurement."
-    },
-    {
-      "id": "qwen3_0.6b/cpu/int8_block64/t8",
-      "model": "qwen3_0.6b",
-      "backend": "cpu",
-      "precision": "int8_block64",
-      "threads": 8,
-      "status": "pending",
-      "steady": null,
-      "accuracy": {
-        "metric": "PPL",
-        "ppl": 69.20726,
-        "reference_ppl": 68.833029,
-        "delta_pct": 0.5436794013525148,
-        "seq_len": 512,
-        "predicted_tokens": 347,
-        "corpus_tokens": 348,
-        "evidence_quality": "pilot_small_authored_corpus"
-      },
-      "notes": "Actual downloaded int8 model is block_size=64 minmax (not int8g32/int8g128). PPL delta +0.5437% on tiny corpus; no steady-state latency."
-    },
-    {
-      "id": "qwen3_0.6b/cpu/int8_block64_alt_context",
-      "model": "qwen3_0.6b",
-      "backend": "cpu",
-      "precision": "int8_block64",
-      "threads": 8,
-      "status": "pending",
-      "steady": null,
-      "accuracy": {
-        "metric": "PPL",
-        "ppl": 93.289075,
-        "reference_ppl": 93.375107,
-        "delta_pct": -0.09213590512940906,
-        "seq_len": 128,
-        "predicted_tokens": 345,
-        "corpus_tokens": 348,
-        "evidence_quality": "pilot_small_authored_corpus"
-      },
-      "notes": "Same small corpus with seq_len=128 (3 windows) for context-sensitivity check. No steady-state latency."
     }
-  ]
+  ],
+  "ingest_audit": {
+    "steady": [
+      {
+        "run_id": "20261223-pilot-vgg16-vulkan-steady-w120-m60",
+        "model": "vgg16",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 3.2521,
+        "p50_ms": 3.191,
+        "sd_ms": 0.4448,
+        "pre_temp_c": 61.0,
+        "pre_temp_source": "telemetry_first_sample",
+        "last60_temp_c": 86.36842105263158,
+        "last60_power_w": 62.953508771929826,
+        "first_0x20_t_s": 106.25,
+        "included": true,
+        "reasons": []
+      },
+      {
+        "run_id": "20261223-resnet18-vk-steady-r1",
+        "model": "resnet18",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 1.2698,
+        "p50_ms": 1.216,
+        "sd_ms": 0.2041,
+        "pre_temp_c": 66.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 81.14035087719299,
+        "last60_power_w": 42.4159649122807,
+        "first_0x20_t_s": null,
+        "included": true,
+        "reasons": []
+      },
+      {
+        "run_id": "20261223-resnet18-vk-steady-r2",
+        "model": "resnet18",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 1.3154,
+        "p50_ms": 1.226,
+        "sd_ms": 0.2753,
+        "pre_temp_c": 72.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 84.82456140350877,
+        "last60_power_w": 47.030701754385966,
+        "first_0x20_t_s": null,
+        "included": false,
+        "reasons": [
+          "start_temp_confounded(72.0C>66.0C)"
+        ]
+      },
+      {
+        "run_id": "20261223-resnet18-vk-steady-r3",
+        "model": "resnet18",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 1.341,
+        "p50_ms": 1.259,
+        "sd_ms": 0.2878,
+        "pre_temp_c": 74.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 85.05357142857143,
+        "last60_power_w": 46.93125,
+        "first_0x20_t_s": null,
+        "included": false,
+        "reasons": [
+          "start_temp_confounded(74.0C>66.0C)"
+        ]
+      },
+      {
+        "run_id": "20261223-resnet18-vk2-steady-r1",
+        "model": "resnet18",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 1.3267,
+        "p50_ms": 1.254,
+        "sd_ms": 0.9608,
+        "pre_temp_c": 66.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 83.625,
+        "last60_power_w": 44.84178571428571,
+        "first_0x20_t_s": null,
+        "included": true,
+        "reasons": []
+      },
+      {
+        "run_id": "20261223-resnet18-vk2-steady-r2",
+        "model": "resnet18",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 1.2153,
+        "p50_ms": 1.108,
+        "sd_ms": 0.2447,
+        "pre_temp_c": 66.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 84.53448275862068,
+        "last60_power_w": 47.74551724137932,
+        "first_0x20_t_s": null,
+        "included": true,
+        "reasons": []
+      },
+      {
+        "run_id": "20261223-vgg16-vk-steady-r1",
+        "model": "vgg16",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 2.9947,
+        "p50_ms": 2.989,
+        "sd_ms": 0.2478,
+        "pre_temp_c": 60.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 86.36842105263158,
+        "last60_power_w": 61.797543859649124,
+        "first_0x20_t_s": 108.515,
+        "included": true,
+        "reasons": []
+      },
+      {
+        "run_id": "20261223-vgg16-vk2-steady-r1",
+        "model": "vgg16",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 2.9696,
+        "p50_ms": 2.874,
+        "sd_ms": 0.243,
+        "pre_temp_c": 60.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 86.50877192982456,
+        "last60_power_w": 61.92666666666667,
+        "first_0x20_t_s": 103.391,
+        "included": true,
+        "reasons": []
+      },
+      {
+        "run_id": "20261223-vgg16-vk3-steady-r1",
+        "model": "vgg16",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 3.3026,
+        "p50_ms": 3.249,
+        "sd_ms": 0.4504,
+        "pre_temp_c": 62.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 86.78947368421052,
+        "last60_power_w": 60.785438596491225,
+        "first_0x20_t_s": 91.453,
+        "included": true,
+        "reasons": []
+      },
+      {
+        "run_id": "20261223-vgg16-vk4-steady-r1",
+        "model": "vgg16",
+        "backend": "vulkan",
+        "precision": "fp32",
+        "threads": 8,
+        "mean_ms": 3.3781,
+        "p50_ms": 3.337,
+        "sd_ms": 0.4638,
+        "pre_temp_c": 63.0,
+        "pre_temp_source": "notes.pre_temp_c",
+        "last60_temp_c": 86.26315789473684,
+        "last60_power_w": 58.57052631578947,
+        "first_0x20_t_s": 81.968,
+        "included": true,
+        "reasons": []
+      }
+    ],
+    "accuracy": [
+      {
+        "run": "20261223-ppl-qwen3-fp32",
+        "model": "qwen3_0.6b",
+        "precision": "fp32",
+        "seq_len": 512
+      },
+      {
+        "run": "20261223-ppl-qwen3-fp32-s128",
+        "model": "qwen3_0.6b",
+        "precision": "fp32",
+        "seq_len": 128
+      },
+      {
+        "run": "20261223-ppl-qwen3-int8",
+        "model": "qwen3_0.6b",
+        "precision": "int8_block64",
+        "seq_len": 512
+      },
+      {
+        "run": "20261223-ppl-qwen3-int8-s128",
+        "model": "qwen3_0.6b",
+        "precision": "int8_block64",
+        "seq_len": 128
+      }
+    ]
+  }
 }

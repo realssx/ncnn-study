@@ -46,22 +46,6 @@
         "candidate_status=pending",
         "no_steady_state_evidence"
       ]
-    },
-    {
-      "id": "qwen3_0.6b/cpu/int8_block64_alt_context",
-      "model": "qwen3_0.6b",
-      "backend": "cpu",
-      "precision": "int8_block64",
-      "threads": 8,
-      "status": "pending",
-      "latency_metric": "p50",
-      "latency_ms": null,
-      "peak_temp_c": null,
-      "accuracy_delta_pct": -0.09213590512940906,
-      "reasons": [
-        "candidate_status=pending",
-        "no_steady_state_evidence"
-      ]
     }
   ],
   "excluded": [],
@@ -93,22 +77,6 @@
       "latency_ms": null,
       "peak_temp_c": null,
       "accuracy_delta_pct": 0.5436794013525148,
-      "reasons": [
-        "candidate_status=pending",
-        "no_steady_state_evidence"
-      ]
-    },
-    {
-      "id": "qwen3_0.6b/cpu/int8_block64_alt_context",
-      "model": "qwen3_0.6b",
-      "backend": "cpu",
-      "precision": "int8_block64",
-      "threads": 8,
-      "status": "pending",
-      "latency_metric": "p50",
-      "latency_ms": null,
-      "peak_temp_c": null,
-      "accuracy_delta_pct": -0.09213590512940906,
       "reasons": [
         "candidate_status=pending",
         "no_steady_state_evidence"

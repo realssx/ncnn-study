@@ -1,0 +1,24 @@
+{
+  "schema": "evidence_wishlist_v1",
+  "notes": "Pending candidates that have no run evidence yet. Kept explicitly so the advisor reports them as pending instead of silently ignoring them.",
+  "pending_candidates": [
+    {
+      "id": "vgg16/cpu/fp32/t8",
+      "model": "vgg16", "backend": "cpu", "precision": "fp32", "threads": 8,
+      "status": "pending", "steady": null, "accuracy": null,
+      "notes": "CPU cold baseline exists (benchmark.csv) but no thermal-steady CPU repeats under protocol; cannot rank."
+    },
+    {
+      "id": "vgg16/vulkan/int8/t8",
+      "model": "vgg16", "backend": "vulkan", "precision": "int8", "threads": 8,
+      "status": "pending", "steady": null, "accuracy": null,
+      "notes": "No thermal-steady int8 measurement; accuracy delta unmeasured."
+    },
+    {
+      "id": "resnet18/cpu/fp32/t8",
+      "model": "resnet18", "backend": "cpu", "precision": "fp32", "threads": 8,
+      "status": "pending", "steady": null, "accuracy": null,
+      "notes": "No thermal-steady CPU measurement."
+    }
+  ]
+}

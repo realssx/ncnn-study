@@ -11,6 +11,7 @@ from nninsight.parse import parse_benchmark_text, parse_runner_summary
 from nninsight.analyze import _describe
 from nninsight.profile import parse_layer_lines, group_iterations
 from nninsight.advisor import advise
+from nninsight.evidence import build_evidence_pack
 from nninsight.telemetry import TELEMETRY_COLUMNS, parse_gpu_sample
 
 
@@ -206,6 +207,30 @@ class AdvisorTests(unittest.TestCase):
         self.assertIsNone(r["recommended"])
         self.assertEqual([x["id"] for x in r["frontier"]], ["vgg16/vulkan/fp32/t8"])
         self.assertIn("vgg16/cpu/fp32/t8", {x["id"] for x in r["pending_or_insufficient"]})
+
+
+class EvidenceIngestTests(unittest.TestCase):
+    def test_generic_ingest_from_real_runs(self):
+        root = Path(__file__).resolve().parents[1]
+        pack = build_evidence_pack(root / "results" / "v2", root / "evidence" / "wishlist_v1.json", max_start_temp_c=66.0, min_valid_n=5)
+        by_id = {c["id"]: c for c in pack["candidates"]}
+        v = by_id["vgg16/vulkan/fp32/t8"]
+        self.assertEqual(v["status"], "valid")
+        self.assertEqual(v["steady"]["n_runs"], 5)
+        self.assertAlmostEqual(v["steady"]["mean_ms"], 3.17942, places=5)
+        self.assertAlmostEqual(v["steady"]["p50_ms"], 3.128, places=5)
+        self.assertEqual(v["steady"]["throttled_runs"], 5)
+        r = by_id["resnet18/vulkan/fp32/t8"]
+        self.assertEqual(r["status"], "exploratory")
+        self.assertEqual(r["steady"]["n_runs"], 3)
+        excluded = {a["run_id"]: a for a in pack["ingest_audit"]["steady"] if not a.get("included")}
+        self.assertIn("20261223-resnet18-vk-steady-r2", excluded)
+        self.assertIn("20261223-resnet18-vk-steady-r3", excluded)
+        self.assertNotIn("20261223-prof2-vgg16-cpu", [a.get("run_id") for a in pack["ingest_audit"]["steady"]])
+        q = by_id["qwen3_0.6b/cpu/int8_block64/t8"]
+        self.assertEqual(q["status"], "pending")
+        self.assertAlmostEqual(q["accuracy"]["delta_pct"], 0.5436794013525, places=6)
+        self.assertEqual(len(q["accuracy"]["context_probes"]), 2)
 
 
 if __name__ == "__main__":

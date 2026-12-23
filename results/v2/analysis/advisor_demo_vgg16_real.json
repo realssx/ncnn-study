@@ -22,7 +22,7 @@
       "status": "valid",
       "latency_metric": "p50",
       "latency_ms": 3.128,
-      "peak_temp_c": 86.79,
+      "peak_temp_c": 86.78947368421052,
       "accuracy_delta_pct": null,
       "reasons": [],
       "single_measured_option": true
@@ -38,7 +38,7 @@
       "status": "valid",
       "latency_metric": "p50",
       "latency_ms": 3.128,
-      "peak_temp_c": 86.79,
+      "peak_temp_c": 86.78947368421052,
       "accuracy_delta_pct": null,
       "reasons": [],
       "single_measured_option": true
@@ -89,7 +89,7 @@
       "status": "valid",
       "latency_metric": "p50",
       "latency_ms": 3.128,
-      "peak_temp_c": 86.79,
+      "peak_temp_c": 86.78947368421052,
       "accuracy_delta_pct": null,
       "reasons": [],
       "single_measured_option": true
