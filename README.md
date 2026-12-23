@@ -67,6 +67,7 @@
 ```powershell
 cd <repo>
 python -m unittest discover -s tests -p "test_nninsight.py"     # 16 tests OK（截至快照）
+python scripts/verify_results.py     # 70项关键数字/状态自检（当前快照）；ALL CHECKS PASSED
 python scripts/demo_offline.py     # 重建证据包(7候选)+两个真实advisor输出+HTML报告；秒级、无需GPU/联网
 # 打开：results/v2/analysis/nninsight_report.html（自包含，11张表+内嵌SVG）
 ```
@@ -110,6 +111,7 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 | `docs/09-答辩提纲与演示脚本.md`、`docs/10-HTML报告生成.md` | 答辩脚本/Q&A/演示；HTML报告生成器 |
 | `docs/11-LRN偶数窗口手算练习.md`、`docs/12-学生自测题与参考答案.md` | 学生理解材料（LRN已由上游#7070修复，仅自练） |
 | `docs/13-演示视频分镜与录制清单.md` | 视频分镜/录制清单（视频尚未录制） |
+| `docs/14-数据字典与复现指南.md` | run/manifest/telemetry/analysis字段、口径速查、关键快照、复跑注意事项 |
 
 ## 5. 已知限制 / 未完成（不冒充成果）
 

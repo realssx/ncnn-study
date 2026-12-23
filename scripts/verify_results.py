@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Snapshot verification for nninsight (2026-12-23).
+
+Recomputes key facts from committed run artifacts/summary JSON and asserts they still hold.
+Exit code 0 = all checks passed; nonzero = stale/corrupted/mismatched evidence.
+"""
+import csv
+import json
+import math
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+AN = ROOT / "results" / "v2" / "analysis"
+passed = 0
+failed = []
+
+
+def load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def check(cond, label, detail=""):
+    global passed
+    if cond:
+        passed += 1
+    else:
+        failed.append(label + (": " + str(detail) if detail else ""))
+
+
+def close(a, b, tol=1e-4):
+    return abs(float(a) - float(b)) <= tol
+
+
+# 1. vgg16 cold vs steady
+vgg = load(AN / "vgg16-vk-thermal-comparison.json")
+c, s = vgg["cold"], vgg["steady"]
+check(c["n"] == 5 and s["n"] == 5, "vgg16 n=5/5", (c["n"], s["n"]))
+check(close(c["mean_ms"], 2.77392), "vgg16 cold mean 2.77392", c["mean_ms"])
+check(close(s["mean_ms"], 3.17942), "vgg16 steady mean 3.17942", s["mean_ms"])
+check(close(vgg["difference"]["ms"], 0.40550, 2e-5), "vgg16 diff ms +0.40550", vgg["difference"])
+check(close(vgg["difference"]["pct"], 14.62, 0.01), "vgg16 diff pct +14.62%", vgg["difference"])
+check(close(c["cv_pct"], 2.19, 0.012) and close(s["cv_pct"], 5.84, 0.012), "vgg16 CV 2.19%/5.84%", (c["cv_pct"], s["cv_pct"]))
+check(s["min_ms"] > c["max_ms"], "vgg16 sample separation steady_min > cold_max", (s["min_ms"], c["max_ms"]))
+check(close(c["p50_mean_ms"], 2.7418, 1e-4) and close(s["p50_mean_ms"], 3.128, 1e-4), "vgg16 run p50 means", (c["p50_mean_ms"], s["p50_mean_ms"]))
+steady20 = [r.get("telemetry", {}).get("first_0x20_t_s") for r in vgg["steady_runs"]]
+cold20 = [r.get("telemetry", {}).get("first_0x20_t_s") for r in vgg["cold_runs"]]
+check(all(x is not None for x in steady20), "vgg16 steady 5/5 have first_0x20", steady20)
+check(all(x is None for x in cold20), "vgg16 cold no 0x20", cold20)
+st_temps = [float(r["telemetry"]["gpu_temp_c_last60_mean"]) for r in vgg["steady_runs"]]
+check(min(st_temps) > 86.2 and max(st_temps) < 86.9, "vgg16 steady last60 temps 86.2-86.9", (min(st_temps), max(st_temps)))
+check(all(81.0 < float(x) < 110.0 for x in steady20), "vgg16 first 0x20 in 81-109s", steady20)
+
+# 2. resnet18 exploratory counterexample
+rs = load(AN / "resnet18-vk-thermal-comparison.json")
+rc, rsn = rs["cold"], rs["steady"]
+check(rc["n"] == 3 and rsn["n"] == 3, "resnet18 n=3/3 exploratory", (rc["n"], rsn["n"]))
+check(close(rc["mean_ms"], 1.12047, 1e-4) and close(rsn["mean_ms"], 1.27060, 1e-4), "resnet18 means", (rc["mean_ms"], rsn["mean_ms"]))
+check(close((rsn["mean_ms"] / rc["mean_ms"] - 1) * 100, 13.40, 0.02), "resnet18 mean delta +13.40%", (rsn["mean_ms"] / rc["mean_ms"] - 1) * 100)
+check(close(rc["p50_mean_ms"], 1.02433, 1e-4) and close(rsn["p50_mean_ms"], 1.19267, 1e-4), "resnet18 p50 means", (rc["p50_mean_ms"], rsn["p50_mean_ms"]))
+check(all(r.get("telemetry", {}).get("first_0x20_t_s") is None for r in rs["steady_runs"]), "resnet18 steady has no 0x20")
+check(max(float(r["telemetry"]["gpu_temp_c_last60_mean"]) for r in rs["steady_runs"]) < 85.0, "resnet18 steady temp <85C")
+check(max(float(r["summary"]["max_ms"]) for r in rs["steady_runs"]) > 100.0, "resnet18 residual outlier max_ms >100")
+
+# 3. CPU repeatability
+def repeat_stats(name):
+    rows = list(csv.DictReader((AN / name).open(newline="", encoding="utf-8")))
+    cv = [float(r["cv_pct"]) for r in rows]
+    return len(cv), min(cv), statistics.median(cv), max(cv), sum(x > 5 for x in cv), sum(x > 10 for x in cv)
+
+r2 = repeat_stats("cpu-baseline-t8-l2-repeatability.csv")
+r10 = repeat_stats("cpu-baseline-t8-loop10-repeatability.csv")
+check(r2[0] == 35 and r10[0] == 35, "CPU repeat 35 models each", (r2[0], r10[0]))
+check(close(r2[2], 6.51, 0.02) and close(r2[3], 25.22, 0.02), "loop2 CV median/max", r2)
+check(r2[4] == 24 and r2[5] == 9, "loop2 >5%=24 & >10%=9", r2)
+check(close(r10[2], 4.68, 0.02) and close(r10[3], 9.82, 0.02), "loop10 CV median/max", r10)
+check(r10[4] == 15 and r10[5] == 0, "loop10 >5%=15 & >10%=0", r10)
+
+# 4. profiling summaries
+for model, exp_layers, exp_sum, exp_e2e, exp_cov, top in [
+    ("resnet18", 49, 13.46, 16.2134, 83.0, "conv1"),
+    ("vgg16", 22, 88.01, 89.6426, 98.2, "conv1_2"),
+]:
+    p = load(AN / ("profiling-%s-cpu" % model) / "profile_summary.json")
+    check(p["layers_per_iteration"] == [exp_layers], model + " layers per iter", p["layers_per_iteration"])
+    check(p["measured_iterations"] == 5, model + " measured iterations 5", p["measured_iterations"])
+    check(close(p["layer_sum_median_ms"], exp_sum, 0.011), model + " layer sum", p["layer_sum_median_ms"])
+    check(close(p["e2e_mean_ms"], exp_e2e, 0.002), model + " e2e", p["e2e_mean_ms"])
+    check(close(p["layer_sum_over_e2e_mean_pct"], exp_cov, 0.11), model + " coverage", p["layer_sum_over_e2e_mean_pct"])
+    check(p["top10"][0]["name"] == top, model + " top layer", p["top10"][0]["name"])
+check((AN / ".." / "20261223-prof-resnet18-vulkan" / "REJECTED.md").exists(), "Vulkan profiling run has REJECTED.md")
+
+# 5. PPL v1 and v2
+qp = load(AN / "qwen3-int8-ppl-pilot.json")
+qp2 = load(AN / "qwen3-int8-ppl-v2-pilot.json")
+v1 = qp["results"]
+v2 = qp2["results"]
+check(close(v1["s512"]["fp32"]["ppl"], 68.833029, 1e-6) and close(v1["s512"]["int8_block64"]["ppl"], 69.207260, 1e-6), "PPL v1 s512 values", v1["s512"])
+check(v1["s512"]["delta_ppl"] > 0 and v1["s128"]["delta_ppl"] < 0, "PPL v1 direction flip", (v1["s512"]["delta_ppl"], v1["s128"]["delta_ppl"]))
+check(close(v1["s512"]["delta_pct"], 0.543679, 1e-4) and close(v1["s128"]["delta_pct"], -0.092136, 1e-4), "PPL v1 deltas", (v1["s512"]["delta_pct"], v1["s128"]["delta_pct"]))
+check(v2["s512"]["total_tokens"] == 738 and v2["s512"]["windows"] == 2 and v2["s256"]["windows"] == 3, "PPL v2 tokens/windows", v2["s512"])
+check(close(v2["s512"]["delta_pct"], 0.944818, 1e-4) and close(v2["s256"]["delta_pct"], 0.870279, 1e-4), "PPL v2 deltas", (v2["s512"]["delta_pct"], v2["s256"]["delta_pct"]))
+for suffix in ("s512", "s256"):
+    r = v2[suffix]
+    check(all(y["int8"] > y["fp32"] for y in r["window_pairs"]), "PPL v2 %s all windows int8>fp32" % suffix, r["window_pairs"])
+check(close(v2["s512"]["fp32"]["ppl"], 48.706732, 1e-6) and close(v2["s512"]["int8_block64"]["ppl"], 49.166922, 1e-6), "PPL v2 s512 values", v2["s512"])
+check(close(v2["s256"]["fp32"]["ppl"], 51.804329, 1e-6) and close(v2["s256"]["int8_block64"]["ppl"], 52.255171, 1e-6), "PPL v2 s256 values", v2["s256"])
+
+# 6. task accuracy + generation
+qt = load(AN / "qwen3-task-accuracy-v2-pilot.json")
+check(qt["sets"]["v1"]["fp32"]["correct"] == 13 and qt["sets"]["v1"]["int8_block64"]["correct"] == 15, "task v1 13 vs 15", qt["sets"]["v1"])
+check(qt["sets"]["v2"]["fp32"]["correct"] == 13 and qt["sets"]["v2"]["int8_block64"]["correct"] == 12, "task v2 13 vs 12 direction flip", qt["sets"]["v2"])
+cb = qt["combined_40"]
+check(cb["fp32"]["correct"] == 26 and cb["int8_block64"]["correct"] == 27 and cb["task_count"] == 40, "task combined 26/40 vs 27/40", cb)
+check(close(cb["delta_accuracy_pp"], 2.5, 1e-9) and close(cb["paired"]["mcnemar_exact_two_sided_p"], 1.0, 1e-9), "task combined +2.5pp p=1.0", cb["paired"])
+qg = load(AN / "qwen3-generation-pilot.json")
+check([x["exact_answer_match"] for x in qg["samples"]] == [True, True, False], "generation first2 match, third differs", [x["exact_answer_match"] for x in qg["samples"]])
+
+# 7. evidence/advisor/report
+ev = load(ROOT / "evidence" / "evidence_pack_v1.json")
+cands = {x["id"]: x for x in ev["candidates"]}
+check(len(cands) == 7, "evidence pack 7 candidates", len(cands))
+check(cands["vgg16/vulkan/fp32/t8"]["status"] == "valid" and cands["vgg16/vulkan/fp32/t8"]["steady"]["n_runs"] == 5, "evidence vgg16 valid n5")
+check(cands["resnet18/vulkan/fp32/t8"]["status"] == "exploratory" and cands["resnet18/vulkan/fp32/t8"]["steady"]["n_runs"] == 3, "evidence resnet18 exploratory n3")
+qi = cands["qwen3_0.6b/cpu/int8_block64/t8"]
+check(qi["status"] == "pending" and close(qi["accuracy"]["delta_pct"], 0.944818, 1e-4), "evidence qwen int8 pending & PPL delta v2", qi["accuracy"]["delta_pct"])
+check(qi["accuracy"]["task_accuracy"]["correct"] == 27 and qi["accuracy"]["task_accuracy"]["total"] == 40, "evidence qwen int8 task 27/40", qi["accuracy"]["task_accuracy"])
+excluded = {x["run_id"]: x for x in ev["ingest_audit"]["steady"] if not x.get("included")}
+check("20261223-resnet18-vk-steady-r2" in excluded and "20261223-resnet18-vk-steady-r3" in excluded, "ingest excludes resnet18 72/74C steady runs", list(excluded))
+check(not any("prof" in x for x in excluded), "ingest does not flag profile runs as steady exclusions")
+adv_v = load(AN / "advisor_demo_vgg16_real.json")
+adv_q = load(AN / "advisor_demo_qwen3_real.json")
+check(adv_v["status"] == "single_valid_option_only" and adv_v["recommended"] is None, "advisor vgg16 single_valid no rec", adv_v["status"])
+check(adv_q["status"] == "insufficient_evidence" and adv_q["recommended"] is None, "advisor qwen insufficient no rec", adv_q["status"])
+html = (AN / "nninsight_report.html").read_text(encoding="utf-8")
+for needle in ("+14.62%", "3.17942", "48.706732", "49.166922", "26/40", "27/40", "single_valid_option_only", "insufficient_evidence", "<svg"):
+    check(needle in html, "report contains " + needle)
+check(html.count("<table") == 11, "report has 11 tables", html.count("<table"))
+
+print("verify_results snapshot 2026-12-23: %d checks passed, %d failed" % (passed, len(failed)))
+if failed:
+    for f in failed:
+        print("  FAIL:", f)
+    sys.exit(1)
+print("ALL CHECKS PASSED")
