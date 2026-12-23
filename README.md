@@ -9,7 +9,7 @@
 - `docs/04-实验协议v1.md` — 实验问题、变量、冷机/热稳态定义、遥测字段与排除规则
 - `docs/03-开源作品赛项目宪章.md` — 作品赛题目、交付物、创新点、里程碑与验收标准
 - `docs/06-逐层profiling初步.md` — CPU resnet18/vgg16 逐层热点初步结果与 Vulkan 污染反例
-- `accuracy/` — qwen3_0.6b fp32 vs int8（block64）PPL 评测器、语料、复现说明与结果（`results/v2/analysis/qwen3-int8-ppl-pilot.md`）
+- `accuracy/` — qwen3_0.6b fp32 vs int8（block64）PPL 与20题任务准确率评测器、语料/题集、复现说明与结果（`results/v2/analysis/qwen3-int8-ppl-pilot.md`、`qwen3-task-accuracy-pilot.md`）
 - `evidence/evidence_pack_v1.json` + `nninsight/advisor.py` — 热感知配置选型引擎原型与证据包（`docs/07-热感知选型引擎原型.md`）
 - `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
 - `results/` — 实验数据（CSV + 原始输出）

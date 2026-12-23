@@ -161,6 +161,23 @@ def collect_accuracy_candidates(runs_root):
         })
         audit.append({"run": p.parent.name, "model": base_model, "precision": precision, "seq_len": j["seq_len"]})
     candidates = []
+    task_probes = {}
+    for tp in sorted(runs_root.glob("*/task_result.json")):
+        try:
+            tj = json.loads(tp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        tmn = Path(tj.get("model_dir", "unknown")).name.lower()
+        tprec = "int8_block64" if tmn.endswith("_int8") else "fp32"
+        tbase = tmn[:-len("_int8")] if tmn.endswith("_int8") else tmn
+        task_probes[(tbase, tprec)] = {
+            "run_id": tp.parent.name,
+            "metric": tj.get("metric"),
+            "total": tj.get("total"),
+            "correct": tj.get("correct"),
+            "accuracy": tj.get("accuracy"),
+            "eval_seconds": tj.get("eval_seconds"),
+        }
     # reference by base model + seq_len is fp32 group's probe
     for (base_model, precision), items in sorted(probes.items()):
         refs = {q["seq_len"]: q["ppl"] for q in probes.get((base_model, "fp32"), [])}
@@ -183,6 +200,8 @@ def collect_accuracy_candidates(runs_root):
             "evidence_quality": "pilot_small_authored_corpus",
             "context_probes": probes_clean,
         }
+        if (base_model, precision) in task_probes:
+            accuracy["task_accuracy"] = task_probes[(base_model, precision)]
         candidates.append({
             "id": "%s/cpu/%s/t%d" % (base_model, precision, threads),
             "model": base_model, "backend": "cpu", "precision": precision, "threads": threads,

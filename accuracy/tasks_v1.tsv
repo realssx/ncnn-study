@@ -1,0 +1,21 @@
+id	prompt	optA	optB	optC	optD	correct_index
+en_math_01	2 + 2 = 	3	4	6	5	1
+en_math_02	7 × 8 = 	54	64	56	48	2
+en_math_03	If one bat and one ball cost 1.10 dollars in total, and the bat costs 1.00 dollar more than the ball, then the ball costs 	0.10 dollars.	0.05 dollars.	0.15 dollars.	1.00 dollar.	1
+en_geo_01	The capital of France is 	London	Berlin	Rome	Paris	3
+en_geo_02	The planet closest to the Sun is 	Venus	Mercury	Earth	Mars	1
+en_sci_01	Plants absorb carbon dioxide and release 	oxygen	nitrogen	hydrogen	helium	0
+en_sci_02	The chemical symbol for gold is 	Ag	Gd	Au	Go	2
+en_lang_01	The plural of child is 	childs	children	childes	child	1
+en_reason_01	If all bloops are razzies and all razzies are lazzies, then all bloops are 	lazzies	razzies only	nothing	impossible to tell	0
+en_seq_01	The next number in the sequence 1, 1, 2, 3, 5, 8 is 	12	11	13	10	2
+en_cs_01	In binary, the decimal number 10 is written as 	1100	1010	1001	1110	1
+en_cs_02	One kilobyte in the binary convention equals 	1000 bytes	512 bytes	1024 bytes	2048 bytes	2
+en_hist_01	World War II ended in the year 	1939	1918	1950	1945	3
+zh_geo_01	中国的首都是	北京	上海	广州	西安	0
+zh_sci_01	光在真空中的速度约为每秒	3万千米	300万千米	30万千米	3千千米	2
+zh_math_01	1 + 2 + 3 + 4 + 5 = 	10	15	14	20	1
+zh_math_02	一个三角形有多少条边？	4条	5条	3条	6条	2
+zh_lang_01	“欲穷千里目，更上一层楼”的作者是	李白	杜甫	王之涣	白居易	2
+zh_life_01	一年通常有多少个月？	10个月	12个月	11个月	24个月	1
+zh_cs_01	计算机中，一个字节（byte）等于多少位（bit）？	4位	16位	8位	32位	2

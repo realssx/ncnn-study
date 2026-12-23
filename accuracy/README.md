@@ -6,9 +6,11 @@
 
 - `ppl_eval.cpp`：C++ 评估器（链接 ncnn_llm 本地库）；
 - `summarize_ppl.py`：把四次评估 run 汇成 `results/v2/analysis/qwen3-int8-ppl-pilot.{json,md}`；
+- `task_eval.cpp` + `tasks_v1.tsv` + `summarize_task.py`：20题填空式多选任务准确率（选项续写平均 NLL 最小者），汇成 `results/v2/analysis/qwen3-task-accuracy-pilot.{json,md}`；
 - `corpus_v1.txt`：本项目自撰的中英混合技术文本（348 tokens，1528 字节左右；固定版本，无版权问题）；
 - `ncnn_llm_ppl.patch`：对 ncnn_llm 的最小本地修改（新增 `encode_raw_text` 与 `forward_logits_all`，其余不改）；
 - 评估 run 目录：`results/v2/20261223-ppl-qwen3-{fp32,int8}`（seq_len=512）和 `...-{fp32,int8}-s128`（seq_len=128）。
+- 任务 run 目录：`results/v2/20261223-task-qwen3-{fp32,int8}`（各含 `task_result.json`）。
 
 ## ncnn_llm 修改说明
 
@@ -36,6 +38,7 @@
    ```
    对 int8 换 `--model D:\tools\ncnn-models\qwen3_0.6b_int8`。
 4. 汇总：`python accuracy/summarize_ppl.py`。
+5. 任务准确率：`task_eval.exe --model <model_dir> --tasks accuracy/tasks_v1.tsv --out <run_dir>/task_result.json --threads 8`；汇总 `python accuracy/summarize_task.py`。CMake 已把 `task_eval` 作为同库目标。
 
 ## 口径（v1）
 
@@ -55,9 +58,20 @@
 
 详细解读/逐窗口结果见 `results/v2/analysis/qwen3-int8-ppl-pilot.md`。
 
+## 任务准确率（20题 pilot）
+
+`accuracy/tasks_v1.tsv` 是自撰的20题中英混合填空式多选（数学/常识/语言/CS/中文等，答案位置打散 A-D）。对每题4个选项分别把题干+选项做一次前向，取选项新增 token 的平均 NLL，最小者作为预测；这是选项续写似然评分，不是生成式评测。
+
+| 模型 | 正确/总数 | 准确率 | Wilson 95% CI | eval s（80次前向，含公共 log-softmax） |
+|---|---:|---:|---|---:|
+| fp32 | 13/20 | 65.0% | 43.3%–81.9% | 41.13 |
+| int8_block64 | 15/20 | 75.0% | 53.1%–88.8% | 31.49 |
+
+配对：both_correct=13，both_wrong=5，fp32_only=0，int8_only=2；McNemar 精确双侧 p=0.5。**不能说 int8 更准**（差2题、样本20、区间重叠）；也不能说任务准确率无损失（样本太小）。与 PPL 的方向不一致（PPL +0.54%@512 / −0.09%@128 vs 任务 +10pp）说明精度结论依赖指标与小样本噪声，必须多指标+更大样本。详见 `results/v2/analysis/qwen3-task-accuracy-pilot.md`。
+
 ## 重要边界
 
 - 实际下载的 int8 模型是 **weight_block_quant bits=8 block_size=64 minmax**（模型 `model.json`），不是 benchmark 内嵌的 int8g32/int8g128 两个变体；本表只声称对这份实际 int8 模型的结果。
 - 348-token 自撰语料单窗，不是标准 benchmark；seq_len=512 的 +0.54% 与 seq_len=128 的 −0.09% 方向不一致，逐窗口差值也翻转；**只能说明在这份小语料上 PPL 变化很小，不能宣称“量化无损/显著退化”**。
-- 仅测 PPL；任务准确率、生成样例对照、置信区间未做。`eval_seconds` 包含对 151936 词表做 log-softmax 的公共开销，不是纯模型速度。
+- 已测 PPL 与20题任务准确率（含 Wilson/McNemar 初算），但都是自撰小样本；生成样例、标准任务集、更大样本未做。`eval_seconds` 包含对 151936 词表做 log-softmax 的公共开销，不是纯模型速度。
 - 结果不代表 GPU/Vulkan 后端；当前 CPU only。下一步：更大/多领域语料、任务指标、生成样例与重复/置信区间。

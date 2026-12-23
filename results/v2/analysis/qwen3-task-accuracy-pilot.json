@@ -1,0 +1,64 @@
+{
+  "schema": "qwen3_task_accuracy_pilot_v1",
+  "tasks_file": "accuracy/tasks_v1.tsv",
+  "task_count": 20,
+  "scoring": "multiple_choice_continuation_avg_nll (min avg NLL over option continuation tokens)",
+  "fp32": {
+    "correct": 13,
+    "accuracy": 0.65,
+    "wilson95": [
+      0.43285051021946463,
+      0.8188104521320554
+    ],
+    "eval_seconds": 41.1302573
+  },
+  "int8_block64": {
+    "correct": 15,
+    "accuracy": 0.75,
+    "wilson95": [
+      0.5312949900419365,
+      0.888139947210597
+    ],
+    "eval_seconds": 31.4858714
+  },
+  "delta_accuracy_pp": 10.0,
+  "paired": {
+    "both_correct": [
+      "en_math_01",
+      "en_math_02",
+      "en_geo_01",
+      "en_sci_01",
+      "en_sci_02",
+      "en_reason_01",
+      "en_cs_01",
+      "en_cs_02",
+      "en_hist_01",
+      "zh_geo_01",
+      "zh_math_01",
+      "zh_math_02",
+      "zh_life_01"
+    ],
+    "both_wrong": [
+      "en_math_03",
+      "en_geo_02",
+      "en_seq_01",
+      "zh_lang_01",
+      "zh_cs_01"
+    ],
+    "fp32_only_correct": [],
+    "int8_only_correct": [
+      "en_lang_01",
+      "zh_sci_01"
+    ],
+    "discordant_b": 2,
+    "discordant_c": 0,
+    "mcnemar_exact_two_sided_p": 0.5
+  },
+  "caveats": [
+    "Self-authored 20-item mixed English/Chinese fill-in-the-blank multiple-choice set; not a standardized benchmark.",
+    "20 items gives 5pp granularity; Wilson 95% intervals are wide and overlap.",
+    "Continuation average NLL scoring on a 0.6B base/instruction model is a proxy; not generation accuracy and not human eval.",
+    "int8 higher by 2 discordant items is not statistically meaningful (McNemar exact p=0.5); do not claim int8 is more accurate.",
+    "Only CPU; task accuracy on larger/standard suites and generation samples not done."
+  ]
+}

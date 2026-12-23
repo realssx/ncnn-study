@@ -1,0 +1,164 @@
+  tool_call_id: 151657
+  tool_call_end_id: 151658
+  think_id: 151667
+  think_end_id: 151668
+[ppl] token_embed dims=2 w=1024 h=7 d=1 c=1; hidden dims=2 w=1024 h=7 d=1 c=1
+[ppl] logits dims=2 w=151936 h=7 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=7 d=1 c=1; hidden dims=2 w=1024 h=7 d=1 c=1
+[ppl] logits dims=2 w=151936 h=7 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=7 d=1 c=1; hidden dims=2 w=1024 h=7 d=1 c=1
+[ppl] logits dims=2 w=151936 h=7 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=7 d=1 c=1; hidden dims=2 w=1024 h=7 d=1 c=1
+[ppl] logits dims=2 w=151936 h=7 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=42 d=1 c=1; hidden dims=2 w=1024 h=42 d=1 c=1
+[ppl] logits dims=2 w=151936 h=42 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=42 d=1 c=1; hidden dims=2 w=1024 h=42 d=1 c=1
+[ppl] logits dims=2 w=151936 h=42 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=42 d=1 c=1; hidden dims=2 w=1024 h=42 d=1 c=1
+[ppl] logits dims=2 w=151936 h=42 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=42 d=1 c=1; hidden dims=2 w=1024 h=42 d=1 c=1
+[ppl] logits dims=2 w=151936 h=42 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=6 d=1 c=1; hidden dims=2 w=1024 h=6 d=1 c=1
+[ppl] logits dims=2 w=151936 h=6 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=6 d=1 c=1; hidden dims=2 w=1024 h=6 d=1 c=1
+[ppl] logits dims=2 w=151936 h=6 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=6 d=1 c=1; hidden dims=2 w=1024 h=6 d=1 c=1
+[ppl] logits dims=2 w=151936 h=6 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=6 d=1 c=1; hidden dims=2 w=1024 h=6 d=1 c=1
+[ppl] logits dims=2 w=151936 h=6 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=7 d=1 c=1; hidden dims=2 w=1024 h=7 d=1 c=1
+[ppl] logits dims=2 w=151936 h=7 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=7 d=1 c=1; hidden dims=2 w=1024 h=7 d=1 c=1
+[ppl] logits dims=2 w=151936 h=7 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=7 d=1 c=1; hidden dims=2 w=1024 h=7 d=1 c=1
+[ppl] logits dims=2 w=151936 h=7 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=6 d=1 c=1; hidden dims=2 w=1024 h=6 d=1 c=1
+[ppl] logits dims=2 w=151936 h=6 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=6 d=1 c=1; hidden dims=2 w=1024 h=6 d=1 c=1
+[ppl] logits dims=2 w=151936 h=6 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=7 d=1 c=1; hidden dims=2 w=1024 h=7 d=1 c=1
+[ppl] logits dims=2 w=151936 h=7 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=6 d=1 c=1; hidden dims=2 w=1024 h=6 d=1 c=1
+[ppl] logits dims=2 w=151936 h=6 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=26 d=1 c=1; hidden dims=2 w=1024 h=26 d=1 c=1
+[ppl] logits dims=2 w=151936 h=26 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=27 d=1 c=1; hidden dims=2 w=1024 h=27 d=1 c=1
+[ppl] logits dims=2 w=151936 h=27 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=24 d=1 c=1; hidden dims=2 w=1024 h=24 d=1 c=1
+[ppl] logits dims=2 w=151936 h=24 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=26 d=1 c=1; hidden dims=2 w=1024 h=26 d=1 c=1
+[ppl] logits dims=2 w=151936 h=26 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=27 d=1 c=1; hidden dims=2 w=1024 h=27 d=1 c=1
+[ppl] logits dims=2 w=151936 h=27 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=27 d=1 c=1; hidden dims=2 w=1024 h=27 d=1 c=1
+[ppl] logits dims=2 w=151936 h=27 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=27 d=1 c=1; hidden dims=2 w=1024 h=27 d=1 c=1
+[ppl] logits dims=2 w=151936 h=27 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=27 d=1 c=1; hidden dims=2 w=1024 h=27 d=1 c=1
+[ppl] logits dims=2 w=151936 h=27 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=17 d=1 c=1; hidden dims=2 w=1024 h=17 d=1 c=1
+[ppl] logits dims=2 w=151936 h=17 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=17 d=1 c=1; hidden dims=2 w=1024 h=17 d=1 c=1
+[ppl] logits dims=2 w=151936 h=17 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=17 d=1 c=1; hidden dims=2 w=1024 h=17 d=1 c=1
+[ppl] logits dims=2 w=151936 h=17 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=17 d=1 c=1; hidden dims=2 w=1024 h=17 d=1 c=1
+[ppl] logits dims=2 w=151936 h=17 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=15 d=1 c=1; hidden dims=2 w=1024 h=15 d=1 c=1
+[ppl] logits dims=2 w=151936 h=15 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=14 d=1 c=1; hidden dims=2 w=1024 h=14 d=1 c=1
+[ppl] logits dims=2 w=151936 h=14 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=15 d=1 c=1; hidden dims=2 w=1024 h=15 d=1 c=1
+[ppl] logits dims=2 w=151936 h=15 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=15 d=1 c=1; hidden dims=2 w=1024 h=15 d=1 c=1
+[ppl] logits dims=2 w=151936 h=15 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=12 d=1 c=1; hidden dims=2 w=1024 h=12 d=1 c=1
+[ppl] logits dims=2 w=151936 h=12 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=12 d=1 c=1; hidden dims=2 w=1024 h=12 d=1 c=1
+[ppl] logits dims=2 w=151936 h=12 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=12 d=1 c=1; hidden dims=2 w=1024 h=12 d=1 c=1
+[ppl] logits dims=2 w=151936 h=12 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=12 d=1 c=1; hidden dims=2 w=1024 h=12 d=1 c=1
+[ppl] logits dims=2 w=151936 h=12 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=4 d=1 c=1; hidden dims=2 w=1024 h=4 d=1 c=1
+[ppl] logits dims=2 w=151936 h=4 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=4 d=1 c=1; hidden dims=2 w=1024 h=4 d=1 c=1
+[ppl] logits dims=2 w=151936 h=4 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=4 d=1 c=1; hidden dims=2 w=1024 h=4 d=1 c=1
+[ppl] logits dims=2 w=151936 h=4 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=4 d=1 c=1; hidden dims=2 w=1024 h=4 d=1 c=1
+[ppl] logits dims=2 w=151936 h=4 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=11 d=1 c=1; hidden dims=2 w=1024 h=11 d=1 c=1
+[ppl] logits dims=2 w=151936 h=11 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=13 d=1 c=1; hidden dims=2 w=1024 h=13 d=1 c=1
+[ppl] logits dims=2 w=151936 h=13 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=12 d=1 c=1; hidden dims=2 w=1024 h=12 d=1 c=1
+[ppl] logits dims=2 w=151936 h=12 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=11 d=1 c=1; hidden dims=2 w=1024 h=11 d=1 c=1
+[ppl] logits dims=2 w=151936 h=11 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=17 d=1 c=1; hidden dims=2 w=1024 h=17 d=1 c=1
+[ppl] logits dims=2 w=151936 h=17 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=17 d=1 c=1; hidden dims=2 w=1024 h=17 d=1 c=1
+[ppl] logits dims=2 w=151936 h=17 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=17 d=1 c=1; hidden dims=2 w=1024 h=17 d=1 c=1
+[ppl] logits dims=2 w=151936 h=17 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=17 d=1 c=1; hidden dims=2 w=1024 h=17 d=1 c=1
+[ppl] logits dims=2 w=151936 h=17 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=9 d=1 c=1; hidden dims=2 w=1024 h=9 d=1 c=1
+[ppl] logits dims=2 w=151936 h=9 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=9 d=1 c=1; hidden dims=2 w=1024 h=9 d=1 c=1
+[ppl] logits dims=2 w=151936 h=9 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=9 d=1 c=1; hidden dims=2 w=1024 h=9 d=1 c=1
+[ppl] logits dims=2 w=151936 h=9 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=9 d=1 c=1; hidden dims=2 w=1024 h=9 d=1 c=1
+[ppl] logits dims=2 w=151936 h=9 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=14 d=1 c=1; hidden dims=2 w=1024 h=14 d=1 c=1
+[ppl] logits dims=2 w=151936 h=14 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=15 d=1 c=1; hidden dims=2 w=1024 h=15 d=1 c=1
+[ppl] logits dims=2 w=151936 h=15 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=16 d=1 c=1; hidden dims=2 w=1024 h=16 d=1 c=1
+[ppl] logits dims=2 w=151936 h=16 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=16 d=1 c=1; hidden dims=2 w=1024 h=16 d=1 c=1
+[ppl] logits dims=2 w=151936 h=16 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=8 d=1 c=1; hidden dims=2 w=1024 h=8 d=1 c=1
+[ppl] logits dims=2 w=151936 h=8 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=18 d=1 c=1; hidden dims=2 w=1024 h=18 d=1 c=1
+[ppl] logits dims=2 w=151936 h=18 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=19 d=1 c=1; hidden dims=2 w=1024 h=19 d=1 c=1
+[ppl] logits dims=2 w=151936 h=19 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=18 d=1 c=1; hidden dims=2 w=1024 h=18 d=1 c=1
+[ppl] logits dims=2 w=151936 h=18 d=1 c=1
+[ppl] token_embed dims=2 w=1024 h=19 d=1 c=1; hidden dims=2 w=1024 h=19 d=1 c=1
+[ppl] logits dims=2 w=151936 h=19 d=1 c=1

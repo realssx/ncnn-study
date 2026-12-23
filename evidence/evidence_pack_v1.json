@@ -98,7 +98,15 @@
             "predicted_tokens": 347,
             "run_id": "20261223-ppl-qwen3-fp32"
           }
-        ]
+        ],
+        "task_accuracy": {
+          "run_id": "20261223-task-qwen3-fp32",
+          "metric": "multiple_choice_continuation_avg_nll",
+          "total": 20,
+          "correct": 13,
+          "accuracy": 0.65,
+          "eval_seconds": 41.1302573
+        }
       },
       "notes": "PPL from 2 run(s); no steady-state latency evidence."
     },
@@ -136,7 +144,15 @@
             "predicted_tokens": 347,
             "run_id": "20261223-ppl-qwen3-int8"
           }
-        ]
+        ],
+        "task_accuracy": {
+          "run_id": "20261223-task-qwen3-int8",
+          "metric": "multiple_choice_continuation_avg_nll",
+          "total": 20,
+          "correct": 15,
+          "accuracy": 0.75,
+          "eval_seconds": 31.4858714
+        }
       },
       "notes": "PPL from 2 run(s); no steady-state latency evidence."
     },

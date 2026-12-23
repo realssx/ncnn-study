@@ -231,6 +231,10 @@ class EvidenceIngestTests(unittest.TestCase):
         self.assertEqual(q["status"], "pending")
         self.assertAlmostEqual(q["accuracy"]["delta_pct"], 0.5436794013525, places=6)
         self.assertEqual(len(q["accuracy"]["context_probes"]), 2)
+        self.assertEqual(q["accuracy"]["task_accuracy"]["correct"], 15)
+        self.assertEqual(q["accuracy"]["task_accuracy"]["total"], 20)
+        f = by_id["qwen3_0.6b/cpu/fp32/t8"]
+        self.assertEqual(f["accuracy"]["task_accuracy"]["correct"], 13)
 
 
 if __name__ == "__main__":
