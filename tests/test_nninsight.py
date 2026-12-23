@@ -12,6 +12,7 @@ from nninsight.analyze import _describe
 from nninsight.profile import parse_layer_lines, group_iterations
 from nninsight.advisor import advise
 from nninsight.evidence import build_evidence_pack
+from nninsight.report import generate_report
 from nninsight.telemetry import TELEMETRY_COLUMNS, parse_gpu_sample
 
 
@@ -235,6 +236,21 @@ class EvidenceIngestTests(unittest.TestCase):
         self.assertEqual(q["accuracy"]["task_accuracy"]["total"], 20)
         f = by_id["qwen3_0.6b/cpu/fp32/t8"]
         self.assertEqual(f["accuracy"]["task_accuracy"]["correct"], 13)
+
+
+class ReportTests(unittest.TestCase):
+    def test_report_generation_from_real_evidence(self):
+        import tempfile
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as td:
+            out = generate_report(root, Path(td) / "report.html")
+            text = out.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("<!DOCTYPE html>"))
+        self.assertTrue(text.rstrip().endswith("</html>"))
+        self.assertIn("<svg", text)
+        for needle in ("+14.62%", "3.17942", "2.77392", "68.833029", "69.207260", "13/20", "15/20", "single_valid_option_only", "insufficient_evidence", "REJECTED.md"):
+            self.assertIn(needle, text)
+        self.assertNotIn("100%%", text)
 
 
 if __name__ == "__main__":

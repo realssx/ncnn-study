@@ -73,7 +73,7 @@ def main():
 
     out = []
     out.append('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (width, height, width, height))
-    out.append('<rect width="100%%" height="100%%" fill="#ffffff"/>')
+    out.append('<rect width="100%" height="100%" fill="#ffffff"/>')
     out.append('<text x="%d" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#222">%s</text>' % (left, html.escape(args.title)))
 
     # legend at top (two columns if many)

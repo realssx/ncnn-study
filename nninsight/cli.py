@@ -11,6 +11,7 @@ from .parse import parse_run_dir
 from .analyze import summarize_run_dirs, write_summary
 from .profile import summarize_profile
 from .advisor import advise
+from .report import generate_report
 from .telemetry import TelemetryUnavailable, query_gpu
 
 
@@ -46,6 +47,9 @@ def build_parser() -> argparse.ArgumentParser:
     adv.add_argument("--preference", choices=["latency", "balanced", "accurate", "cool"], default="balanced")
     adv.add_argument("--latency-metric", choices=["p50", "mean"], default="p50")
     adv.add_argument("--out", default=None)
+    rep = sub.add_parser("report", help="generate a self-contained HTML report from actual evidence files")
+    rep.add_argument("--root", default=".")
+    rep.add_argument("--out", required=True)
     return parser
 
 
@@ -104,6 +108,11 @@ def main(argv=None) -> int:
         if args.out:
             Path(args.out).write_text(text, encoding="utf-8")
         print(text)
+        return 0
+
+    if args.command == "report":
+        out = generate_report(args.root, args.out)
+        print("wrote", out)
         return 0
 
     return 2

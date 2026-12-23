@@ -1,0 +1,239 @@
+"""Self-contained HTML report for nninsight actual evidence (stdlib only)."""
+
+import csv
+import html
+import json
+import statistics
+from datetime import datetime
+from pathlib import Path
+
+
+def _load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _e(value):
+    return html.escape("" if value is None else str(value), quote=True)
+
+
+def _fmt(value, n=3):
+    if value is None:
+        return "—"
+    if isinstance(value, (int,)):
+        return str(value)
+    return ("%." + str(n) + "f") % float(value)
+
+
+def _badge(status):
+    cls = {"valid": "ok", "exploratory": "warn", "pending": "pend"}.get(str(status), "other")
+    return '<span class="badge %s">%s</span>' % (cls, _e(status))
+
+
+def _table(headers, rows, cls=""):
+    out = ['<table class="%s">' % cls, "<thead><tr>"]
+    out += ["<th>%s</th>" % h for h in headers]
+    out += ["</tr></thead><tbody>"]
+    for row in rows:
+        out.append("<tr>" + "".join("<td>%s</td>" % c for c in row) + "</tr>")
+    out += ["</tbody></table>"]
+    return "\n".join(out)
+
+
+def _repeat_stats(path):
+    rows = list(csv.DictReader(Path(path).open(newline="", encoding="utf-8")))
+    cv = [float(r["cv_pct"]) for r in rows]
+    return {
+        "models": len(rows), "cv_min": min(cv), "cv_median": statistics.median(cv), "cv_max": max(cv),
+        "gt5": sum(1 for x in cv if x > 5.0), "gt10": sum(1 for x in cv if x > 10.0),
+    }
+
+
+def generate_report(root, out_path):
+    root = Path(root).resolve()
+    an = root / "results" / "v2" / "analysis"
+    vgg = _load(an / "vgg16-vk-thermal-comparison.json")
+    rs = _load(an / "resnet18-vk-thermal-comparison.json")
+    qp = _load(an / "qwen3-int8-ppl-pilot.json")
+    qt = _load(an / "qwen3-task-accuracy-pilot.json")
+    ev = _load(root / "evidence" / "evidence_pack_v1.json")
+    adv_v = _load(an / "advisor_demo_vgg16_real.json")
+    adv_q = _load(an / "advisor_demo_qwen3_real.json")
+    prof = {m: _load(an / ("profiling-%s-cpu" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
+    rep2 = _repeat_stats(an / "cpu-baseline-t8-l2-repeatability.csv")
+    rep10 = _repeat_stats(an / "cpu-baseline-t8-loop10-repeatability.csv")
+    svg_path = an / "vgg16-vk-steady-telemetry.svg"
+    svg_text = svg_path.read_text(encoding="utf-8") if svg_path.exists() else ""
+
+    parts = []
+    add = parts.append
+    add('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">')
+    add('<meta name="viewport" content="width=device-width, initial-scale=1">')
+    add("<title>nninsight 热稳态评测与配置选型报告</title>")
+    add("""<style>
+:root{--ink:#1f2937;--muted:#5b6472;--line:#d9dee7;--bg:#f4f6f9;--card:#fff;--accent:#0f5d8c;--ok:#166534;--warn:#92400e;--pend:#475569;--bad:#991b1b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Microsoft YaHei","Segoe UI",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 26px 56px}
+header{background:linear-gradient(120deg,#0d3b57,#0f5d8c);color:#fff;padding:28px 30px;border-radius:12px}
+header h1{margin:0 0 8px;font-size:27px;line-height:1.35}header .sub{opacity:.9;font-size:15px}header .meta{font-size:12px;opacity:.8;margin-top:10px}
+h2{font-size:21px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent)}h3{font-size:16px;margin:20px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px}
+.card .num{font-size:21px;font-weight:700;line-height:1.35}.card .lab{color:var(--muted);font-size:12.5px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 20px 18px;margin:16px 0}
+table{border-collapse:collapse;width:100%;margin:9px 0 14px;font-size:13px}th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}thead th{background:#eef3f8;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code{background:#eef2f6;border-radius:4px;padding:1px 5px;font:12px Consolas,monospace;overflow-wrap:anywhere}
+.note{background:#f8fafc;border-left:3px solid #94a3b8;padding:9px 12px;margin:8px 0;font-size:13px;color:#374151}
+.warnbox{background:#fff7ed;border-left:4px solid #d97706;padding:10px 13px;margin:10px 0}
+.okbox{background:#f0fdf4;border-left:4px solid #16a34a;padding:10px 13px;margin:10px 0}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+.ok{background:#dcfce7;color:var(--ok)}.warn{background:#fef3c7;color:var(--warn)}.pend{background:#e2e8f0;color:var(--pend)}.other{background:#fee2e2;color:var(--bad)}
+.fig{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:8px;background:#fff}.fig svg{max-width:100%;height:auto}
+ul{margin:6px 0 10px 20px;padding:0}li{margin:3px 0}small,.muted{color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;color:var(--muted)}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}section,header{break-inside:avoid} }
+</style></head><body><div class="wrap">""")
+    add("<header><h1>nninsight · 热稳态评测与配置选型报告</h1>")
+    add('<div class="sub">热约束下消费级笔记本 ncnn 多后端推理的热稳态评测与配置选型系统</div>')
+    add('<div class="meta">生成时间：%s ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>' % _e(datetime.now().strftime("%Y-%m-%d %H:%M")))
+
+    cold, steady = vgg["cold"], vgg["steady"]
+    add('<div class="cards">')
+    cards = [
+        ("+14.62%", "vgg16 Vulkan 热稳态均值延迟偏差（冷 %s → 热 %s ms，n=5/5）" % (_fmt(cold["mean_ms"], 3), _fmt(steady["mean_ms"], 3))),
+        ("+0.5437% / −0.0921%", "qwen3 int8 PPL 相对变化（seq512 / seq128；小语料，方向不一致）"),
+        ("13/20 → 15/20", "qwen3 任务准确率 fp32→int8（20题自撰；McNemar p=0.5，不显著）"),
+        ("83.0% / 98.2%", "CPU 逐层 profiling 层和覆盖：resnet18 / vgg16（插桩构建，仅相对归因）"),
+        ("1 valid → 无比较推荐", "真实 advisor：vgg16 仅一条有效热稳态候选；qwen3 有精度无稳态速度→evidence不足"),
+    ]
+    for num, lab in cards:
+        add('<div class="card"><div class="num">%s</div><div class="lab">%s</div></div>' % (_e(num), _e(lab)))
+    add("</div>")
+
+    # evidence & advisor
+    add('<section id="advisor"><h2>1　证据包与热感知 advisor（真实证据门控）</h2>')
+    add('<p class="muted">证据来自 <code>evidence/evidence_pack_v1.json</code>（由 <code>scripts/build_evidence_pack.py</code> 自动扫描 manifest/telemetry/PPL/task 生成，并合并 wishlist 待测项）。只有 valid 且达到最少重复数的候选才进入可行域；单候选不给比较型推荐。</p>')
+    ev_rows = []
+    for c in ev["candidates"]:
+        st = c.get("steady") or {}
+        acc = c.get("accuracy") or {}
+        task = acc.get("task_accuracy") or {}
+        ev_rows.append([
+            "<code>%s</code>" % _e(c["id"]), _badge(c.get("status")),
+            _e(st.get("n_runs", "—")), _e(_fmt(st.get("mean_ms"), 4)), _e(_fmt(st.get("p50_ms"), 4)),
+            _e(_fmt(st.get("peak_temp_c"), 2)), _e(_fmt(acc.get("delta_pct"), 4)) + ("%" if acc.get("delta_pct") is not None else ""),
+            ("%s/%s" % (_e(task.get("correct")), _e(task.get("total")))) if task else "—",
+        ])
+    add(_table(["候选（model/backend/precision/threads）", "状态", "稳态 n", "均值 ms", "p50 ms", "峰值 °C", "PPL Δ%", "任务"], ev_rows))
+    adv_rows = []
+    for a in (adv_v, adv_q):
+        req = a["request"]
+        adv_rows.append([
+            _e(req.get("model")), _e("lat=%s ms, temp=%s °C, ppl_max=%s%%, min_runs=%s, pref=%s" % (req.get("latency_max_ms"), req.get("temp_max_c"), req.get("ppl_max_pct"), req.get("min_runs"), req.get("preference"))),
+            _badge(a.get("status")), "<code>%s</code>" % _e(a.get("recommended")),
+            "<br>".join("<code>%s</code>" % _e(x["id"]) for x in a.get("frontier", [])) or "—",
+            "<br>".join("<code>%s</code>" % _e(x["id"]) for x in a.get("pending_or_insufficient", [])) or "—",
+        ])
+    add(_table(["真实演示", "请求约束", "状态", "recommended", "frontier（唯一实测选项）", "待测/证据不足"], adv_rows))
+    add('<div class="warnbox"><b>当前不能给出的结论：</b>不能声称 Vulkan 比 CPU 快、也不能给出 qwen3 fp32/int8 的最终部署推荐——前者只有一条有效热稳态候选，后者缺热稳态速度；系统选择明确输出不足而不是补造数字。</div>')
+    add("</section>")
+
+    # vgg16
+    add('<section id="vgg16"><h2>2　vgg16 Vulkan：冷机（clock-settled）vs 热稳态（主阳性结果）</h2>')
+    add('<p class="muted">同机、同 Vulkan-enabled ncnn 构建、同自研 runner；冷机 warmup300+loops500，热稳态 warmup10+soak120s+measure60s；每 run 的窗口均值作为一个观测。</p>')
+    table_rows = []
+    for name, g, color in (("冷机", cold, "冷机"), ("热稳态", steady, "热")):
+        table_rows.append([
+            "<b>%s</b>" % name, _e(g["n"]), "<code>%s</code>" % _e(", ".join("%.4f" % x for x in g["run_means_ms"])),
+            "<b>%s</b>" % _fmt(g["mean_ms"], 5), _fmt(g["sd_ms"], 5), _fmt(g["cv_pct"], 2) + "%", "%s–%s" % (_fmt(g["min_ms"], 4), _fmt(g["max_ms"], 4)),
+        ])
+    add(_table(["组", "n", "各 run 均值 ms", "组均值 ms", "SD ms", "CV", "范围 ms"], table_rows))
+    add('<div class="okbox"><b>差异：</b>热稳态均值比冷机高 <b>+%s ms（+%s%%）</b>；全部 5 条稳态均值高于全部 5 条冷机最大值 %s ms（样本完全分离）。run 级 p50 均值同向：冷机 %s ms → 热稳态 %s ms。</div>' % (
+        _fmt(vgg["difference"]["ms"], 5), _fmt(vgg["difference"]["pct"], 2), _fmt(cold["max_ms"], 4), _fmt(cold.get("p50_mean_ms"), 4), _fmt(steady.get("p50_mean_ms"), 4)))
+    add('<p class="muted">稳态末60s遥测：温度均值 86.26–86.79°C、功耗均值 58.57–62.95W、图形时钟均值 2318.95–2494.21MHz；<code>0x20</code>（SW Thermal Slowdown）首次出现 81.97–108.52s，均在 warmup 内，测量窗口处于软件热降频平台。冷机末温约 70–71°C、无 0x20。</p>')
+    if svg_text:
+        add('<div class="fig">%s</div>' % svg_text)
+        add('<p class="tag">图：5 条独立稳态 run 的温度/功耗/图形时钟曲线（<code>vgg16-vk-steady-telemetry.svg</code>）；虚线为各 run 首次 0x20 时刻。</p>')
+    add('<p class="tag">来源：<code>results/v2/analysis/vgg16-vk-thermal-comparison.{md,json}</code>；run：<code>results/v2/20261223-vgg16-vk-*</code>、<code>20261223-pilot-vgg16-vulkan-*</code>。</p></section>')
+
+    # resnet
+    add('<section id="resnet"><h2>3　resnet18 探索性 pilot（重要反例，不纳入最终结论）</h2>')
+    add('<div class="warnbox"><b>为什么单独标出：</b>n=3/3、起温66°C、一条稳态含 138.46ms 离群；平均延迟也升高但 <b>没有任何 0x20</b>，机制未能归因于软件热降频；早期起温72/74°C的稳态 run 已作为 confounded 排除，另有被用户中断的无 manifest run 标为 INCOMPLETE。</div>')
+    rr = _table(["组", "n", "各 run 均值 ms", "组均值 ms", "SD ms", "CV", "p50 组均值 ms"], [
+        ["冷机", _e(rs["cold"]["n"]), _e(", ".join("%.4f" % x for x in rs["cold"]["run_means_ms"])), _fmt(rs["cold"]["mean_ms"], 5), _fmt(rs["cold"]["sd_ms"], 5), _fmt(rs["cold"]["cv_pct"], 2) + "%", _fmt(rs["cold"].get("p50_mean_ms"), 5)],
+        ["可用稳态", _e(rs["steady"]["n"]), _e(", ".join("%.4f" % x for x in rs["steady"]["run_means_ms"])), _fmt(rs["steady"]["mean_ms"], 5), _fmt(rs["steady"]["sd_ms"], 5), _fmt(rs["steady"]["cv_pct"], 2) + "%", _fmt(rs["steady"].get("p50_mean_ms"), 5)],
+    ])
+    add(rr)
+    add('<p class="muted">均值差 <b>+13.40%</b>、run 级 p50 均值差 +16.43%；稳态末60s温度 81.14–84.53°C、功耗 42.42–47.75W、利用率约 59–64%、无 0x20。可能来自 boost 时钟随温度下降、CPU 提交/调度或未吃满 GPU；不能把 vgg16 的 +14.62% 与 0x20 机制外推。</p>')
+    add('<p class="tag">来源：<code>results/v2/analysis/resnet18-vk-thermal-comparison.{md,json}</code>。</p></section>')
+
+    # CPU repeat
+    add('<section id="repeat"><h2>4　CPU 基线跨 run 重复性（先证明测量本身有噪声）</h2>')
+    add('<p class="muted">同一台机 CPU threads=8，benchncnn 35 个模型各 5 次；比较 loop_count=2 与 loop_count=10 的每模型 avg_ms 跨 run CV。</p>')
+    add(_table(["loop_count", "模型数", "CV 最小", "CV 中位", "CV 最大", "CV>5%", "CV>10%"], [
+        ["2", _e(rep2["models"]), _fmt(rep2["cv_min"], 2) + "%", _fmt(rep2["cv_median"], 2) + "%", _fmt(rep2["cv_max"], 2) + "%", "%d/%d" % (rep2["gt5"], rep2["models"]), "%d/%d" % (rep2["gt10"], rep2["models"])],
+        ["10", _e(rep10["models"]), _fmt(rep10["cv_min"], 2) + "%", _fmt(rep10["cv_median"], 2) + "%", _fmt(rep10["cv_max"], 2) + "%", "%d/%d" % (rep10["gt5"], rep10["models"]), "%d/%d" % (rep10["gt10"], rep10["models"])],
+    ]))
+    add('<p class="muted">短 loop 仅适合冒烟；即使 loop=10 仍有 %d/%d 模型 CV>5%%。差异落在噪声内不得宣称更快。</p>' % (rep10["gt5"], rep10["models"]))
+    add('<p class="tag">来源：<code>results/v2/analysis/cpu-baseline-t8-loop10-repeatability.csv</code>、<code>cpu-baseline-t8-l2-repeatability.csv</code>。</p></section>')
+
+    # profiling
+    add('<section id="profile"><h2>5　逐层 profiling（CPU，NCNN_BENCHMARK 构建；仅相对归因）</h2>')
+    add('<p class="muted">warmup=3、测量5次并剔除前3次；对每层取中位数，层耗时中位数之和与端到端 NSUM mean 对照。NCNN_BENCHMARK 有逐层插桩开销，绝对数值不等同于正式性能。</p>')
+    rows = []
+    for m in ("resnet18", "vgg16"):
+        p = prof[m]
+        rows.append([m, _e(p["layers_per_iteration"]), _e(p["measured_iterations"]), _fmt(p["layer_sum_median_ms"], 2), _fmt(p["e2e_mean_ms"], 4), _fmt(p["layer_sum_over_e2e_mean_pct"], 1) + "%", _e(", ".join("%s %.2fms/%.1f%%" % (x["name"], x["median_ms"], x["share_pct"]) for x in p["top10"][:4]))])
+    add(_table(["模型", "每层数/次", "测量次数", "层和 ms", "端到端 ms", "覆盖率", "Top层（中位数/share）"], rows))
+    add('<div class="warnbox"><b>Vulkan profiling 已拒绝：</b>唯一尝试开跑首条遥测已 86°C/0x20 激活，外部桌面/浏览器进程占用 GPU，且 warmup=0 把 shader/管线初始化算入计时（NSUM 13.674ms vs GPU层和0.638ms=4.7%）。原始 run 标 <code>REJECTED.md</code>，不纳入归因；待 GPU 空闲用 warmup≥3/loops≥5 重测。</div>')
+    add('<p class="tag">来源：<code>results/v2/analysis/profiling-{resnet18,vgg16}-cpu/profile_summary.json</code>、<code>docs/06-逐层profiling初步.md</code>。</p></section>')
+
+    # accuracy
+    add('<section id="accuracy"><h2>6　qwen3_0.6b fp32 vs int8_block64 精度（CPU，同一评估器）</h2>')
+    add('<p class="muted">实际 int8：weight_block_quant bits=8 block_size=64 minmax quantized_parts=[decoder]（model.json）；不是 int8g32/int8g128。PPL 评测用自撰 348-token 中英技术语料；任务为20题自撰填空式多选；都是 pilot 小样本。</p>')
+    ppl_rows = []
+    for key, label in (("s512", "512（单窗）"), ("s128", "128（3窗）")):
+        r = qp["results"][key]
+        for mk, ml in (("fp32", "fp32"), ("int8_block64", "int8_block64")):
+            j = r[mk]
+            ppl_rows.append([label, ml, _fmt(j["ppl"], 6), _fmt(j["nll_sum"], 6), _e(j["predicted_tokens"]), _e(j["windows"])])
+        ppl_rows.append([label, "<b>Δ int8−fp32</b>", "<b>%+.6f (%+.4f%%)</b>" % (r["delta_ppl"], r["delta_pct"]), "—", "—", "—"])
+    add(_table(["seq_len", "模型", "PPL", "NLL sum", "预测tokens", "窗口数"], ppl_rows))
+    add('<div class="warnbox"><b>PPL 解读：</b>seq512 上 int8 PPL 相对高 +0.5437%；seq128 相对低 −0.0921%%，逐窗差值 +1.60%%、+0.87%%、−3.70%% 符号翻转。绝对 PPL 对上下文长度敏感（68.8 vs 93.4），不能跨 seq_len 比。只能说明这份小语料上变化很小且方向不一致，<b>不能宣称无损或显著退化</b>。</div>'.replace("%%", "%"))
+    fp, it = qt["fp32"], qt["int8_block64"]
+    add('<h3>20题任务准确率（选项续写平均 NLL 最小者）</h3>')
+    add(_table(["模型", "正确/总数", "准确率", "Wilson 95% CI", "eval s（含公共log-softmax）"], [
+        ["fp32", "%d/%d" % (fp["correct"], qt["task_count"]), _fmt(fp["accuracy"] * 100, 1) + "%", "%.1f%%–%.1f%%" % (fp["wilson95"][0] * 100, fp["wilson95"][1] * 100), _fmt(fp["eval_seconds"], 2)],
+        ["int8_block64", "%d/%d" % (it["correct"], qt["task_count"]), _fmt(it["accuracy"] * 100, 1) + "%", "%.1f%%–%.1f%%" % (it["wilson95"][0] * 100, it["wilson95"][1] * 100), _fmt(it["eval_seconds"], 2)],
+    ]))
+    p = qt["paired"]
+    add('<p class="muted">差值 int8−fp32：<b>%+.1f 个百分点</b>；配对 both_correct=%d、both_wrong=%d、fp32_only=%d、int8_only=%d（%s）；McNemar 精确双侧 p=%.3f。<b>不能说 int8 更准，也不能说任务准确率无损</b>：20题小样本/差2题不显著/区间重叠。</p>' % (
+        qt["delta_accuracy_pp"], len(p["both_correct"]), len(p["both_wrong"]), len(p["fp32_only_correct"]), len(p["int8_only_correct"]), _e("、".join(p["int8_only_correct"])), p["mcnemar_exact_two_sided_p"]))
+    add('<p class="tag">来源：<code>results/v2/analysis/qwen3-int8-ppl-pilot.{md,json}</code>、<code>qwen3-task-accuracy-pilot.{md,json}</code>；原始 run：<code>results/v2/20261223-ppl-qwen3-*</code>、<code>20261223-task-qwen3-*</code>。</p></section>')
+
+    # audit / limitations
+    add('<section id="limits"><h2>7　证据审计、局限与下一步</h2>')
+    excluded = [x for x in ev.get("ingest_audit", {}).get("steady", []) if not x.get("included")]
+    if excluded:
+        add("<p><b>自动 ingest 排除的稳态 run（保留不删）：</b></p><ul>")
+        for x in excluded:
+            add("<li><code>%s</code>：%s</li>" % (_e(x.get("run_id")), _e("、".join(x.get("reasons", [])))))
+        add("</ul>")
+    add("<ul>")
+    for t in [
+        "主阳性结果仅一台 RTX 4060 Laptop 上 vgg16 的 5冷+5稳态（+14.62%）；不能外推所有模型/机型/室温。",
+        "resnet18 仅探索性 n=3/3 且无 0x20、含离群；机制未定，不纳入最终结论。",
+        "Vulkan 逐层 profiling 尚无有效结果（污染 run 被拒绝）；CPU profiling 仅插桩相对归因。",
+        "精度：实际 int8 只有 block64 变体；348-token 语料与20题任务均为自撰小样本，无生成样例/标准任务集/重复置信区间；PPL 与任务方向不一致，不能下“无损/更准”结论。",
+        "真实 advisor 目前只能给单候选/证据不足（pending CPU 热稳态、多后端、vgg16 精度等）；尚未有真实 ≥2 可行候选的比较推荐；权重为启发式。",
+    ]:
+        add("<li>%s</li>" % _e(t))
+    add("</ul>")
+    add('<div class="note"><b>下一步：</b>GPU 空闲/无外部 GPU 负载后重测 Vulkan profiling；补 CPU 热稳态/多后端候选、qwen3 更大/多领域/标准任务与生成样例；按官方模板填正式申报书/团队信息，做演示视频与答辩 PPT。官方报名/提交状态未定，不承诺获奖。</div>')
+    add("</section>")
+    add('<footer>nninsight report generator · 纯标准库、自包含 HTML（无外部字体/CDN/JS）· 每个数字可回到 <code>results/v2</code> 与 <code>docs/</code> 中的脚本/run。生成器：<code>python -m nninsight report --out results/v2/analysis/nninsight_report.html</code></footer>')
+    add("</div></body></html>")
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(parts), encoding="utf-8")
+    return out_path

@@ -12,6 +12,7 @@
 - `accuracy/` — qwen3_0.6b fp32 vs int8（block64）PPL 与20题任务准确率评测器、语料/题集、复现说明与结果（`results/v2/analysis/qwen3-int8-ppl-pilot.md`、`qwen3-task-accuracy-pilot.md`）
 - `evidence/evidence_pack_v1.json` + `nninsight/advisor.py` — 热感知配置选型引擎原型与证据包（`docs/07-热感知选型引擎原型.md`）
 - `docs/08-作品申报书_技术底稿_v0.1.md`、`docs/09-答辩提纲与演示脚本.md` — 申报书技术底稿与答辩/演示脚本（官方模板/团队信息待填）
+- `docs/10-HTML报告生成.md` — `nninsight report` 自包含 HTML 证据报告生成器说明（输出 `results/v2/analysis/nninsight_report.html`）
 - `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
 - `results/` — 实验数据（CSV + 原始输出）
 
@@ -25,6 +26,7 @@ python -m nninsight collect --outdir results/v2 --run-id demo --interval 1.0 -- 
 python -m nninsight analyze --out-prefix results/v2/analysis/demo --run-dir results/v2/demo ...
 python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir results/v2/analysis/<name>
 python -m nninsight advise --evidence evidence/evidence_pack_v1.json --model vgg16 --latency-max-ms 3.5 --temp-max-c 88 --min-runs 5
+python -m nninsight report --root . --out results/v2/analysis/nninsight_report.html
 python -m unittest discover -s tests -p "test_nninsight.py" -v
 ```
 
