@@ -1,0 +1,2 @@
+run_id,model,min_ms,max_ms,avg_ms
+20261223-vgg16-vk3-steady-r1,vgg16,2.6,5.85,3.3

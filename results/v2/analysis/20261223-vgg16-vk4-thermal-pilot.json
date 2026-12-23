@@ -1,0 +1,36 @@
+[
+  {
+    "run_id": "20261223-vgg16-vk4-steady-r1",
+    "phase": "steady",
+    "exit_code": 0,
+    "duration_s": 182.234,
+    "safety": {
+      "max_temp_c": 89.0,
+      "aborted": false,
+      "temp_exceeded": false,
+      "peak_temp_c": 87.0
+    },
+    "pre_temp_c": 63.0,
+    "cool_wait_s": 0.1,
+    "telemetry": {
+      "samples": 172,
+      "temp_c_min": 63.0,
+      "temp_c_max": 87.0,
+      "errors": 0
+    },
+    "runner_summary": {
+      "model": "vgg16",
+      "backend": "vulkan",
+      "threads": 8,
+      "warmup": 10,
+      "warmup_sec": 120.0,
+      "measure_sec": 60.0,
+      "count": 17752,
+      "mean_ms": 3.3781,
+      "min_ms": 2.7,
+      "max_ms": 7.53,
+      "sd_ms": 0.4638,
+      "p50_ms": 3.337
+    }
+  }
+]

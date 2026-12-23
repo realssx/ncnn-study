@@ -1,0 +1,2 @@
+NSUM model=vgg16 backend=vulkan threads=8 warmup=10 warmup_sec=120.0 measure_sec=60.0 count=17752 mean_ms=3.3781 min_ms=2.7000 max_ms=7.5300 sd_ms=0.4638 p50_ms=3.3370
+               vgg16  min =    2.70  max =    7.53  avg =    3.38
