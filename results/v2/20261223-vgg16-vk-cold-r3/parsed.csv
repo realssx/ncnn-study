@@ -1,0 +1,2 @@
+run_id,model,min_ms,max_ms,avg_ms
+20261223-vgg16-vk-cold-r3,vgg16,2.46,3.66,2.73
