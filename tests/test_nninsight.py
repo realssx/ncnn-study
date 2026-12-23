@@ -10,6 +10,7 @@ from nninsight.collector import run_and_record
 from nninsight.parse import parse_benchmark_text, parse_runner_summary
 from nninsight.analyze import _describe
 from nninsight.profile import parse_layer_lines, group_iterations
+from nninsight.advisor import advise
 from nninsight.telemetry import TELEMETRY_COLUMNS, parse_gpu_sample
 
 
@@ -156,6 +157,55 @@ class ProfileParserTests(unittest.TestCase):
         blocks = group_iterations(recs)
         self.assertEqual([len(b) for b in blocks], [2, 2])
         self.assertEqual(blocks[1][0]["name"], "conv1")
+
+
+class AdvisorTests(unittest.TestCase):
+    def _cand(self, cid, lat, temp, acc, n=5, status="valid"):
+        c = {
+            "id": cid, "model": "m", "backend": "cpu", "precision": "fp32", "threads": 8,
+            "status": status,
+            "steady": {"n_runs": n, "mean_ms": lat + 0.1, "p50_ms": lat, "peak_temp_c": temp, "cv_pct": 3.0},
+            "accuracy": ({"delta_pct": acc, "ppl": 1.0 + acc / 100.0} if acc is not None else None),
+        }
+        return c
+
+    def test_constraints_pareto_and_preference(self):
+        ev = {"candidates": [
+            self._cand("fast_hot", 3.0, 86.0, 0.0),
+            self._cand("slow_cool", 5.0, 70.0, 0.0),
+            self._cand("lossy", 2.0, 75.0, 8.0),
+            self._cand("too_hot", 2.5, 90.0, 0.0),
+            self._cand("under", 2.0, 70.0, 0.0, n=2),
+        ]}
+        r = advise(ev, model="m", latency_max_ms=6.0, ppl_max_pct=5.0, temp_max_c=86.5, min_runs=5, preference="latency")
+        self.assertEqual({x["id"] for x in r["feasible"]}, {"fast_hot", "slow_cool"})
+        self.assertEqual({x["id"] for x in r["frontier"]}, {"fast_hot", "slow_cool"})
+        self.assertEqual(r["recommended"], "fast_hot")
+        self.assertEqual(r["status"], "recommendation_available")
+        self.assertEqual({x["id"] for x in r["excluded"]}, {"lossy", "too_hot"})
+        self.assertEqual({x["id"] for x in r["pending_or_insufficient"]}, {"under"})
+
+    def test_single_valid_option_is_not_forced_recommendation(self):
+        ev = {"candidates": [self._cand("only", 3.0, 80.0, 0.0), self._cand("missing", 2.0, 70.0, None, status="pending")]}
+        r = advise(ev, model="m", min_runs=5)
+        self.assertIsNone(r["recommended"])
+        self.assertEqual(r["status"], "single_valid_option_only")
+        self.assertEqual(len(r["frontier"]), 1)
+
+    def test_missing_accuracy_blocks_accuracy_budget(self):
+        ev = {"candidates": [self._cand("no_acc", 3.0, 80.0, None)]}
+        r = advise(ev, model="m", ppl_max_pct=5.0, min_runs=5)
+        self.assertEqual(len(r["feasible"]), 0)
+        self.assertIn("missing_accuracy_evidence", r["all_considered"][0]["reasons"])
+
+    def test_real_evidence_pack_is_evidence_gated(self):
+        root = Path(__file__).resolve().parents[1]
+        ev = json.loads((root / "evidence" / "evidence_pack_v1.json").read_text(encoding="utf-8"))
+        r = advise(ev, model="vgg16", latency_max_ms=3.5, temp_max_c=88.0, min_runs=5)
+        self.assertEqual(r["status"], "single_valid_option_only")
+        self.assertIsNone(r["recommended"])
+        self.assertEqual([x["id"] for x in r["frontier"]], ["vgg16/vulkan/fp32/t8"])
+        self.assertIn("vgg16/cpu/fp32/t8", {x["id"] for x in r["pending_or_insufficient"]})
 
 
 if __name__ == "__main__":

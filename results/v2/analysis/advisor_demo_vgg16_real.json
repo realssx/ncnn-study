@@ -1,0 +1,135 @@
+{
+  "schema": "advisor_result_v1",
+  "request": {
+    "model": "vgg16",
+    "latency_max_ms": 3.5,
+    "ppl_max_pct": null,
+    "temp_max_c": 88.0,
+    "min_runs": 5,
+    "preference": "balanced",
+    "latency_metric": "p50"
+  },
+  "status": "single_valid_option_only",
+  "recommended": null,
+  "recommendation_note": "Only one valid feasible candidate; no comparative recommendation is issued. Candidate is listed as the single measured option.",
+  "frontier": [
+    {
+      "id": "vgg16/vulkan/fp32/t8",
+      "model": "vgg16",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 3.128,
+      "peak_temp_c": 86.79,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "single_measured_option": true
+    }
+  ],
+  "feasible": [
+    {
+      "id": "vgg16/vulkan/fp32/t8",
+      "model": "vgg16",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 3.128,
+      "peak_temp_c": 86.79,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "single_measured_option": true
+    }
+  ],
+  "pending_or_insufficient": [
+    {
+      "id": "vgg16/cpu/fp32/t8",
+      "model": "vgg16",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": null,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    },
+    {
+      "id": "vgg16/vulkan/int8/t8",
+      "model": "vgg16",
+      "backend": "vulkan",
+      "precision": "int8",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": null,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    }
+  ],
+  "excluded": [],
+  "all_considered": [
+    {
+      "id": "vgg16/vulkan/fp32/t8",
+      "model": "vgg16",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 3.128,
+      "peak_temp_c": 86.79,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "single_measured_option": true
+    },
+    {
+      "id": "vgg16/cpu/fp32/t8",
+      "model": "vgg16",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": null,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    },
+    {
+      "id": "vgg16/vulkan/int8/t8",
+      "model": "vgg16",
+      "backend": "vulkan",
+      "precision": "int8",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": null,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    }
+  ],
+  "caveats": [
+    "Prototype evidence-gated selection; missing evidence is never imputed.",
+    "Scenario weights are heuristics and must not be read as universal recommendations.",
+    "Accuracy evidence for qwen3 is a small self-authored 348-token PPL pilot only; task accuracy/generation not yet measured."
+  ]
+}

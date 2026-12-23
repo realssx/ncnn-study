@@ -10,6 +10,7 @@ from .collector import run_and_record
 from .parse import parse_run_dir
 from .analyze import summarize_run_dirs, write_summary
 from .profile import summarize_profile
+from .advisor import advise
 from .telemetry import TelemetryUnavailable, query_gpu
 
 
@@ -35,6 +36,16 @@ def build_parser() -> argparse.ArgumentParser:
     prof = sub.add_parser("profile-report", help="parse a NCNN_BENCHMARK run into per-layer CSV/summary JSON")
     prof.add_argument("--run-dir", required=True)
     prof.add_argument("--out-dir", required=True)
+    adv = sub.add_parser("advise", help="thermal-aware configuration advice from an evidence pack")
+    adv.add_argument("--evidence", required=True)
+    adv.add_argument("--model", default=None)
+    adv.add_argument("--latency-max-ms", type=float, default=None)
+    adv.add_argument("--ppl-max-pct", type=float, default=None)
+    adv.add_argument("--temp-max-c", type=float, default=None)
+    adv.add_argument("--min-runs", type=int, default=5)
+    adv.add_argument("--preference", choices=["latency", "balanced", "accurate", "cool"], default="balanced")
+    adv.add_argument("--latency-metric", choices=["p50", "mean"], default="p50")
+    adv.add_argument("--out", default=None)
     return parser
 
 
@@ -84,6 +95,15 @@ def main(argv=None) -> int:
     if args.command == "profile-report":
         result = summarize_profile(Path(args.run_dir), Path(args.out_dir))
         print(json.dumps({k: result[k] for k in ("run_id", "model", "backend", "iterations_detected", "layers_per_iteration", "layer_sum_median_ms", "e2e_mean_ms", "layer_sum_over_e2e_mean_pct", "top10")}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "advise":
+        evidence = json.loads(Path(args.evidence).read_text(encoding="utf-8"))
+        result = advise(evidence, model=args.model, latency_max_ms=args.latency_max_ms, ppl_max_pct=args.ppl_max_pct, temp_max_c=args.temp_max_c, min_runs=args.min_runs, preference=args.preference, latency_metric=args.latency_metric)
+        text = json.dumps(result, ensure_ascii=False, indent=2)
+        if args.out:
+            Path(args.out).write_text(text, encoding="utf-8")
+        print(text)
         return 0
 
     return 2

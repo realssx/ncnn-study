@@ -10,6 +10,7 @@
 - `docs/03-开源作品赛项目宪章.md` — 作品赛题目、交付物、创新点、里程碑与验收标准
 - `docs/06-逐层profiling初步.md` — CPU resnet18/vgg16 逐层热点初步结果与 Vulkan 污染反例
 - `accuracy/` — qwen3_0.6b fp32 vs int8（block64）PPL 评测器、语料、复现说明与结果（`results/v2/analysis/qwen3-int8-ppl-pilot.md`）
+- `evidence/evidence_pack_v1.json` + `nninsight/advisor.py` — 热感知配置选型引擎原型与证据包（`docs/07-热感知选型引擎原型.md`）
 - `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
 - `results/` — 实验数据（CSV + 原始输出）
 
@@ -22,6 +23,7 @@ python -m nninsight doctor
 python -m nninsight collect --outdir results/v2 --run-id demo --interval 1.0 -- <benchmark command>
 python -m nninsight analyze --out-prefix results/v2/analysis/demo --run-dir results/v2/demo ...
 python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir results/v2/analysis/<name>
+python -m nninsight advise --evidence evidence/evidence_pack_v1.json --model vgg16 --latency-max-ms 3.5 --temp-max-c 88 --min-runs 5
 python -m unittest discover -s tests -p "test_nninsight.py" -v
 ```
 

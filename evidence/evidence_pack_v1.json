@@ -1,0 +1,164 @@
+{
+  "schema": "evidence_pack_v1",
+  "generated_from": [
+    "vgg16-vk-thermal-comparison.json",
+    "resnet18-vk-thermal-comparison.json",
+    "qwen3-int8-ppl-pilot.json"
+  ],
+  "notes": [
+    "Candidates with status pending/exploratory require more evidence before ranking.",
+    "Only steady-state latency evidence counts for valid candidates; old cold-only baseline is not used.",
+    "qwen3 accuracy is PPL only on a small self-authored 348-token corpus, not task accuracy."
+  ],
+  "candidates": [
+    {
+      "id": "vgg16/vulkan/fp32/t8",
+      "model": "vgg16",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "valid",
+      "steady": {
+        "n_runs": 5,
+        "mean_ms": 3.17942,
+        "p50_ms": 3.128,
+        "sd_ms": 0.18579245678982775,
+        "cv_pct": 5.8435959008192615,
+        "peak_temp_c": 86.79,
+        "throttled_runs": 5,
+        "total_runs": 5,
+        "run_ids": [
+          "20261223-pilot-vgg16-vulkan-steady-w120-m60",
+          "20261223-vgg16-vk-steady-r1",
+          "20261223-vgg16-vk2-steady-r1",
+          "20261223-vgg16-vk3-steady-r1",
+          "20261223-vgg16-vk4-steady-r1"
+        ],
+        "source": "results/v2/analysis/vgg16-vk-thermal-comparison.json",
+        "protocol": "v2: 5 cold + 5 steady; steady=warmup120s+measure60s"
+      },
+      "accuracy": null,
+      "notes": "Only config with 5 valid thermal-steady repeats. Cold mean 2.77392ms vs steady mean 3.17942ms (+14.62%)."
+    },
+    {
+      "id": "vgg16/cpu/fp32/t8",
+      "model": "vgg16",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "steady": null,
+      "accuracy": null,
+      "notes": "CPU cold baseline exists (benchmark.csv) but no thermal-steady CPU repeats under protocol; cannot rank."
+    },
+    {
+      "id": "vgg16/vulkan/int8/t8",
+      "model": "vgg16",
+      "backend": "vulkan",
+      "precision": "int8",
+      "threads": 8,
+      "status": "pending",
+      "steady": null,
+      "accuracy": null,
+      "notes": "No thermal-steady int8 measurement; accuracy delta unmeasured."
+    },
+    {
+      "id": "resnet18/vulkan/fp32/t8",
+      "model": "resnet18",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "exploratory",
+      "steady": {
+        "n_runs": 3,
+        "mean_ms": 1.2706,
+        "p50_ms": 1.1926666666666668,
+        "sd_ms": 0.05570430863048205,
+        "cv_pct": 4.38409480800268,
+        "peak_temp_c": 84.53,
+        "throttled_runs": 0,
+        "total_runs": 3,
+        "run_ids": [
+          "20261223-resnet18-vk-steady-r1",
+          "20261223-resnet18-vk2-steady-r1",
+          "20261223-resnet18-vk2-steady-r2"
+        ],
+        "source": "results/v2/analysis/resnet18-vk-thermal-comparison.json",
+        "protocol": "pilot: 3 cold + 3 usable steady (start66C); n<5; one steady has 138ms outlier"
+      },
+      "accuracy": null,
+      "notes": "No 0x20 in steady runs; mean +13.40% but mechanism unresolved; confounded initial steady runs excluded."
+    },
+    {
+      "id": "resnet18/cpu/fp32/t8",
+      "model": "resnet18",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "steady": null,
+      "accuracy": null,
+      "notes": "No thermal-steady CPU measurement."
+    },
+    {
+      "id": "qwen3_0.6b/cpu/fp32/t8",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "steady": null,
+      "accuracy": {
+        "metric": "PPL",
+        "ppl": 68.833029,
+        "reference_ppl": 68.833029,
+        "delta_pct": 0.0,
+        "seq_len": 512,
+        "predicted_tokens": 347,
+        "corpus_tokens": 348,
+        "evidence_quality": "pilot_small_authored_corpus"
+      },
+      "notes": "PPL reference on 348-token authored corpus; no steady-state latency measurement."
+    },
+    {
+      "id": "qwen3_0.6b/cpu/int8_block64/t8",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "int8_block64",
+      "threads": 8,
+      "status": "pending",
+      "steady": null,
+      "accuracy": {
+        "metric": "PPL",
+        "ppl": 69.20726,
+        "reference_ppl": 68.833029,
+        "delta_pct": 0.5436794013525148,
+        "seq_len": 512,
+        "predicted_tokens": 347,
+        "corpus_tokens": 348,
+        "evidence_quality": "pilot_small_authored_corpus"
+      },
+      "notes": "Actual downloaded int8 model is block_size=64 minmax (not int8g32/int8g128). PPL delta +0.5437% on tiny corpus; no steady-state latency."
+    },
+    {
+      "id": "qwen3_0.6b/cpu/int8_block64_alt_context",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "int8_block64",
+      "threads": 8,
+      "status": "pending",
+      "steady": null,
+      "accuracy": {
+        "metric": "PPL",
+        "ppl": 93.289075,
+        "reference_ppl": 93.375107,
+        "delta_pct": -0.09213590512940906,
+        "seq_len": 128,
+        "predicted_tokens": 345,
+        "corpus_tokens": 348,
+        "evidence_quality": "pilot_small_authored_corpus"
+      },
+      "notes": "Same small corpus with seq_len=128 (3 windows) for context-sensitivity check. No steady-state latency."
+    }
+  ]
+}

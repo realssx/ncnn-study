@@ -1,0 +1,123 @@
+{
+  "schema": "advisor_result_v1",
+  "request": {
+    "model": "qwen3_0.6b",
+    "latency_max_ms": null,
+    "ppl_max_pct": 1.0,
+    "temp_max_c": null,
+    "min_runs": 5,
+    "preference": "accurate",
+    "latency_metric": "p50"
+  },
+  "status": "insufficient_evidence",
+  "recommended": null,
+  "recommendation_note": "No valid feasible candidate; no recommendation.",
+  "frontier": [],
+  "feasible": [],
+  "pending_or_insufficient": [
+    {
+      "id": "qwen3_0.6b/cpu/fp32/t8",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": 0.0,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    },
+    {
+      "id": "qwen3_0.6b/cpu/int8_block64/t8",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "int8_block64",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": 0.5436794013525148,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    },
+    {
+      "id": "qwen3_0.6b/cpu/int8_block64_alt_context",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "int8_block64",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": -0.09213590512940906,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    }
+  ],
+  "excluded": [],
+  "all_considered": [
+    {
+      "id": "qwen3_0.6b/cpu/fp32/t8",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": 0.0,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    },
+    {
+      "id": "qwen3_0.6b/cpu/int8_block64/t8",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "int8_block64",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": 0.5436794013525148,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    },
+    {
+      "id": "qwen3_0.6b/cpu/int8_block64_alt_context",
+      "model": "qwen3_0.6b",
+      "backend": "cpu",
+      "precision": "int8_block64",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": -0.09213590512940906,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    }
+  ],
+  "caveats": [
+    "Prototype evidence-gated selection; missing evidence is never imputed.",
+    "Scenario weights are heuristics and must not be read as universal recommendations.",
+    "Accuracy evidence for qwen3 is a small self-authored 348-token PPL pilot only; task accuracy/generation not yet measured."
+  ]
+}
