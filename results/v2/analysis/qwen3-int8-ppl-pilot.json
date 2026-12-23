@@ -1,0 +1,83 @@
+{
+  "schema": "qwen3_int8_ppl_pilot_v1",
+  "corpus": "accuracy/corpus_v1.txt",
+  "results": {
+    "s512": {
+      "seq_len": 512,
+      "fp32": {
+        "ppl": 68.833029,
+        "nll_sum": 1468.394247,
+        "predicted_tokens": 347,
+        "total_tokens": 348,
+        "windows": 1,
+        "seq_len": 512,
+        "threads": 8,
+        "eval_seconds": 3.827533,
+        "load_seconds": 4.845651,
+        "window_ppl": [
+          68.833029
+        ]
+      },
+      "int8_block64": {
+        "ppl": 69.20726,
+        "nll_sum": 1470.275704,
+        "predicted_tokens": 347,
+        "total_tokens": 348,
+        "windows": 1,
+        "seq_len": 512,
+        "threads": 8,
+        "eval_seconds": 2.772463,
+        "load_seconds": 2.455907,
+        "window_ppl": [
+          69.20726
+        ]
+      },
+      "delta_ppl": 0.37423100000000886,
+      "delta_pct": 0.5436794013525148
+    },
+    "s128": {
+      "seq_len": 128,
+      "fp32": {
+        "ppl": 93.375107,
+        "nll_sum": 1565.135552,
+        "predicted_tokens": 345,
+        "total_tokens": 348,
+        "windows": 3,
+        "seq_len": 128,
+        "threads": 8,
+        "eval_seconds": 3.930882,
+        "load_seconds": 4.657666,
+        "window_ppl": [
+          121.266398,
+          71.434336,
+          94.223529
+        ]
+      },
+      "int8_block64": {
+        "ppl": 93.289075,
+        "nll_sum": 1564.817538,
+        "predicted_tokens": 345,
+        "total_tokens": 348,
+        "windows": 3,
+        "seq_len": 128,
+        "threads": 8,
+        "eval_seconds": 2.723136,
+        "load_seconds": 2.322806,
+        "window_ppl": [
+          123.204613,
+          72.056996,
+          90.734115
+        ]
+      },
+      "delta_ppl": -0.086032000000003,
+      "delta_pct": -0.09213590512940906
+    }
+  },
+  "caveats": [
+    "Single self-authored 348-token mixed Chinese/English technical corpus; not a benchmark suite.",
+    "Non-overlapping windows; first token of each window is not predicted.",
+    "Only PPL measured; task accuracy and generation samples are not yet run.",
+    "Actual int8 asset is block_size=64 minmax (not int8g32/int8g128).",
+    "eval_seconds includes shared log-softmax over the vocabulary for every predicted token; not a pure model speed measurement."
+  ]
+}

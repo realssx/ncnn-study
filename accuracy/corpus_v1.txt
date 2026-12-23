@@ -1,0 +1,9 @@
+Reliable performance measurement requires more than a single fast run. A benchmark result is meaningful only when the workload, input shape, software build, and thermal state are recorded together. On a laptop, the graphics processor may begin at a low clock, rise toward a boost state under load, and then reduce its frequency again when the cooling system reaches its limit. A short measurement can therefore mix several physical regimes into one average.
+
+Good evaluation separates observation from interpretation. The raw log keeps every output byte, while a manifest records the command, time, exit status, and device identity. Derived tables can then be regenerated from the raw evidence, and every reported number can be traced back to a specific run.
+
+For large language models, perplexity measures how well a model predicts a fixed sequence of tokens. The model reads earlier tokens and assigns a probability to the next token at every position. A lower negative log likelihood means higher average confidence in the observed text. When we compare two weight formats, we must use exactly the same tokenizer, token sequence, context window, and thread setting. Otherwise the difference may come from the test procedure instead of the model.
+
+热稳态评测不是只看一个温度数字。GPU 的温度、功耗、利用率和时钟共同描述当前状态。当软件降频标志出现时，性能下降可能与频率降低一致，也可能受到提交开销和调度的影响。因此，实验需要重复测量并报告均值、中位数、标准差和样本数量。
+
+A useful configuration advisor does not simply choose the fastest row in a table. It first checks which measurements are valid, then removes candidates that violate the accuracy or latency limits, and finally explains why the remaining choices form a trade-off frontier.

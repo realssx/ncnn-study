@@ -1,0 +1,17 @@
+{
+  "schema": "ppl_eval_v1",
+  "model_dir": "D:\\tools\\ncnn-models\\qwen3_0.6b_int8",
+  "corpus": "D:\\caozuoxitong\\ncnn-study\\accuracy\\corpus_v1.txt",
+  "backend": "cpu",
+  "threads": 8,
+  "seq_len": 512,
+  "total_tokens": 348,
+  "windows": 1,
+  "predicted_tokens": 347,
+  "nll_sum": 1470.275704,
+  "ppl": 69.207260,
+  "first_token_id": 6740,
+  "window_ppl": [69.207260],
+  "load_seconds": 2.455907,
+  "eval_seconds": 2.772463
+}

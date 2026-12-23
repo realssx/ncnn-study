@@ -1,0 +1,63 @@
+# qwen3_0.6b int8 PPL 评测（accuracy/PPL）
+
+本目录用于系统的 M4 精度评测：在不依赖 PyTorch 的情况下，通过 [nihui/ncnn_llm](https://github.com/nihui/ncnn_llm)（本地 commit `f2f29e41be164c788c36cc44bdbf2d0d4810477e`）加载 qwen3_0.6b 的 ncnn fp32/int8 模型，一次全序列前向取所有位置 logits，计算 token 级 NLL/PPL。
+
+## 文件
+
+- `ppl_eval.cpp`：C++ 评估器（链接 ncnn_llm 本地库）；
+- `summarize_ppl.py`：把四次评估 run 汇成 `results/v2/analysis/qwen3-int8-ppl-pilot.{json,md}`；
+- `corpus_v1.txt`：本项目自撰的中英混合技术文本（348 tokens，1528 字节左右；固定版本，无版权问题）；
+- `ncnn_llm_ppl.patch`：对 ncnn_llm 的最小本地修改（新增 `encode_raw_text` 与 `forward_logits_all`，其余不改）；
+- 评估 run 目录：`results/v2/20261223-ppl-qwen3-{fp32,int8}`（seq_len=512）和 `...-{fp32,int8}-s128`（seq_len=128）。
+
+## ncnn_llm 修改说明
+
+原版 `ncnn_llm_gpt` 的 `prefill()` 只取 argmax 并丢弃 logits，且没有直接返回所有位置 logits 的接口。`ncnn_llm_ppl.patch` 仅添加两个 public 辅助方法：
+
+- `encode_raw_text(text)`：调用现有 BPE tokenizer，不做聊天模板；
+- `forward_logits_all(token_ids)`：用现有 embed/decoder/LM head 对整段 token 做一次前向，返回 `logits [vocab=151936, L]` 的 ncnn::Mat（内部会打印 `[ppl] ... dims` 调试信息到 stderr）。
+
+这两处只用于评测，不修改原有推理/生成路径；上游 ncnn_llm 本身未被打补丁提交，本仓库保留 patch 供复现。
+
+## 复现步骤
+
+1. 取 ncnn_llm 并应用 patch（Windows MSVC + Ninja；路径按本机）：
+   ```powershell
+   git clone https://github.com/nihui/ncnn_llm.git D:\tools\ncnn_llm
+   cd D:\tools\ncnn_llm
+   git checkout f2f29e41be164c788c36cc44bdbf2d0d4810477e
+   git apply D:\caozuoxitong\ncnn-study\accuracy\ncnn_llm_ppl.patch
+   ```
+2. 用本地 CMake 列表（`D:\tools\ncnn_llm_build\CMakeLists.txt`，同样内容见本目录 CMakeLists.txt）把 ncnn_llm 源文件编成静态库，再编译 `ppl_eval`；依赖 ncnn 的 Vulkan-enabled 静态库、OpenMP、`nlohmann/json.hpp`（本机复用既有 vendored 头）。
+3. 运行（本机命令示例；实际应通过 `nninsight collect` 落 manifest/遥测）：
+   ```powershell
+   ppl_eval.exe --model D:\tools\ncnn-models\qwen3_0.6b --corpus D:\caozuoxitong\ncnn-study\accuracy\corpus_v1.txt \
+     --out <run_dir>/ppl_result.json --threads 8 --seq-len 512
+   ```
+   对 int8 换 `--model D:\tools\ncnn-models\qwen3_0.6b_int8`。
+4. 汇总：`python accuracy/summarize_ppl.py`。
+
+## 口径（v1）
+
+- 语料 `corpus_v1.txt` 用 ncnn_llm Qwen3 tokenizer 编码，得到 348 tokens（无 BOS）；
+- 按 `seq_len` 非重叠切窗；对每窗前 L−1 个位置，以位置 i 的 logits 预测 token[i+1]；
+- 双精度 log-softmax（先减去该位置最大 logit）累加 NLL；`PPL=exp(NLL_sum/predicted_tokens)`；
+- 每窗首个 token 无前文，不计入预测数；不填充/不跨窗借用前文。
+
+## 当前结果（pilot）
+
+| seq_len | 模型 | PPL | NLL sum | predicted tokens | windows |
+|---:|---|---:|---:|---:|---:|
+| 512 | fp32 | 68.833029 | 1468.394247 | 347 | 1 |
+| 512 | int8_block64 | 69.207260 | 1470.275704 | 347 | 1 |
+| 128 | fp32 | 93.375107 | 1565.135552 | 345 | 3 |
+| 128 | int8_block64 | 93.289075 | 1564.817538 | 345 | 3 |
+
+详细解读/逐窗口结果见 `results/v2/analysis/qwen3-int8-ppl-pilot.md`。
+
+## 重要边界
+
+- 实际下载的 int8 模型是 **weight_block_quant bits=8 block_size=64 minmax**（模型 `model.json`），不是 benchmark 内嵌的 int8g32/int8g128 两个变体；本表只声称对这份实际 int8 模型的结果。
+- 348-token 自撰语料单窗，不是标准 benchmark；seq_len=512 的 +0.54% 与 seq_len=128 的 −0.09% 方向不一致，逐窗口差值也翻转；**只能说明在这份小语料上 PPL 变化很小，不能宣称“量化无损/显著退化”**。
+- 仅测 PPL；任务准确率、生成样例对照、置信区间未做。`eval_seconds` 包含对 151936 词表做 log-softmax 的公共开销，不是纯模型速度。
+- 结果不代表 GPU/Vulkan 后端；当前 CPU only。下一步：更大/多领域语料、任务指标、生成样例与重复/置信区间。

@@ -1,0 +1,96 @@
+{
+  "schema_version": "0.1",
+  "protocol_version": "1.0",
+  "run_id": "20261223-ppl-qwen3-int8",
+  "started_at_utc": "2026-12-23T12:57:30.471Z",
+  "finished_at_utc": "2026-12-23T12:57:36.276Z",
+  "duration_s": 5.812,
+  "command": [
+    "D:\\tools\\ncnn_llm_build\\build\\ppl_eval.exe",
+    "--model",
+    "D:\\tools\\ncnn-models\\qwen3_0.6b_int8",
+    "--corpus",
+    "D:\\caozuoxitong\\ncnn-study\\accuracy\\corpus_v1.txt",
+    "--out",
+    "D:\\caozuoxitong\\ncnn-study\\results\\v2\\20261223-ppl-qwen3-int8\\ppl_result.json",
+    "--threads",
+    "8",
+    "--seq-len",
+    "512"
+  ],
+  "cwd": "D:\\caozuoxitong\\ncnn-study",
+  "exit_code": 0,
+  "timed_out": false,
+  "error": null,
+  "safety": {
+    "max_temp_c": 89.0,
+    "aborted": false,
+    "temp_exceeded": false,
+    "peak_temp_c": 87.0
+  },
+  "host": {
+    "hostname": "LAPTOP-G21DF2AN",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.14"
+  },
+  "telemetry": {
+    "method": "nvidia-smi",
+    "interval_s": 1.0,
+    "samples": 7,
+    "errors": 0,
+    "last_error": null,
+    "gpu_index": 0,
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_driver": null,
+    "temp_c_min": 85.0,
+    "temp_c_max": 87.0,
+    "power_w_min": 43.66,
+    "power_w_max": 46.78,
+    "first_sample": {
+      "run_id": "20261223-ppl-qwen3-int8",
+      "t_s": 0.094,
+      "wall_time_utc": "2026-12-23T12:57:30.555Z",
+      "gpu_index": 0,
+      "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "gpu_temp_c": 86.0,
+      "gpu_power_w": 45.7,
+      "gpu_util_pct": 55.0,
+      "gpu_clock_graphics_mhz": 2205.0,
+      "gpu_clock_memory_mhz": 8201.0,
+      "gpu_mem_used_mb": 3969.0,
+      "clock_event_reasons_hex": "0x0000000000000020"
+    },
+    "last_sample": {
+      "run_id": "20261223-ppl-qwen3-int8",
+      "t_s": 5.797,
+      "wall_time_utc": "2026-12-23T12:57:36.273Z",
+      "gpu_index": 0,
+      "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "gpu_temp_c": 87.0,
+      "gpu_power_w": 46.45,
+      "gpu_util_pct": 45.0,
+      "gpu_clock_graphics_mhz": 2085.0,
+      "gpu_clock_memory_mhz": 8201.0,
+      "gpu_mem_used_mb": 3982.0,
+      "clock_event_reasons_hex": "0x0000000000000020"
+    }
+  },
+  "files": {
+    "stdout": "stdout.log",
+    "stderr": "stderr.log",
+    "telemetry": "telemetry.csv"
+  },
+  "notes": {
+    "kind": "ppl",
+    "model": "qwen3_0.6b_int8",
+    "format": "int8_block64_minmax",
+    "seq_len": "512",
+    "threads": "8",
+    "note": "corpus_v1, CPU, non-overlapping windows"
+  },
+  "parsed": {
+    "kind": "unknown",
+    "rows": 0,
+    "params": {}
+  }
+}

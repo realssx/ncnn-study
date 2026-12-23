@@ -1,0 +1,7 @@
+  tool_call_id: 151657
+  tool_call_end_id: 151658
+  think_id: 151667
+  think_end_id: 151668
+[ppl] token_embed dims=2 w=1024 h=348 d=1 c=1; hidden dims=2 w=1024 h=348 d=1 c=1
+[ppl] logits dims=2 w=151936 h=348 d=1 c=1
+[ppl] window 0 len=348 predicted=347 window_ppl=68.83303
