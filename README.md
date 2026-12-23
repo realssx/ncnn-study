@@ -15,6 +15,7 @@
 - `docs/10-HTML报告生成.md` — `nninsight report` 自包含 HTML 证据报告生成器说明（输出 `results/v2/analysis/nninsight_report.html`）
 - `docs/11-LRN偶数窗口手算练习.md` — LRN #7069/#7070 偶 local_size 窗口手算练习与验算（学生自练，不提交PR）
 - `docs/12-学生自测题与参考答案.md` — 协议/遥测/profiling/精度/advisor/开源 自测题与答案
+- `docs/13-演示视频分镜与录制清单.md` — 4–5分钟/90秒演示视频分镜与录制自查
 - `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
 - `results/` — 实验数据（CSV + 原始输出）
 
@@ -29,6 +30,7 @@ python -m nninsight analyze --out-prefix results/v2/analysis/demo --run-dir resu
 python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir results/v2/analysis/<name>
 python -m nninsight advise --evidence evidence/evidence_pack_v1.json --model vgg16 --latency-max-ms 3.5 --temp-max-c 88 --min-runs 5
 python -m nninsight report --root . --out results/v2/analysis/nninsight_report.html
+python scripts/demo_offline.py     # 一键离线演示：重建证据包 + 两个真实 advisor 输出 + HTML报告（无需GPU/联网）
 python -m unittest discover -s tests -p "test_nninsight.py" -v
 ```
 
