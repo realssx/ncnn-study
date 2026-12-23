@@ -1,0 +1,2 @@
+run_id,t_s,wall_time_utc,gpu_index,gpu_name,gpu_temp_c,gpu_power_w,gpu_util_pct,gpu_clock_graphics_mhz,gpu_clock_memory_mhz,gpu_mem_used_mb,clock_event_reasons_hex
+20261223-resnet18-vk2-steady-r3,0.047,2026-12-23T11:02:51.644Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,66.0,12.56,20.0,840.0,6001.0,1398.0,0x0000000000000001

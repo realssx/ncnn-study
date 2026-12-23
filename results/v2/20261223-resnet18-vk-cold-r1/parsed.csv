@@ -1,0 +1,2 @@
+run_id,model,min_ms,max_ms,avg_ms
+20261223-resnet18-vk-cold-r1,resnet18,0.88,4.18,1.13

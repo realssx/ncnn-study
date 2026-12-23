@@ -37,6 +37,7 @@ def read_run(run_dir):
 
 def group_stats(items):
     means = [float(it["summary"]["mean_ms"]) for it in items]
+    p50s = [float(it["summary"]["p50_ms"]) for it in items]
     return {
         "n": len(means),
         "run_means_ms": means,
@@ -45,6 +46,10 @@ def group_stats(items):
         "cv_pct": (statistics.stdev(means) / statistics.mean(means) * 100.0) if len(means) > 1 else None,
         "min_ms": min(means),
         "max_ms": max(means),
+        "run_p50_ms": p50s,
+        "p50_mean_ms": statistics.mean(p50s),
+        "p50_sd_ms": statistics.stdev(p50s) if len(p50s) > 1 else 0.0,
+        "p50_cv_pct": (statistics.stdev(p50s) / statistics.mean(p50s) * 100.0) if len(p50s) > 1 else None,
     }
 
 
@@ -83,6 +88,8 @@ def main():
         "| 热稳态窗口 | %d | %s | %.5f | %.5f | %.2f | %.4f–%.4f |" % (s["n"], ", ".join("%.4f" % x for x in s["run_means_ms"]), s["mean_ms"], s["sd_ms"], s["cv_pct"] or 0, s["min_ms"], s["max_ms"]),
         "",
         "稳态均值相对冷机差：**%+.5f ms (%+.2f%%)**。两组 n=%d/%d；这是单模型、单机 pilot 证据，仍需第二模型与跨日重复验证，不能外推为普遍结论。" % (diff_ms, diff_pct, c["n"], s["n"]),
+        "- run 级 p50：冷机均值 %.5f ms（各 %s），稳态均值 %.5f ms（各 %s）→ %+.5f ms (%+.2f%%)。" % (c["p50_mean_ms"], "、".join("%.4f" % x for x in c["run_p50_ms"]), s["p50_mean_ms"], "、".join("%.4f" % x for x in s["run_p50_ms"]), s["p50_mean_ms"] - c["p50_mean_ms"], (s["p50_mean_ms"] / c["p50_mean_ms"] - 1) * 100.0),
+        "- 注意：少数 run 可能出现毫秒级超长尾（如 resnet18 一条稳态 max=138.46ms），会拉高 mean；应同时报告 p50 与 mean，并说明离群。",
         "",
         "## 稳态末 60s 遥测与首次热降频事件",
         "",

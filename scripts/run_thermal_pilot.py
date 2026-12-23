@@ -24,17 +24,34 @@ from nninsight.collector import run_and_record
 from nninsight.telemetry import TelemetryUnavailable, query_gpu
 
 
-def wait_cool(target_temp, timeout_s, poll_s=5.0):
+def wait_cool(target_temp, timeout_s, poll_s=5.0, stable_window_s=30.0):
+    """Wait for target temperature or for the current idle plateau.
+
+    After repeated sustained runs, the idle floor of this laptop drifted from
+    60C to 66C because chassis/ambient warmed up. Waiting for a fixed absolute
+    value then fails even though the GPU is already idle-stable. Return
+    ``(temp, waited_s, absolute_target_met)`` when temp<=target OR temp is
+    within target+1C and the last stable_window_s seconds changed by <=1C
+    after at least 60s of cooling. (A 15s window earlier produced false
+    plateaus at 72/74C while the chassis was still cooling down.)
+    """
     start = time.monotonic()
+    samples = []
     while True:
         sample = query_gpu()
         temp = sample.get("gpu_temp_c")
         if temp is None:
             raise TelemetryUnavailable("no GPU temperature reading")
+        now = time.monotonic()
+        samples.append((now, temp))
         if temp <= target_temp:
-            return temp, round(time.monotonic() - start, 1)
-        if time.monotonic() - start >= timeout_s:
-            raise TimeoutError("GPU temperature %.1fC did not reach %.1fC within %ss" % (temp, target_temp, timeout_s))
+            return temp, round(now - start, 1), True
+        window = [t for ts, t in samples if now - ts <= stable_window_s]
+        elapsed = now - start
+        if elapsed >= 60.0 and temp <= target_temp + 1.0 and len(window) >= 3 and (max(window) - min(window)) <= 1.0:
+            return temp, round(elapsed, 1), False
+        if elapsed >= timeout_s:
+            raise TimeoutError("GPU temperature %.1fC did not reach %.1fC or a stable idle plateau within %ss" % (temp, target_temp, timeout_s))
         time.sleep(poll_s)
 
 
@@ -49,7 +66,7 @@ def main():
     ap.add_argument("--cold-trials", type=int, default=0)
     ap.add_argument("--steady-trials", type=int, default=0)
     ap.add_argument("--start-temp", type=float, default=65.0, help="idle cooldown target; idle floor drifted 60-63C, so allow <=65C and record actual pre_temp")
-    ap.add_argument("--cooldown-timeout", type=float, default=180.0)
+    ap.add_argument("--cooldown-timeout", type=float, default=300.0)
     ap.add_argument("--cold-warmup", type=int, default=300)
     ap.add_argument("--cold-loops", type=int, default=500)
     ap.add_argument("--warmup", type=int, default=10)
@@ -68,7 +85,7 @@ def main():
 
     summaries = []
     for phase, idx in plan:
-        pre_temp, waited = wait_cool(args.start_temp, args.cooldown_timeout)
+        pre_temp, waited, target_met = wait_cool(args.start_temp, args.cooldown_timeout)
         run_id = "%s-%s-r%d" % (args.tag, phase, idx)
         cmd = [runner, "--model", args.model, "--backend", args.backend, "--threads", str(args.threads)]
         if phase == "cold":
@@ -78,12 +95,13 @@ def main():
         notes = {
             "phase": "cold_clock_settled" if phase == "cold" else "steady",
             "pre_temp_c": str(pre_temp),
+            "start_target_met": str(target_met),
             "cool_wait_s": str(waited),
             "model": args.model,
             "backend": args.backend,
             "timer_protocol": "warmup300_loops500" if phase == "cold" else "warmup10_soak120_measure60",
         }
-        print("starting %s (pre_temp=%sC waited=%ss)" % (run_id, pre_temp, waited), flush=True)
+        print("starting %s (pre_temp=%sC waited=%ss target_met=%s)" % (run_id, pre_temp, waited, target_met), flush=True)
         manifest = run_and_record(cmd, outdir, run_id=run_id, interval_s=1.0, max_temp_c=args.max_temp_c, notes=notes)
         summary = manifest.get("parsed", {}).get("runner_summary", {})
         rec = {
@@ -93,6 +111,7 @@ def main():
             "duration_s": manifest["duration_s"],
             "safety": manifest.get("safety"),
             "pre_temp_c": pre_temp,
+            "start_target_met": target_met,
             "cool_wait_s": waited,
             "telemetry": {k: manifest["telemetry"].get(k) for k in ("samples", "temp_c_min", "temp_c_max", "errors")},
             "runner_summary": summary,

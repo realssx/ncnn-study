@@ -1,0 +1,2 @@
+NSUM model=resnet18 backend=vulkan threads=8 warmup=300 warmup_sec=0.0 measure_sec=0.0 count=500 mean_ms=1.1407 min_ms=0.8730 max_ms=3.1770 sd_ms=0.2397 p50_ms=1.0650
+            resnet18  min =    0.87  max =    3.18  avg =    1.14

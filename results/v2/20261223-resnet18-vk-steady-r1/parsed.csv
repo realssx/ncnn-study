@@ -1,0 +1,2 @@
+run_id,model,min_ms,max_ms,avg_ms
+20261223-resnet18-vk-steady-r1,resnet18,0.92,4.26,1.27
