@@ -13,6 +13,8 @@
 - `evidence/evidence_pack_v1.json` + `nninsight/advisor.py` — 热感知配置选型引擎原型与证据包（`docs/07-热感知选型引擎原型.md`）
 - `docs/08-作品申报书_技术底稿_v0.1.md`、`docs/09-答辩提纲与演示脚本.md` — 申报书技术底稿与答辩/演示脚本（官方模板/团队信息待填）
 - `docs/10-HTML报告生成.md` — `nninsight report` 自包含 HTML 证据报告生成器说明（输出 `results/v2/analysis/nninsight_report.html`）
+- `docs/11-LRN偶数窗口手算练习.md` — LRN #7069/#7070 偶 local_size 窗口手算练习与验算（学生自练，不提交PR）
+- `docs/12-学生自测题与参考答案.md` — 协议/遥测/profiling/精度/advisor/开源 自测题与答案
 - `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
 - `results/` — 实验数据（CSV + 原始输出）
 
