@@ -1,57 +1,138 @@
-# ncnn-study
+# nninsight · ncnn 热稳态评测与配置选型系统
 
-基于 [Tencent/ncnn](https://github.com/Tencent/ncnn) 的开源实践项目：在消费级硬件（RTX 4060 Laptop 8GB）上研究
-**量化等级（fp32 / fp16 / int8）与后端选择（CPU / Vulkan）对推理性能的影响**。
+**热约束下消费级笔记本 ncnn 多后端推理的热稳态评测与配置选型系统**
 
-## 目录
+> 开源作品赛项目（2027 春季报名以官方通知为准；**当前未报名、未获奖、非最终提交版**）。数据快照：2026-12-23。仓库以 MIT 许可发布，核心依赖 ncnn (BSD-3-Clause)。
+>
+> 一句话：同一个 vgg16 Vulkan 配置，冷机均值 **2.77392ms**、热稳态 **3.17942ms**，差 **+14.62%**。我们不止量这个差，还把测量协议、遥测证据、逐层归因、int8 精度与不虚构推荐的选型引擎串成可复算工具链。
 
-- `docs/01-环境搭建.md` — Windows + MSVC + Ninja 双后端构建实录（含国内网络绕行）
-- `docs/04-实验协议v1.md` — 实验问题、变量、冷机/热稳态定义、遥测字段与排除规则
-- `docs/03-开源作品赛项目宪章.md` — 作品赛题目、交付物、创新点、里程碑与验收标准
-- `docs/06-逐层profiling初步.md` — CPU resnet18/vgg16 逐层热点初步结果与 Vulkan 污染反例
-- `accuracy/` — qwen3_0.6b fp32 vs int8（block64）PPL、20题任务准确率与3条生成样例评测器、语料/题集、复现说明与结果（`results/v2/analysis/qwen3-int8-ppl-pilot.md`、`qwen3-task-accuracy-pilot.md`、`qwen3-generation-pilot.md`）
-- `evidence/evidence_pack_v1.json` + `nninsight/advisor.py` — 热感知配置选型引擎原型与证据包（`docs/07-热感知选型引擎原型.md`）
-- `docs/08-作品申报书_技术底稿_v0.1.md`、`docs/09-答辩提纲与演示脚本.md` — 申报书技术底稿与答辩/演示脚本（官方模板/团队信息待填）
-- `docs/10-HTML报告生成.md` — `nninsight report` 自包含 HTML 证据报告生成器说明（输出 `results/v2/analysis/nninsight_report.html`）
-- `docs/11-LRN偶数窗口手算练习.md` — LRN #7069/#7070 偶 local_size 窗口手算练习与验算（学生自练，不提交PR）
-- `docs/12-学生自测题与参考答案.md` — 协议/遥测/profiling/精度/advisor/开源 自测题与答案
-- `docs/13-演示视频分镜与录制清单.md` — 4–5分钟/90秒演示视频分镜与录制自查
-- `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
-- `results/` — 实验数据（CSV + 原始输出）
+## 1. 项目定位
 
-## nninsight 采集器（v0.1）
+消费级笔记本上的推理性能随温度/功耗/频率变化。只看冷机一次跑分可能选错配置；只看温度/单一事件位又可能把机制说错。**nninsight** 是面向 ncnn 的评测与选型工作台（CLI 优先，附自包含 HTML 报告）：
 
-纯 Python 标准库，无第三方依赖。每条运行保存 `manifest.json`、未混合 shell 报错的 `stdout.log`/`stderr.log`、以及 1 Hz GPU 遥测 `telemetry.csv`（温度/功耗/利用率/图形与显存频率/显存/clock event reasons）。
+- **协议化测量**：冷机（clock-settled）/热稳态窗口、1Hz GPU 遥测、89°C 软件守护、失败/污染 run 保留并标注；
+- **逐层归因**：NCNN_BENCHMARK 构建 + 解析器（CPU ms / Vulkan us、warmup 剔除、中位数 share、层和/端到端覆盖率；仅相对归因）；
+- **精度评测**：不依赖 PyTorch 的 ncnn_llm C++ 评测——qwen3_0.6b fp32 vs int8_block64 的 PPL（两语料）、两套独立20题任务准确率、3条 greedy 生成样例；
+- **证据门控选型**：`nninsight.evidence` 从 manifest/telemetry/PPL/task 自动建证据包 → `advise` 做状态/重复数门控、延迟/温度/PPL 硬约束、Pareto、偏好排序；**缺证据不补数，单候选不强推**。
+
+## 2. 当前真实结果（快照 2026-12-23）
+
+### 2.1 热稳态：vgg16 Vulkan 冷机 vs 热稳态（5+5）
+
+| 组 | 各 run 均值（ms） | 组均值 ms | SD ms | CV | 范围 ms |
+|---|---|---:|---:|---:|---:|
+| 冷机（warmup300/loops500） | 2.7711, 2.8745, 2.7219, 2.7299, 2.7722 | **2.77392** | 0.06077 | 2.19% | 2.7219–2.8745 |
+| 热稳态（warmup10+soak120s+measure60s） | 3.2521, 2.9947, 2.9696, 3.3026, 3.3781 | **3.17942** | 0.18579 | 5.84% | 2.9696–3.3781 |
+
+热稳态均值高 **+0.40550ms（+14.62%）**；5条稳态均值全部高于5条冷机最大值（样本完全分离）。稳态末60s温度均值 86.26–86.79°C、功耗 58.57–62.95W、图形时钟 2318.95–2494.21MHz；`0x20`（SW Thermal Slowdown）首次 81.97–108.52s（在warmup内），5/5出现。冷机末温约70–71°C、无0x20。证据：[`results/v2/analysis/vgg16-vk-thermal-comparison.md`](results/v2/analysis/vgg16-vk-thermal-comparison.md)、[`vgg16-vk-steady-telemetry.svg`](results/v2/analysis/vgg16-vk-steady-telemetry.svg)（5条稳态遥测曲线）。
+
+### 2.2 反例与边界：resnet18 探索性、Vulkan profiling 拒绝
+
+- **resnet18 Vulkan 探索性 pilot（n=3/3，不纳入最终结论）**：冷 1.12047ms → 可用稳态 1.27060ms（均值 +13.40%，p50 +16.43%），但稳态末60s仅 81.14–84.53°C、42.42–47.75W、利用率59–64%，**没有0x20**；一条稳态含138.46ms长尾离群。早期15s冷却窗口把72/74°C误判平台→已改30s窗口并标 confounded；被中断无manifest的run标 INCOMPLETE。**不能说resnet18与vgg16同机制，不把+14.62%外推。**
+- **Vulkan profiling 唯一尝试已 REJECTED**：开跑首条遥测已86°C/0x20且外部GPU进程占用；warmup=0把shader/管线初始化计入（NSUM13.674ms vs GPU层和0.638ms=4.7%）。原始run保留，不用作归因；等GPU空闲后 warmup≥3/loops≥5 重测。
+
+### 2.3 CPU 重复性与逐层热点（CPU-only）
+
+- CPU threads=8，benchncnn 35模型×5次：loop2 的 CV 中位6.51%/max25.22%，9/35>10%；loop10 中位4.68%/max9.82%，15/35>5%、0/35>10%。短loop只适合冒烟；差异在噪声内不得宣称更快。
+- CPU逐层 profiling（NCNN_BENCHMARK构建，warmup3/测量5次取中位数）：resnet18 49层/次，层和13.46ms/端到端16.2134ms（83.0%），热点 conv1 17.2%、残差卷积各约6.5%；vgg16 22层/次，88.01ms/89.6426ms（98.2%），热点 conv1_2 22.2%、fc6 10.7%、conv2_2 10.7%。仅相对归因，绝对值≠正式性能。见 [`docs/06-逐层profiling初步.md`](docs/06-逐层profiling初步.md)。
+
+### 2.4 qwen3_0.6b fp32 vs int8_block64 精度（CPU-only，小样本 pilot）
+
+实际int8：`weight_block_quant bits=8 block_size=64 minmax quantized_parts=[decoder]`（非 benchmark 的 int8g32/int8g128；decoder bin 840.25→446.50MiB，embed_token 两者296.75MiB）。
+
+| 指标 | fp32 | int8_block64 | 差值/解读 |
+|---|---|---|---|
+| PPL v1 348tok，seq512 | 68.833029 | 69.207260 | +0.5437%；seq128 93.375107→93.289075（−0.0921%），方向翻转 |
+| PPL v2 738tok，seq512 | 48.706732 | 49.166922 | **+0.9448%**，两窗均略高 |
+| PPL v2 738tok，seq256 | 51.804329 | 52.255171 | **+0.8703%**，三窗全部略高 |
+| 任务准确率 v1（20题） | 13/20=65.0% | 15/20=75.0% | +10pp，McNemar p=0.5 |
+| 任务准确率 v2（独立新20题） | 13/20=65.0% | 12/20=60.0% | int8少对1题（−5pp），p=1.0 |
+| 任务准确率合并40题 | 26/40=65.0% | 27/40=67.5% | **+2.5pp（仅多1题），p=1.0不显著**；Wilson区间大幅重叠 |
+| 3条greedy生成样例 | Paris、391答对；中文解释 | 前2条答案完全一致 | 第3条语义同措辞异；仅定性，不是准确率基准 |
+
+**结论边界**：v2 PPL 显示 int8 有很小但方向一致的代价（约+0.9%），v1 小语料方向翻转；任务准确率方向随题集翻转、合并40题仅差1题不显著；生成样例仅3条。**不能宣称 int8 无损，也不能宣称更准/显著变差。** 见 [`accuracy/README.md`](accuracy/README.md)、[`qwen3-int8-ppl-v2-pilot.md`](results/v2/analysis/qwen3-int8-ppl-v2-pilot.md)、[`qwen3-task-accuracy-v2-pilot.md`](results/v2/analysis/qwen3-task-accuracy-v2-pilot.md)、[`qwen3-generation-pilot.md`](results/v2/analysis/qwen3-generation-pilot.md)。
+
+### 2.5 热感知 advisor：真实运行仍不强行推荐
+
+证据包 `evidence/evidence_pack_v1.json`（通用 ingest + wishlist）当前7候选：仅 `vgg16/vulkan/fp32/t8` 为 valid（n=5），`resnet18/vulkan/fp32/t8` exploratory（n=3），qwen3 有PPL/任务但无稳态速度（pending），CPU/其他未测项 pending。
+
+- vgg16 约束 lat≤3.5ms、temp≤88°C、n≥5 → `status=single_valid_option_only`、`recommended=null`；仅列唯一实测选项，pending CPU fp32/Vulkan int8。
+- qwen3 约束 PPL退化≤1%、n≥5 → `status=insufficient_evidence`、`recommended=null`（主证据delta+0.9448%在预算内，但缺热稳态速度/热证据）。
+- 合成fixture只用于测试多候选算法路径（fast_hot vs slow_cool等），**不是实测结果**。
+
+## 3. 快速开始 / 离线一键演示
+
+依赖 Python 3（标准库即可运行采集/分析/选型/报告；精度评测另需本地构建的 `accuracy/ppl_eval.exe` 等，见 accuracy/README）。无需GPU/联网即可重放已提交证据：
+
+```powershell
+cd <repo>
+python -m unittest discover -s tests -p "test_nninsight.py"     # 16 tests OK（截至快照）
+python scripts/demo_offline.py     # 重建证据包(7候选)+两个真实advisor输出+HTML报告；秒级、无需GPU/联网
+# 打开：results/v2/analysis/nninsight_report.html（自包含，11张表+内嵌SVG）
+```
+
+直接跑 CLI：
+
+```powershell
+python -m nninsight advise --evidence evidence/evidence_pack_v1.json --model vgg16 --latency-max-ms 3.5 --temp-max-c 88 --min-runs 5
+python -m nninsight advise --evidence evidence/evidence_pack_v1.json --model qwen3_0.6b --ppl-max-pct 1.0 --min-runs 5 --preference accurate
+python -m nninsight report --root . --out results/v2/analysis/nninsight_report.html
+```
+
+采集新数据（需要可用 GPU；当前环境GPU被外部负载占用时不运行）：
 
 ```powershell
 python -m nninsight doctor
-python -m nninsight collect --outdir results/v2 --run-id demo --interval 1.0 -- <benchmark command>
-python -m nninsight analyze --out-prefix results/v2/analysis/demo --run-dir results/v2/demo ...
+python -m nninsight collect --outdir results/v2 --run-id <id> --interval 1.0 --max-temp-c 89 -- <command>
+python -m nninsight parse --run-dir results/v2/<id>
+python -m nninsight analyze --out-prefix results/v2/analysis/<name> --run-dir ... 
 python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir results/v2/analysis/<name>
-python -m nninsight advise --evidence evidence/evidence_pack_v1.json --model vgg16 --latency-max-ms 3.5 --temp-max-c 88 --min-runs 5
-python -m nninsight report --root . --out results/v2/analysis/nninsight_report.html
-python scripts/demo_offline.py     # 一键离线演示：重建证据包 + 两个真实 advisor 输出 + HTML报告（无需GPU/联网）
-python -m unittest discover -s tests -p "test_nninsight.py" -v
 ```
 
-注意：现有 `results/benchmark*.csv` 是旧脚本的冷机探索基线；正式数据放 `results/v2/<run_id>/`。
+旧 `results/benchmark*.csv` 是旧脚本冷机探索基线，只作背景；正式数据在 `results/v2/<run_id>/`（manifest、stdout/stderr、telemetry.csv、parsed等）。旧脚本曾 `2>&1` 把PowerShell ErrorRecord混入stderr；新采集器分开保存、原始不手改。
 
-`runner/` 提供单模型 C++ benchmark（同一 Vulkan-enabled ncnn 构建同时跑 CPU/Vulkan），支持 `--warmup-sec` / `--measure-sec` 做热稳态测量；构建与用法见 `runner/README.md`。
+## 4. 仓库结构 / 文档地图
 
-逐层 profiling 需要把 ncnn 以 `-DNCNN_BENCHMARK=ON` 构建（本次本地目录 `D:\tools\ncnn-src\build-insight`），再把 `runner` 以 `-DNCNN_BUILD_DIR=.../build-insight -B runner/build-profile` 配置，得到 `runner/build-profile/nninsight_runner.exe`；用 `nninsight collect` 正常录制 stdout/stderr 后，跑 `nninsight profile-report` 汇总。注意该构建的逐层计时只用于相对归因，不作为正式端到端性能数据。
+| 路径 | 内容 |
+|---|---|
+| `nninsight/` | Python包：collector/telemetry/parse/analyze/cli/profile/advisor/evidence/report |
+| `runner/` | 单模型C++ runner（CPU/Vulkan，warmup/measure窗口）；构建见 runner/README |
+| `accuracy/` | qwen3 PPL/任务/生成评测器、语料/题集、ncnn_llm patch、README |
+| `results/v2/` | 真实run（原始+派生），`analysis/`汇总/图/报告/advisor演示 |
+| `evidence/` | `evidence_pack_v1.json` + `wishlist_v1.json`（未测候选显式pending） |
+| `tests/test_nninsight.py` | 16 tests：解析/统计/守护/profile/advisor/ingest/report |
+| `docs/01-环境搭建.md`、`docs/03-开源作品赛项目宪章.md` | 环境/选题范围/交付物 |
+| `docs/04-实验协议v1.md` | 协议 v1/v1.1：冷机/热稳态/冷却/统计/安全（**现行规则见此处，非旧75°C**) |
+| `docs/05-实验日志.md` | 全时间线实测记录/反例/决策 |
+| `docs/06-逐层profiling初步.md` | CPU热点/覆盖率+Vulkan污染反例 |
+| `docs/07-热感知选型引擎原型.md` | advisor/ingest/真实输出/局限 |
+| `docs/08-作品申报书_技术底稿_v0.1.md` | 作品申报书技术底稿（Word版在个人答辩目录；非官方模板） |
+| `docs/09-答辩提纲与演示脚本.md`、`docs/10-HTML报告生成.md` | 答辩脚本/Q&A/演示；HTML报告生成器 |
+| `docs/11-LRN偶数窗口手算练习.md`、`docs/12-学生自测题与参考答案.md` | 学生理解材料（LRN已由上游#7070修复，仅自练） |
+| `docs/13-演示视频分镜与录制清单.md` | 视频分镜/录制清单（视频尚未录制） |
 
-## 上游贡献
+## 5. 已知限制 / 未完成（不冒充成果）
+
+1. 主阳性仅一台 i7-14650HX+RTX 4060 Laptop 上 vgg16 的5+5 pilot；resnet18仅探索性3+3且无0x20；无跨日/室温/更多机型。
+2. 无有效Vulkan逐层profiling（污染run已REJECTED）；CPU profiling是NCNN_BENCHMARK插桩构建，仅相对归因。
+3. CPU/多后端热稳态候选缺失、无可靠CPU核心温度遥测；真实advisor只有单候选或证据不足，**尚无真实多候选比较推荐**；权重启发式为启发式。
+4. 精度全是自撰小样本（v1/v2语料、两套20题、3条生成）；无标准任务集、无重复置信区间（仅小样本Wilson/McNemar初算）；实际int8仅block64变体，无int8g32/g128。
+5. 交互式前端/在线演示界面未做；演示视频未录制；正式申报书需按官方模板填写真实姓名学号/学校/指导教师/日期/签章；**未报名、未获奖**。
+
+## 6. 上游贡献（真实排障，不以数量为目标）
 
 | PR | 内容 | 状态 |
 |---|---|---|
-| [#7416](https://github.com/Tencent/ncnn/pull/7416) | Crop 单输入 outc 缺省空输出修复 + 回归测试（issue #7285） | 已提交，等待 review |
-| [#7417](https://github.com/Tencent/ncnn/pull/7417) | benchncnn_llm 在 CRLF 参数下 int8 基准崩溃修复（Windows 专属） | ✅ 已合并（nihui，2026-12-15） |
+| [#7416](https://github.com/Tencent/ncnn/pull/7416) | Crop 单输入 outc 缺省输出修复 + 回归测试（issue #7285） | 已提交，等待 review |
+| [#7417](https://github.com/Tencent/ncnn/pull/7417) | benchncnn_llm 在 Windows CRLF 内嵌param下 int8解析崩溃修复 | ✅ 已合并（nihui，2026-12-15，merge commit f5500390，最终+4/−1） |
 | [#7418](https://github.com/Tencent/ncnn/pull/7418) | python nms() docstring 参数修正（issue #7242） | 已提交，等待 review |
 | [#7439](https://github.com/Tencent/ncnn/pull/7439) | MatMul 跨输入 K 维与批维校验（issue #7034，防堆越界读） | 已提交，等待 review |
 | [#7440](https://github.com/Tencent/ncnn/pull/7440) | MemoryData 非法/溢出形状校验（issue #6686，防整数溢出） | 已提交，等待 review |
 | [#7490](https://github.com/Tencent/ncnn/pull/7490) | shape 表达式求值器空栈下溢修复（issue #7456 finding 2，防崩溃/越界读） | 已提交，等待 review |
 
-## 实验规程（沿用上学期）
+## 7. 产物/证据与许可证
 
-- 热稳态：起跑温度 ≤75°C，运行中 nvidia-smi 采样
-- 数据记录起跑温度与时间戳；CSV 字段含逗号/引号时用双引号包裹
+- **报告**：`results/v2/analysis/nninsight_report.html`（自包含、无CDN/JS，11张表+内嵌SVG）；`docs/08`技术底稿；`docs/09`答辩脚本。
+- **精度工具**：`accuracy/` 下 `ppl_eval.cpp`/`task_eval.cpp`/`gen_samples.cpp`、`ncnn_llm_ppl.patch`（本地 ncnn_llm `f2f29e4` 最小扩展：raw tokenizer + all-position logits）；CPU-only；模型只本地读取不随仓库分发。
+- **许可**：本仓库 `LICENSE` MIT；ncnn BSD-3-Clause；pnnx/ncnn_llm/模型/分词器按各自来源/许可；引用第三方内容仅在文档/报告注明。
+- 原始 run 无个人隐私；个人/团队姓名学号、指导教师等只由本人确认后填写。
