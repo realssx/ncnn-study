@@ -74,29 +74,76 @@
       "steady": null,
       "accuracy": {
         "metric": "PPL",
-        "ppl": 68.833029,
-        "reference_ppl": 68.833029,
+        "ppl": 48.706732,
+        "reference_ppl": 48.706732,
         "delta_pct": 0.0,
         "seq_len": 512,
-        "predicted_tokens": 347,
-        "corpus_tokens": 348,
-        "evidence_quality": "pilot_small_authored_corpus",
-        "context_probes": [
+        "predicted_tokens": 736,
+        "corpus_tokens": 738,
+        "primary_corpus": "corpus_v2",
+        "evidence_quality": "pilot_self_authored_multi_corpus",
+        "all_corpus_probes": [
           {
+            "corpus": "corpus_v1",
             "seq_len": 128,
             "ppl": 93.375107,
             "reference_ppl": 93.375107,
             "delta_pct": 0.0,
             "predicted_tokens": 345,
+            "total_tokens": 348,
             "run_id": "20261223-ppl-qwen3-fp32-s128"
           },
           {
+            "corpus": "corpus_v1",
             "seq_len": 512,
             "ppl": 68.833029,
             "reference_ppl": 68.833029,
             "delta_pct": 0.0,
             "predicted_tokens": 347,
+            "total_tokens": 348,
             "run_id": "20261223-ppl-qwen3-fp32"
+          },
+          {
+            "corpus": "corpus_v2",
+            "seq_len": 256,
+            "ppl": 51.804329,
+            "reference_ppl": 51.804329,
+            "delta_pct": 0.0,
+            "predicted_tokens": 735,
+            "total_tokens": 738,
+            "run_id": "20261223-ppl-qwen3-fp32-v2-s256"
+          },
+          {
+            "corpus": "corpus_v2",
+            "seq_len": 512,
+            "ppl": 48.706732,
+            "reference_ppl": 48.706732,
+            "delta_pct": 0.0,
+            "predicted_tokens": 736,
+            "total_tokens": 738,
+            "run_id": "20261223-ppl-qwen3-fp32-v2"
+          }
+        ],
+        "context_probes": [
+          {
+            "corpus": "corpus_v2",
+            "seq_len": 256,
+            "ppl": 51.804329,
+            "reference_ppl": 51.804329,
+            "delta_pct": 0.0,
+            "predicted_tokens": 735,
+            "total_tokens": 738,
+            "run_id": "20261223-ppl-qwen3-fp32-v2-s256"
+          },
+          {
+            "corpus": "corpus_v2",
+            "seq_len": 512,
+            "ppl": 48.706732,
+            "reference_ppl": 48.706732,
+            "delta_pct": 0.0,
+            "predicted_tokens": 736,
+            "total_tokens": 738,
+            "run_id": "20261223-ppl-qwen3-fp32-v2"
           }
         ],
         "task_accuracy": {
@@ -108,7 +155,7 @@
           "eval_seconds": 41.1302573
         }
       },
-      "notes": "PPL from 2 run(s); no steady-state latency evidence."
+      "notes": "PPL from 4 run(s); no steady-state latency evidence."
     },
     {
       "id": "qwen3_0.6b/cpu/int8_block64/t8",
@@ -120,29 +167,76 @@
       "steady": null,
       "accuracy": {
         "metric": "PPL",
-        "ppl": 69.20726,
-        "reference_ppl": 68.833029,
-        "delta_pct": 0.5436794013525148,
+        "ppl": 49.166922,
+        "reference_ppl": 48.706732,
+        "delta_pct": 0.9448180592366517,
         "seq_len": 512,
-        "predicted_tokens": 347,
-        "corpus_tokens": 348,
-        "evidence_quality": "pilot_small_authored_corpus",
-        "context_probes": [
+        "predicted_tokens": 736,
+        "corpus_tokens": 738,
+        "primary_corpus": "corpus_v2",
+        "evidence_quality": "pilot_self_authored_multi_corpus",
+        "all_corpus_probes": [
           {
+            "corpus": "corpus_v1",
             "seq_len": 128,
             "ppl": 93.289075,
             "reference_ppl": 93.375107,
             "delta_pct": -0.09213590512940906,
             "predicted_tokens": 345,
+            "total_tokens": 348,
             "run_id": "20261223-ppl-qwen3-int8-s128"
           },
           {
+            "corpus": "corpus_v1",
             "seq_len": 512,
             "ppl": 69.20726,
             "reference_ppl": 68.833029,
             "delta_pct": 0.5436794013525148,
             "predicted_tokens": 347,
+            "total_tokens": 348,
             "run_id": "20261223-ppl-qwen3-int8"
+          },
+          {
+            "corpus": "corpus_v2",
+            "seq_len": 256,
+            "ppl": 52.255171,
+            "reference_ppl": 51.804329,
+            "delta_pct": 0.8702786209237257,
+            "predicted_tokens": 735,
+            "total_tokens": 738,
+            "run_id": "20261223-ppl-qwen3-int8-v2-s256"
+          },
+          {
+            "corpus": "corpus_v2",
+            "seq_len": 512,
+            "ppl": 49.166922,
+            "reference_ppl": 48.706732,
+            "delta_pct": 0.9448180592366517,
+            "predicted_tokens": 736,
+            "total_tokens": 738,
+            "run_id": "20261223-ppl-qwen3-int8-v2"
+          }
+        ],
+        "context_probes": [
+          {
+            "corpus": "corpus_v2",
+            "seq_len": 256,
+            "ppl": 52.255171,
+            "reference_ppl": 51.804329,
+            "delta_pct": 0.8702786209237257,
+            "predicted_tokens": 735,
+            "total_tokens": 738,
+            "run_id": "20261223-ppl-qwen3-int8-v2-s256"
+          },
+          {
+            "corpus": "corpus_v2",
+            "seq_len": 512,
+            "ppl": 49.166922,
+            "reference_ppl": 48.706732,
+            "delta_pct": 0.9448180592366517,
+            "predicted_tokens": 736,
+            "total_tokens": 738,
+            "run_id": "20261223-ppl-qwen3-int8-v2"
           }
         ],
         "task_accuracy": {
@@ -154,7 +248,7 @@
           "eval_seconds": 31.4858714
         }
       },
-      "notes": "PPL from 2 run(s); no steady-state latency evidence."
+      "notes": "PPL from 4 run(s); no steady-state latency evidence."
     },
     {
       "id": "vgg16/cpu/fp32/t8",
@@ -372,25 +466,57 @@
         "run": "20261223-ppl-qwen3-fp32",
         "model": "qwen3_0.6b",
         "precision": "fp32",
-        "seq_len": 512
+        "seq_len": 512,
+        "corpus": "corpus_v1"
       },
       {
         "run": "20261223-ppl-qwen3-fp32-s128",
         "model": "qwen3_0.6b",
         "precision": "fp32",
-        "seq_len": 128
+        "seq_len": 128,
+        "corpus": "corpus_v1"
+      },
+      {
+        "run": "20261223-ppl-qwen3-fp32-v2",
+        "model": "qwen3_0.6b",
+        "precision": "fp32",
+        "seq_len": 512,
+        "corpus": "corpus_v2"
+      },
+      {
+        "run": "20261223-ppl-qwen3-fp32-v2-s256",
+        "model": "qwen3_0.6b",
+        "precision": "fp32",
+        "seq_len": 256,
+        "corpus": "corpus_v2"
       },
       {
         "run": "20261223-ppl-qwen3-int8",
         "model": "qwen3_0.6b",
         "precision": "int8_block64",
-        "seq_len": 512
+        "seq_len": 512,
+        "corpus": "corpus_v1"
       },
       {
         "run": "20261223-ppl-qwen3-int8-s128",
         "model": "qwen3_0.6b",
         "precision": "int8_block64",
-        "seq_len": 128
+        "seq_len": 128,
+        "corpus": "corpus_v1"
+      },
+      {
+        "run": "20261223-ppl-qwen3-int8-v2",
+        "model": "qwen3_0.6b",
+        "precision": "int8_block64",
+        "seq_len": 512,
+        "corpus": "corpus_v2"
+      },
+      {
+        "run": "20261223-ppl-qwen3-int8-v2-s256",
+        "model": "qwen3_0.6b",
+        "precision": "int8_block64",
+        "seq_len": 256,
+        "corpus": "corpus_v2"
       }
     ]
   }

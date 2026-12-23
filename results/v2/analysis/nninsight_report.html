@@ -27,10 +27,10 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 </style></head><body><div class="wrap">
 <header><h1>nninsight · 热稳态评测与配置选型报告</h1>
 <div class="sub">热约束下消费级笔记本 ncnn 多后端推理的热稳态评测与配置选型系统</div>
-<div class="meta">生成时间：2026-12-23 21:21 ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>
+<div class="meta">生成时间：2026-12-23 21:29 ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>
 <div class="cards">
 <div class="card"><div class="num">+14.62%</div><div class="lab">vgg16 Vulkan 热稳态均值延迟偏差（冷 2.774 → 热 3.179 ms，n=5/5）</div></div>
-<div class="card"><div class="num">+0.5437% / −0.0921%</div><div class="lab">qwen3 int8 PPL 相对变化（seq512 / seq128；小语料，方向不一致）</div></div>
+<div class="card"><div class="num">+0.94% / +0.87%</div><div class="lab">qwen3 int8 PPL 相对变化：更大 corpus_v2（738 tokens，seq512 / seq256；各窗口均略高）</div></div>
 <div class="card"><div class="num">13/20 → 15/20</div><div class="lab">qwen3 任务准确率 fp32→int8（20题自撰；McNemar p=0.5，不显著）</div></div>
 <div class="card"><div class="num">83.0% / 98.2%</div><div class="lab">CPU 逐层 profiling 层和覆盖：resnet18 / vgg16（插桩构建，仅相对归因）</div></div>
 <div class="card"><div class="num">1 valid → 无比较推荐</div><div class="lab">真实 advisor：vgg16 仅一条有效热稳态候选；qwen3 有精度无稳态速度→evidence不足</div></div>
@@ -51,7 +51,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <tr><td><code>resnet18/vulkan/fp32/t8</code></td><td><span class="badge warn">exploratory</span></td><td>3</td><td>1.2706</td><td>1.1927</td><td>84.53</td><td>—</td><td>—</td></tr>
 <tr><td><code>vgg16/vulkan/fp32/t8</code></td><td><span class="badge ok">valid</span></td><td>5</td><td>3.1794</td><td>3.1280</td><td>86.79</td><td>—</td><td>—</td></tr>
 <tr><td><code>qwen3_0.6b/cpu/fp32/t8</code></td><td><span class="badge pend">pending</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>0.0000%</td><td>13/20</td></tr>
-<tr><td><code>qwen3_0.6b/cpu/int8_block64/t8</code></td><td><span class="badge pend">pending</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>0.5437%</td><td>15/20</td></tr>
+<tr><td><code>qwen3_0.6b/cpu/int8_block64/t8</code></td><td><span class="badge pend">pending</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>0.9448%</td><td>15/20</td></tr>
 <tr><td><code>vgg16/cpu/fp32/t8</code></td><td><span class="badge pend">pending</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td><code>vgg16/vulkan/int8/t8</code></td><td><span class="badge pend">pending</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td><code>resnet18/cpu/fp32/t8</code></td><td><span class="badge pend">pending</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
@@ -254,7 +254,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <div class="warnbox"><b>Vulkan profiling 已拒绝：</b>唯一尝试开跑首条遥测已 86°C/0x20 激活，外部桌面/浏览器进程占用 GPU，且 warmup=0 把 shader/管线初始化算入计时（NSUM 13.674ms vs GPU层和0.638ms=4.7%）。原始 run 标 <code>REJECTED.md</code>，不纳入归因；待 GPU 空闲用 warmup≥3/loops≥5 重测。</div>
 <p class="tag">来源：<code>results/v2/analysis/profiling-{resnet18,vgg16}-cpu/profile_summary.json</code>、<code>docs/06-逐层profiling初步.md</code>。</p></section>
 <section id="accuracy"><h2>6　qwen3_0.6b fp32 vs int8_block64 精度（CPU，同一评估器）</h2>
-<p class="muted">实际 int8：weight_block_quant bits=8 block_size=64 minmax quantized_parts=[decoder]（model.json）；不是 int8g32/int8g128。PPL 评测用自撰 348-token 中英技术语料；任务为20题自撰填空式多选；都是 pilot 小样本。</p>
+<p class="muted">实际 int8：weight_block_quant bits=8 block_size=64 minmax quantized_parts=[decoder]（model.json）；不是 int8g32/int8g128。PPL 评测有自撰 348-token 语料 v1 与更大 738-token 跨领域语料 v2；任务为20题自撰填空式多选、另有3条生成样例；都是 pilot 小样本。</p>
 <table class="">
 <thead><tr>
 <th>seq_len</th>
@@ -272,6 +272,24 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <tr><td>128（3窗）</td><td><b>Δ int8−fp32</b></td><td><b>-0.086032 (-0.0921%)</b></td><td>—</td><td>—</td><td>—</td></tr>
 </tbody></table>
 <div class="warnbox"><b>PPL 解读：</b>seq512 上 int8 PPL 相对高 +0.5437%；seq128 相对低 −0.0921%，逐窗差值 +1.60%、+0.87%、−3.70% 符号翻转。绝对 PPL 对上下文长度敏感（68.8 vs 93.4），不能跨 seq_len 比。只能说明这份小语料上变化很小且方向不一致，<b>不能宣称无损或显著退化</b>。</div>
+<h3>更大语料 corpus_v2 复测（738 tokens，2–3窗）</h3>
+<table class="">
+<thead><tr>
+<th>seq_len</th>
+<th>模型</th>
+<th>PPL</th>
+<th>NLL sum</th>
+<th>预测tokens</th>
+<th>窗口数</th>
+</tr></thead><tbody>
+<tr><td>512（2窗）</td><td>fp32</td><td>48.706732</td><td>2859.961505</td><td>736</td><td>2</td></tr>
+<tr><td>512（2窗）</td><td>int8_block64</td><td>49.166922</td><td>2866.882712</td><td>736</td><td>2</td></tr>
+<tr><td>512（2窗）</td><td><b>Δ int8−fp32</b></td><td><b>+0.460190 (+0.9448%)</b></td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>256（3窗）</td><td>fp32</td><td>51.804329</td><td>2901.393189</td><td>735</td><td>3</td></tr>
+<tr><td>256（3窗）</td><td>int8_block64</td><td>52.255171</td><td>2907.762050</td><td>735</td><td>3</td></tr>
+<tr><td>256（3窗）</td><td><b>Δ int8−fp32</b></td><td><b>+0.450842 (+0.8703%)</b></td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table>
+<div class="warnbox"><b>v2 观察：</b>seq512（predicted 736）fp32 48.706732 → int8 49.166922（<b>+0.460190，+0.9448%</b>），两窗均略高；seq256（predicted 735）fp32 51.804329 → int8 52.255171（<b>+0.450842，+0.8703%</b>），三窗全部略高（+1.81%、+0.40%、+0.35%）。相较 v1 的方向翻转，<b>更大自撰语料上 int8 有很小但一致的 PPL 代价</b>；仍不是无损，也不是显著崩塌；仅一份自撰语料、窗口数少、无重复/标准集，不能外推。</div>
 <h3>20题任务准确率（选项续写平均 NLL 最小者）</h3>
 <table class="">
 <thead><tr>
@@ -301,7 +319,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <tr><td>3</td><td>用一句话解释为什么笔记本长时间运行推理会变慢。 /no_think</td><td>笔记本长时间运行推理会变慢，因为持续的计算需求会增加硬件的负担，导致性能下降。</td><td>长时间运行推理会使笔记本电脑的性能下降，因为处理器需要持续处理大量计算任务。</td><td>否 / 相似度0.36</td></tr>
 </tbody></table>
 <p class="muted">前2条答案完全一致（Paris；17×23=391，均答对）；第3条中文解释语义相同但措辞不同。只有3条手写提示、未重复采样/未记录显式结束标志；<b>不能把措辞差异当质量下降</b>，也不是准确率基准。</p>
-<p class="tag">来源：<code>results/v2/analysis/qwen3-int8-ppl-pilot.{md,json}</code>、<code>qwen3-task-accuracy-pilot.{md,json}</code>；原始 run：<code>results/v2/20261223-ppl-qwen3-*</code>、<code>20261223-task-qwen3-*</code>。</p></section>
+<p class="tag">来源：<code>results/v2/analysis/qwen3-int8-ppl-pilot.{md,json}</code>、<code>qwen3-int8-ppl-v2-pilot.{md,json}</code>、<code>qwen3-task-accuracy-pilot.{md,json}</code>、<code>qwen3-generation-pilot.{md,json}</code>；原始 run：<code>results/v2/20261223-ppl-qwen3-*</code>、<code>20261223-task-qwen3-*</code>、<code>20261223-gen-qwen3-*</code>。</p></section>
 <section id="limits"><h2>7　证据审计、局限与下一步</h2>
 <p><b>自动 ingest 排除的稳态 run（保留不删）：</b></p><ul>
 <li><code>20261223-resnet18-vk-steady-r2</code>：start_temp_confounded(72.0C&gt;66.0C)</li>
@@ -311,7 +329,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <li>主阳性结果仅一台 RTX 4060 Laptop 上 vgg16 的 5冷+5稳态（+14.62%）；不能外推所有模型/机型/室温。</li>
 <li>resnet18 仅探索性 n=3/3 且无 0x20、含离群；机制未定，不纳入最终结论。</li>
 <li>Vulkan 逐层 profiling 尚无有效结果（污染 run 被拒绝）；CPU profiling 仅插桩相对归因。</li>
-<li>精度：实际 int8 只有 block64 变体；348-token 语料与20题任务均为自撰小样本，无生成样例/标准任务集/重复置信区间；PPL 与任务方向不一致，不能下“无损/更准”结论。</li>
+<li>精度：实际 int8 只有 block64 变体；348-token v1、738-token v2、20题任务与3条生成样例均为自撰小样本，无标准任务集/重复置信区间；v1 PPL方向翻转、v2 PPL小幅一致升高约0.9%，任务/生成方向又不同，不能下“无损/更准”结论。</li>
 <li>真实 advisor 目前只能给单候选/证据不足（pending CPU 热稳态、多后端、vgg16 精度等）；尚未有真实 ≥2 可行候选的比较推荐；权重为启发式。</li>
 </ul>
 <div class="note"><b>下一步：</b>GPU 空闲/无外部 GPU 负载后重测 Vulkan profiling；补 CPU 热稳态/多后端候选、qwen3 更大/多领域/标准任务与生成样例；按官方模板填正式申报书/团队信息，做演示视频与答辩 PPT。官方报名/提交状态未定，不承诺获奖。</div>

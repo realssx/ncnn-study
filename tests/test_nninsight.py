@@ -230,7 +230,10 @@ class EvidenceIngestTests(unittest.TestCase):
         self.assertNotIn("20261223-prof2-vgg16-cpu", [a.get("run_id") for a in pack["ingest_audit"]["steady"]])
         q = by_id["qwen3_0.6b/cpu/int8_block64/t8"]
         self.assertEqual(q["status"], "pending")
-        self.assertAlmostEqual(q["accuracy"]["delta_pct"], 0.5436794013525, places=6)
+        self.assertAlmostEqual(q["accuracy"]["delta_pct"], 0.9448180592366517, places=6)
+        self.assertEqual(q["accuracy"]["primary_corpus"], "corpus_v2")
+        self.assertEqual(q["accuracy"]["corpus_tokens"], 738)
+        self.assertEqual(len(q["accuracy"]["all_corpus_probes"]), 4)
         self.assertEqual(len(q["accuracy"]["context_probes"]), 2)
         self.assertEqual(q["accuracy"]["task_accuracy"]["correct"], 15)
         self.assertEqual(q["accuracy"]["task_accuracy"]["total"], 20)
@@ -248,7 +251,7 @@ class ReportTests(unittest.TestCase):
         self.assertTrue(text.startswith("<!DOCTYPE html>"))
         self.assertTrue(text.rstrip().endswith("</html>"))
         self.assertIn("<svg", text)
-        for needle in ("+14.62%", "3.17942", "2.77392", "68.833029", "69.207260", "13/20", "15/20", "single_valid_option_only", "insufficient_evidence", "REJECTED.md"):
+        for needle in ("+14.62%", "3.17942", "2.77392", "68.833029", "69.207260", "48.706732", "49.166922", "52.255171", "13/20", "15/20", "single_valid_option_only", "insufficient_evidence", "REJECTED.md"):
             self.assertIn(needle, text)
         self.assertIn("The capital of France is Paris.", text)
         self.assertNotIn("100%%", text)

@@ -1,0 +1,100 @@
+{
+  "schema": "qwen3_int8_ppl_v2_pilot",
+  "corpus": "accuracy/corpus_v2.txt",
+  "results": {
+    "s512": {
+      "seq_len": 512,
+      "total_tokens": 738,
+      "predicted_tokens": 736,
+      "windows": 2,
+      "fp32": {
+        "ppl": 48.706732,
+        "nll_sum": 2859.961505,
+        "eval_seconds": 9.837026,
+        "window_ppl": [
+          45.23981,
+          57.599602
+        ]
+      },
+      "int8_block64": {
+        "ppl": 49.166922,
+        "nll_sum": 2866.882712,
+        "eval_seconds": 7.59741,
+        "window_ppl": [
+          45.78626,
+          57.801129
+        ]
+      },
+      "delta_ppl": 0.4601899999999972,
+      "delta_pct": 0.9448180592366517,
+      "window_pairs": [
+        {
+          "fp32": 45.23981,
+          "int8": 45.78626,
+          "delta": 0.5464500000000001,
+          "delta_pct": 1.2078963196352932
+        },
+        {
+          "fp32": 57.599602,
+          "int8": 57.801129,
+          "delta": 0.20152700000000578,
+          "delta_pct": 0.34987568143267644
+        }
+      ]
+    },
+    "s256": {
+      "seq_len": 256,
+      "total_tokens": 738,
+      "predicted_tokens": 735,
+      "windows": 3,
+      "fp32": {
+        "ppl": 51.804329,
+        "nll_sum": 2901.393189,
+        "eval_seconds": 8.840694,
+        "window_ppl": [
+          41.106473,
+          59.454745,
+          57.599602
+        ]
+      },
+      "int8_block64": {
+        "ppl": 52.255171,
+        "nll_sum": 2907.76205,
+        "eval_seconds": 6.806763,
+        "window_ppl": [
+          41.848934,
+          59.69265,
+          57.801129
+        ]
+      },
+      "delta_ppl": 0.4508419999999944,
+      "delta_pct": 0.8702786209237257,
+      "window_pairs": [
+        {
+          "fp32": 41.106473,
+          "int8": 41.848934,
+          "delta": 0.7424609999999987,
+          "delta_pct": 1.806189988618101
+        },
+        {
+          "fp32": 59.454745,
+          "int8": 59.69265,
+          "delta": 0.2379049999999978,
+          "delta_pct": 0.40014468147160365
+        },
+        {
+          "fp32": 57.599602,
+          "int8": 57.801129,
+          "delta": 0.20152700000000578,
+          "delta_pct": 0.34987568143267644
+        }
+      ]
+    }
+  },
+  "caveats": [
+    "corpus_v2 is a self-authored multi-domain 738-token technical text, larger than v1's 348 tokens, but still not a standardized benchmark.",
+    "Only PPL; task accuracy/generation on v2 not run. Window counts are small (2 at seq512, 3 at seq256).",
+    "Magnitude ~0.9% overall is small; consistency across v2 windows is evidence of a small degradation, not proof for all data/models.",
+    "eval_seconds includes shared log-softmax over vocabulary; not pure model speed."
+  ]
+}

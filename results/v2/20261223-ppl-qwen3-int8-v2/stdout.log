@@ -1,0 +1,9 @@
+[ncnn_llm_gpt] Vulkan disabled, using CPU only
+Loading model from D:\tools\ncnn-models\qwen3_0.6b_int8
+  decoder param: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_decoder.ncnn.param
+  decoder bin: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_decoder.ncnn.bin
+  embed param: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_embed_token.ncnn.param
+  embed bin: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_embed_token.ncnn.bin
+  proj_out param: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_proj_out.ncnn.param
+  proj_out bin: D:\tools\ncnn-models\qwen3_0.6b_int8/qwen3_embed_token.ncnn.bin
+PPL 49.166922 predicted_tokens 736 windows 2 total_tokens 738 eval_seconds 7.597

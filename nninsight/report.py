@@ -54,6 +54,7 @@ def generate_report(root, out_path):
     vgg = _load(an / "vgg16-vk-thermal-comparison.json")
     rs = _load(an / "resnet18-vk-thermal-comparison.json")
     qp = _load(an / "qwen3-int8-ppl-pilot.json")
+    qp2 = _load(an / "qwen3-int8-ppl-v2-pilot.json")
     qt = _load(an / "qwen3-task-accuracy-pilot.json")
     qg = _load(an / "qwen3-generation-pilot.json")
     ev = _load(root / "evidence" / "evidence_pack_v1.json")
@@ -102,7 +103,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     add('<div class="cards">')
     cards = [
         ("+14.62%", "vgg16 Vulkan 热稳态均值延迟偏差（冷 %s → 热 %s ms，n=5/5）" % (_fmt(cold["mean_ms"], 3), _fmt(steady["mean_ms"], 3))),
-        ("+0.5437% / −0.0921%", "qwen3 int8 PPL 相对变化（seq512 / seq128；小语料，方向不一致）"),
+        ("+0.94% / +0.87%", "qwen3 int8 PPL 相对变化：更大 corpus_v2（738 tokens，seq512 / seq256；各窗口均略高）"),
         ("13/20 → 15/20", "qwen3 任务准确率 fp32→int8（20题自撰；McNemar p=0.5，不显著）"),
         ("83.0% / 98.2%", "CPU 逐层 profiling 层和覆盖：resnet18 / vgg16（插桩构建，仅相对归因）"),
         ("1 valid → 无比较推荐", "真实 advisor：vgg16 仅一条有效热稳态候选；qwen3 有精度无稳态速度→evidence不足"),
@@ -191,7 +192,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 
     # accuracy
     add('<section id="accuracy"><h2>6　qwen3_0.6b fp32 vs int8_block64 精度（CPU，同一评估器）</h2>')
-    add('<p class="muted">实际 int8：weight_block_quant bits=8 block_size=64 minmax quantized_parts=[decoder]（model.json）；不是 int8g32/int8g128。PPL 评测用自撰 348-token 中英技术语料；任务为20题自撰填空式多选；都是 pilot 小样本。</p>')
+    add('<p class="muted">实际 int8：weight_block_quant bits=8 block_size=64 minmax quantized_parts=[decoder]（model.json）；不是 int8g32/int8g128。PPL 评测有自撰 348-token 语料 v1 与更大 738-token 跨领域语料 v2；任务为20题自撰填空式多选、另有3条生成样例；都是 pilot 小样本。</p>')
     ppl_rows = []
     for key, label in (("s512", "512（单窗）"), ("s128", "128（3窗）")):
         r = qp["results"][key]
@@ -201,6 +202,16 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
         ppl_rows.append([label, "<b>Δ int8−fp32</b>", "<b>%+.6f (%+.4f%%)</b>" % (r["delta_ppl"], r["delta_pct"]), "—", "—", "—"])
     add(_table(["seq_len", "模型", "PPL", "NLL sum", "预测tokens", "窗口数"], ppl_rows))
     add('<div class="warnbox"><b>PPL 解读：</b>seq512 上 int8 PPL 相对高 +0.5437%；seq128 相对低 −0.0921%%，逐窗差值 +1.60%%、+0.87%%、−3.70%% 符号翻转。绝对 PPL 对上下文长度敏感（68.8 vs 93.4），不能跨 seq_len 比。只能说明这份小语料上变化很小且方向不一致，<b>不能宣称无损或显著退化</b>。</div>'.replace("%%", "%"))
+    add('<h3>更大语料 corpus_v2 复测（738 tokens，2–3窗）</h3>')
+    ppl2_rows = []
+    for key, label in (("s512", "512（2窗）"), ("s256", "256（3窗）")):
+        r = qp2["results"][key]
+        for mk, ml in (("fp32", "fp32"), ("int8_block64", "int8_block64")):
+            j = r[mk]
+            ppl2_rows.append([label, ml, _fmt(j["ppl"], 6), _fmt(j["nll_sum"], 6), _e(r["predicted_tokens"]), _e(r["windows"])])
+        ppl2_rows.append([label, "<b>Δ int8−fp32</b>", "<b>%+.6f (%+.4f%%)</b>" % (r["delta_ppl"], r["delta_pct"]), "—", "—", "—"])
+    add(_table(["seq_len", "模型", "PPL", "NLL sum", "预测tokens", "窗口数"], ppl2_rows))
+    add('<div class="warnbox"><b>v2 观察：</b>seq512（predicted 736）fp32 48.706732 → int8 49.166922（<b>+0.460190，+0.9448%</b>），两窗均略高；seq256（predicted 735）fp32 51.804329 → int8 52.255171（<b>+0.450842，+0.8703%</b>），三窗全部略高（+1.81%、+0.40%、+0.35%）。相较 v1 的方向翻转，<b>更大自撰语料上 int8 有很小但一致的 PPL 代价</b>；仍不是无损，也不是显著崩塌；仅一份自撰语料、窗口数少、无重复/标准集，不能外推。</div>')
     fp, it = qt["fp32"], qt["int8_block64"]
     add('<h3>20题任务准确率（选项续写平均 NLL 最小者）</h3>')
     add(_table(["模型", "正确/总数", "准确率", "Wilson 95% CI", "eval s（含公共log-softmax）"], [
@@ -216,7 +227,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
         gen_rows.append([_e(r["index"]), _e(r["prompt"]), _e(r["fp32_answer"]), _e(r["int8_answer"]), ("是" if r["exact_answer_match"] else "否") + " / 相似度%.2f" % r["char_similarity"]])
     add(_table(["#", "提示", "fp32 答案（去空think）", "int8 答案（去空think）", "一致?"], gen_rows))
     add('<p class="muted">前2条答案完全一致（Paris；17×23=391，均答对）；第3条中文解释语义相同但措辞不同。只有3条手写提示、未重复采样/未记录显式结束标志；<b>不能把措辞差异当质量下降</b>，也不是准确率基准。</p>')
-    add('<p class="tag">来源：<code>results/v2/analysis/qwen3-int8-ppl-pilot.{md,json}</code>、<code>qwen3-task-accuracy-pilot.{md,json}</code>；原始 run：<code>results/v2/20261223-ppl-qwen3-*</code>、<code>20261223-task-qwen3-*</code>。</p></section>')
+    add('<p class="tag">来源：<code>results/v2/analysis/qwen3-int8-ppl-pilot.{md,json}</code>、<code>qwen3-int8-ppl-v2-pilot.{md,json}</code>、<code>qwen3-task-accuracy-pilot.{md,json}</code>、<code>qwen3-generation-pilot.{md,json}</code>；原始 run：<code>results/v2/20261223-ppl-qwen3-*</code>、<code>20261223-task-qwen3-*</code>、<code>20261223-gen-qwen3-*</code>。</p></section>')
 
     # audit / limitations
     add('<section id="limits"><h2>7　证据审计、局限与下一步</h2>')
@@ -231,7 +242,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
         "主阳性结果仅一台 RTX 4060 Laptop 上 vgg16 的 5冷+5稳态（+14.62%）；不能外推所有模型/机型/室温。",
         "resnet18 仅探索性 n=3/3 且无 0x20、含离群；机制未定，不纳入最终结论。",
         "Vulkan 逐层 profiling 尚无有效结果（污染 run 被拒绝）；CPU profiling 仅插桩相对归因。",
-        "精度：实际 int8 只有 block64 变体；348-token 语料与20题任务均为自撰小样本，无生成样例/标准任务集/重复置信区间；PPL 与任务方向不一致，不能下“无损/更准”结论。",
+        "精度：实际 int8 只有 block64 变体；348-token v1、738-token v2、20题任务与3条生成样例均为自撰小样本，无标准任务集/重复置信区间；v1 PPL方向翻转、v2 PPL小幅一致升高约0.9%，任务/生成方向又不同，不能下“无损/更准”结论。",
         "真实 advisor 目前只能给单候选/证据不足（pending CPU 热稳态、多后端、vgg16 精度等）；尚未有真实 ≥2 可行候选的比较推荐；权重为启发式。",
     ]:
         add("<li>%s</li>" % _e(t))

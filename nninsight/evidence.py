@@ -152,14 +152,15 @@ def collect_accuracy_candidates(runs_root):
         mn = Path(j.get("model_dir", "unknown")).name.lower()
         precision = "int8_block64" if mn.endswith("_int8") else "fp32"
         base_model = mn[:-len("_int8")] if mn.endswith("_int8") else mn
+        corpus = Path(j.get("corpus", "unknown")).stem
         key = (base_model, precision)
         probes.setdefault(key, []).append({
             "run_id": p.parent.name, "seq_len": int(j["seq_len"]), "ppl": float(j["ppl"]),
             "nll_sum": float(j["nll_sum"]), "predicted_tokens": int(j["predicted_tokens"]),
             "total_tokens": int(j["total_tokens"]), "eval_seconds": j.get("eval_seconds"),
-            "threads": j.get("threads", 8),
+            "threads": j.get("threads", 8), "corpus": corpus,
         })
-        audit.append({"run": p.parent.name, "model": base_model, "precision": precision, "seq_len": j["seq_len"]})
+        audit.append({"run": p.parent.name, "model": base_model, "precision": precision, "seq_len": j["seq_len"], "corpus": corpus})
     candidates = []
     task_probes = {}
     for tp in sorted(runs_root.glob("*/task_result.json")):
@@ -178,26 +179,33 @@ def collect_accuracy_candidates(runs_root):
             "accuracy": tj.get("accuracy"),
             "eval_seconds": tj.get("eval_seconds"),
         }
-    # reference by base model + seq_len is fp32 group's probe
+    # pair references by base model + corpus + seq_len; never compare different texts/windows
     for (base_model, precision), items in sorted(probes.items()):
-        refs = {q["seq_len"]: q["ppl"] for q in probes.get((base_model, "fp32"), [])}
+        refs = {(q["corpus"], q["seq_len"]): q["ppl"] for q in probes.get((base_model, "fp32"), [])}
         threads = items[0].get("threads") or 8
-        primary = max(items, key=lambda q: q["seq_len"])
-        ref_ppl = refs.get(primary["seq_len"])
+        # primary = largest token corpus, then largest seq_len; v1 small-corpus probes stay available
+        primary = max(items, key=lambda q: (q["total_tokens"], q["seq_len"]))
+        ref_ppl = refs.get((primary["corpus"], primary["seq_len"]))
         probes_clean = []
-        for q in sorted(items, key=lambda q: q["seq_len"]):
-            rr = refs.get(q["seq_len"])
-            probes_clean.append({
-                "seq_len": q["seq_len"], "ppl": q["ppl"], "reference_ppl": rr,
+        all_clean = []
+        for q in sorted(items, key=lambda q: (q["corpus"], q["seq_len"])):
+            rr = refs.get((q["corpus"], q["seq_len"]))
+            clean = {
+                "corpus": q["corpus"], "seq_len": q["seq_len"], "ppl": q["ppl"], "reference_ppl": rr,
                 "delta_pct": ((q["ppl"] / rr - 1.0) * 100.0) if rr else None,
-                "predicted_tokens": q["predicted_tokens"], "run_id": q["run_id"],
-            })
+                "predicted_tokens": q["predicted_tokens"], "total_tokens": q["total_tokens"], "run_id": q["run_id"],
+            }
+            all_clean.append(clean)
+            if q["corpus"] == primary["corpus"]:
+                probes_clean.append(clean)
         accuracy = {
             "metric": "PPL", "ppl": primary["ppl"], "reference_ppl": ref_ppl,
             "delta_pct": ((primary["ppl"] / ref_ppl - 1.0) * 100.0) if ref_ppl else None,
             "seq_len": primary["seq_len"], "predicted_tokens": primary["predicted_tokens"],
             "corpus_tokens": primary["total_tokens"],
-            "evidence_quality": "pilot_small_authored_corpus",
+            "primary_corpus": primary["corpus"],
+            "evidence_quality": "pilot_self_authored_multi_corpus",
+            "all_corpus_probes": all_clean,
             "context_probes": probes_clean,
         }
         if (base_model, precision) in task_probes:

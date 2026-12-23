@@ -41,7 +41,7 @@
       "latency_metric": "p50",
       "latency_ms": null,
       "peak_temp_c": null,
-      "accuracy_delta_pct": 0.5436794013525148,
+      "accuracy_delta_pct": 0.9448180592366517,
       "reasons": [
         "candidate_status=pending",
         "no_steady_state_evidence"
@@ -76,7 +76,7 @@
       "latency_metric": "p50",
       "latency_ms": null,
       "peak_temp_c": null,
-      "accuracy_delta_pct": 0.5436794013525148,
+      "accuracy_delta_pct": 0.9448180592366517,
       "reasons": [
         "candidate_status=pending",
         "no_steady_state_evidence"
