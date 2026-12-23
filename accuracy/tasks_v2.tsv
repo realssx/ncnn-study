@@ -1,0 +1,21 @@
+id	prompt	optA	optB	optC	optD	correct_index
+en_geo_03	The largest ocean on Earth is the 	Atlantic Ocean	Indian Ocean	Pacific Ocean	Arctic Ocean	2
+en_sci_03	Water freezes at 	10 degrees Celsius	32 degrees Celsius	100 degrees Celsius	0 degrees Celsius	3
+en_math_04	9 × 9 = 	72	81	90	99	1
+en_math_05	If x + 5 = 12, then x = 	5	6	7	8	2
+en_lang_02	The past tense of go is 	goed	went	gone	going	1
+en_reason_02	All cats are mammals. All mammals are animals. Therefore all cats are 	birds	reptiles	plants	animals	3
+en_seq_02	What comes next? 3, 6, 9, 12, 	14	15	16	18	1
+en_cs_03	Which of these is a programming language? 	Python	HTTP	JPEG	CSV	0
+en_cs_04	A loop that repeats until a condition becomes false is called a 	for loop	while loop	compiler	debugger	1
+en_hist_02	The first person to walk on the Moon was 	Yuri Gagarin	Neil Armstrong	Buzz Aldrin	Michael Collins	1
+en_sci_04	The powerhouse of the cell is the 	nucleus	ribosome	mitochondrion	cell wall	2
+en_math_06	What is 20% of 150? 	20	25	35	30	3
+zh_geo_02	中国最长的河流是	长江	黄河	珠江	黑龙江	0
+zh_math_03	9 × 6 = 	54	56	48	64	0
+zh_sci_03	植物进行光合作用主要吸收哪种气体？	氧气	二氧化碳	氮气	氢气	1
+zh_lang_02	“床前明月光”的下一句是	疑是地上霜	低头思故乡	举头望明月	处处闻啼鸟	0
+zh_cs_02	下列哪一项是编程语言？	Python	Word	JPG	HTTP	0
+zh_life_02	一周通常有多少天？	5天	6天	8天	7天	3
+en_sci_05	The Earth orbits the 	Moon	Sun	Mars	Jupiter	1
+zh_math_04	如果 3x = 18，那么 x = 	3	6	9	18	1

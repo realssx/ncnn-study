@@ -1,0 +1,189 @@
+{
+  "schema": "qwen3_task_accuracy_pilot_v2",
+  "tasks_v2_file": "accuracy/tasks_v2.tsv",
+  "sets": {
+    "v1": {
+      "task_count": 20,
+      "fp32": {
+        "correct": 13,
+        "accuracy": 0.65,
+        "wilson95": [
+          0.43285051021946463,
+          0.8188104521320554
+        ],
+        "eval_seconds": 41.1302573
+      },
+      "int8_block64": {
+        "correct": 15,
+        "accuracy": 0.75,
+        "wilson95": [
+          0.5312949900419365,
+          0.888139947210597
+        ],
+        "eval_seconds": 31.4858714
+      },
+      "delta_accuracy_pp": 10.0,
+      "paired": {
+        "both_correct": [
+          "en_math_01",
+          "en_math_02",
+          "en_geo_01",
+          "en_sci_01",
+          "en_sci_02",
+          "en_reason_01",
+          "en_cs_01",
+          "en_cs_02",
+          "en_hist_01",
+          "zh_geo_01",
+          "zh_math_01",
+          "zh_math_02",
+          "zh_life_01"
+        ],
+        "both_wrong": [
+          "en_math_03",
+          "en_geo_02",
+          "en_seq_01",
+          "zh_lang_01",
+          "zh_cs_01"
+        ],
+        "fp32_only_correct": [],
+        "int8_only_correct": [
+          "en_lang_01",
+          "zh_sci_01"
+        ],
+        "mcnemar_exact_two_sided_p": 0.5
+      }
+    },
+    "v2": {
+      "task_count": 20,
+      "fp32": {
+        "correct": 13,
+        "accuracy": 0.65,
+        "wilson95": [
+          0.43285051021946463,
+          0.8188104521320554
+        ],
+        "eval_seconds": 46.4218863
+      },
+      "int8_block64": {
+        "correct": 12,
+        "accuracy": 0.6,
+        "wilson95": [
+          0.3865779423152061,
+          0.7811960325858074
+        ],
+        "eval_seconds": 35.8605549
+      },
+      "delta_accuracy_pp": -5.0,
+      "paired": {
+        "both_correct": [
+          "en_geo_03",
+          "en_math_04",
+          "en_math_05",
+          "en_reason_02",
+          "en_seq_02",
+          "en_cs_03",
+          "en_cs_04",
+          "en_sci_04",
+          "zh_geo_02",
+          "zh_math_03",
+          "en_sci_05",
+          "zh_math_04"
+        ],
+        "both_wrong": [
+          "en_sci_03",
+          "en_lang_02",
+          "en_hist_02",
+          "en_math_06",
+          "zh_sci_03",
+          "zh_lang_02",
+          "zh_cs_02"
+        ],
+        "fp32_only_correct": [
+          "zh_life_02"
+        ],
+        "int8_only_correct": [],
+        "mcnemar_exact_two_sided_p": 1.0
+      }
+    }
+  },
+  "combined_40": {
+    "task_count": 40,
+    "fp32": {
+      "correct": 26,
+      "accuracy": 0.65,
+      "wilson95": [
+        0.4950559699353738,
+        0.7786566682895086
+      ],
+      "eval_seconds": 87.5521436
+    },
+    "int8_block64": {
+      "correct": 27,
+      "accuracy": 0.675,
+      "wilson95": [
+        0.52017458088898,
+        0.7991568303733828
+      ],
+      "eval_seconds": 67.34642629999999
+    },
+    "delta_accuracy_pp": 2.5,
+    "paired": {
+      "both_correct": [
+        "en_math_01",
+        "en_math_02",
+        "en_geo_01",
+        "en_sci_01",
+        "en_sci_02",
+        "en_reason_01",
+        "en_cs_01",
+        "en_cs_02",
+        "en_hist_01",
+        "zh_geo_01",
+        "zh_math_01",
+        "zh_math_02",
+        "zh_life_01",
+        "en_geo_03",
+        "en_math_04",
+        "en_math_05",
+        "en_reason_02",
+        "en_seq_02",
+        "en_cs_03",
+        "en_cs_04",
+        "en_sci_04",
+        "zh_geo_02",
+        "zh_math_03",
+        "en_sci_05",
+        "zh_math_04"
+      ],
+      "both_wrong": [
+        "en_math_03",
+        "en_geo_02",
+        "en_seq_01",
+        "zh_lang_01",
+        "zh_cs_01",
+        "en_sci_03",
+        "en_lang_02",
+        "en_hist_02",
+        "en_math_06",
+        "zh_sci_03",
+        "zh_lang_02",
+        "zh_cs_02"
+      ],
+      "fp32_only_correct": [
+        "zh_life_02"
+      ],
+      "int8_only_correct": [
+        "en_lang_01",
+        "zh_sci_01"
+      ],
+      "mcnemar_exact_two_sided_p": 1.0
+    }
+  },
+  "caveats": [
+    "tasks_v1 and tasks_v2 are two independently written 20-item fill-in-blank multiple-choice sets; both self-authored, not standardized benchmarks.",
+    "v1: fp32 13/20 vs int8 15/20 (int8 +2); v2: fp32 13/20 vs int8 12/20 (int8 -1); direction reverses across sets.",
+    "Combined 40: fp32 26/40=65.0%, int8 27/40=67.5%, +2.5pp; discordant int8_only=2, fp32_only=1; McNemar exact two-sided p=1.0, not significant; Wilson CIs overlap.",
+    "Do not claim int8 more or less accurate; scoring is continuation avg NLL proxy, no generation/human eval; small self-authored samples."
+  ]
+}

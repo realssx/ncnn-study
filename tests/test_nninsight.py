@@ -235,10 +235,12 @@ class EvidenceIngestTests(unittest.TestCase):
         self.assertEqual(q["accuracy"]["corpus_tokens"], 738)
         self.assertEqual(len(q["accuracy"]["all_corpus_probes"]), 4)
         self.assertEqual(len(q["accuracy"]["context_probes"]), 2)
-        self.assertEqual(q["accuracy"]["task_accuracy"]["correct"], 15)
-        self.assertEqual(q["accuracy"]["task_accuracy"]["total"], 20)
+        self.assertEqual(q["accuracy"]["task_accuracy"]["correct"], 27)
+        self.assertEqual(q["accuracy"]["task_accuracy"]["total"], 40)
+        self.assertEqual(len(q["accuracy"]["task_accuracy"]["sets"]), 2)
         f = by_id["qwen3_0.6b/cpu/fp32/t8"]
-        self.assertEqual(f["accuracy"]["task_accuracy"]["correct"], 13)
+        self.assertEqual(f["accuracy"]["task_accuracy"]["correct"], 26)
+        self.assertEqual(f["accuracy"]["task_accuracy"]["total"], 40)
 
 
 class ReportTests(unittest.TestCase):
@@ -254,6 +256,8 @@ class ReportTests(unittest.TestCase):
         for needle in ("+14.62%", "3.17942", "2.77392", "68.833029", "69.207260", "48.706732", "49.166922", "52.255171", "13/20", "15/20", "single_valid_option_only", "insufficient_evidence", "REJECTED.md"):
             self.assertIn(needle, text)
         self.assertIn("The capital of France is Paris.", text)
+        self.assertIn("26/40", text)
+        self.assertIn("27/40", text)
         self.assertNotIn("100%%", text)
 
 

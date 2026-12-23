@@ -8,6 +8,7 @@
 - `summarize_ppl.py`：把四次评估 run 汇成 `results/v2/analysis/qwen3-int8-ppl-pilot.{json,md}`；
 - `summarize_ppl_v2.py`：把 corpus_v2 的四次复测 run 汇成 `results/v2/analysis/qwen3-int8-ppl-v2-pilot.{json,md}`；
 - `task_eval.cpp` + `tasks_v1.tsv` + `summarize_task.py`：20题填空式多选任务准确率（选项续写平均 NLL 最小者），汇成 `results/v2/analysis/qwen3-task-accuracy-pilot.{json,md}`；
+- `tasks_v2.tsv`（独立第二套20题）+ `summarize_task_v2.py`：复核 v1 并合并40题，汇成 `results/v2/analysis/qwen3-task-accuracy-v2-pilot.{json,md}`；
 - `gen_samples.cpp` + `gen_prompts_v1.txt` + `summarize_gen.py`：3条提示 greedy `/no_think` 生成样例（定性），汇成 `results/v2/analysis/qwen3-generation-pilot.{json,md}`；
 - `corpus_v1.txt`：本项目自撰的中英混合技术文本（348 tokens，1528 字节左右；固定版本，无版权问题）；
 - `corpus_v2.txt`：更大的自撰跨领域技术文本（738 tokens：计算史/体系结构/浮点与量化/工程经济/中文科普等）；用于检查 v1 小语料结论是否稳健；
@@ -15,6 +16,7 @@
 - 评估 run 目录：`results/v2/20261223-ppl-qwen3-{fp32,int8}`（seq_len=512）和 `...-{fp32,int8}-s128`（seq_len=128）。
 - corpus_v2 run：`results/v2/20261223-ppl-qwen3-{fp32,int8}-v2`（seq_len=512）和 `...-v2-s256`（seq_len=256）。
 - 任务 run 目录：`results/v2/20261223-task-qwen3-{fp32,int8}`（各含 `task_result.json`）。
+- tasks_v2 run：`results/v2/20261223-task2-qwen3-{fp32,int8}`（各含 `task_result.json`）。
 - 生成样例 run：`results/v2/20261223-gen-qwen3-{fp32,int8}`（各含 `gen_result.json`）。
 
 ## ncnn_llm 修改说明
@@ -85,6 +87,18 @@ seq512：int8 PPL +0.460190（**+0.9448%**），两窗均略高（+1.21%、+0.35
 
 配对：both_correct=13，both_wrong=5，fp32_only=0，int8_only=2；McNemar 精确双侧 p=0.5。**不能说 int8 更准**（差2题、样本20、区间重叠）；也不能说任务准确率无损失（样本太小）。与 PPL 的方向不一致（PPL +0.54%@512 / −0.09%@128 vs 任务 +10pp）说明精度结论依赖指标与小样本噪声，必须多指标+更大样本。详见 `results/v2/analysis/qwen3-task-accuracy-pilot.md`。
 
+### 独立第二套20题与合并40题（复核）
+
+`tasks_v2.tsv` 是独立新写的20题（地理/科学/语言/推理/CS/中文等，答案位置 A–D=5/8/3/4）。同评分器/同CPU设置：
+
+| 题集 | fp32 | int8_block64 | Δ(int8−fp32) | McNemar 精确双侧 |
+|---|---:|---:|---:|---:|
+| v1（20题） | 13/20 = 65.0% | 15/20 = 75.0% | +10.0pp | p=0.50 |
+| v2（新20题） | 13/20 = 65.0% | 12/20 = 60.0% | −5.0pp | p=1.00 |
+| 合并40题 | 26/40 = 65.0% | 27/40 = 67.5% | +2.5pp | p=1.00 |
+
+配对：v2 中 fp32_only=1（`zh_life_02` 一周天数）、int8_only=0；合并40题 both_correct=25、both_wrong=12、fp32_only=1、int8_only=2；合并 Wilson 95% 区间 49.5%–77.9% vs 52.0%–79.9% 大幅重叠。**方向随题集翻转**：v1 偏 int8 +2题、v2 偏 fp32 +1题，合计算术差仅1题（+2.5pp）且完全不显著；不能说 int8 更准或有损失。仍是自撰小样本/续写评分，不是标准任务集。详见 `results/v2/analysis/qwen3-task-accuracy-v2-pilot.md`。
+
 ## 生成样例（3条提示，定性）
 
 `gen_prompts_v1.txt` 含英文事实、算术、中文解释3条提示，每条加 `/no_think`；greedy `do_sample=0`、`repetition_penalty=1.0`、`max_new_tokens=48`、CPU threads=8、Qwen chat template；原始输出保留空 `<think>...</think>` 标签。去空 think 后：
@@ -98,5 +112,5 @@ seq512：int8 PPL +0.460190（**+0.9448%**），两窗均略高（+1.21%、+0.35
 
 - 实际下载的 int8 模型是 **weight_block_quant bits=8 block_size=64 minmax**（模型 `model.json`），不是 benchmark 内嵌的 int8g32/int8g128 两个变体；本表只声称对这份实际 int8 模型的结果。
 - v1 仅 348-token 自撰语料（512 +0.54%、128 −0.09% 方向翻转）；v2 738-token 更大自撰语料在 seq512/256 的所有窗口方向一致略高约 +0.9%。**两者都不是标准 benchmark，幅度很小且受语料/窗口影响，不能宣称“量化无损/显著退化”**；应把 v2 作为更有信息量的主证据并继续扩大样本。
-- 已测 PPL、20题任务准确率与3条生成样例，但都是自撰小样本/定性样例；标准任务集、更大样本未做。`eval_seconds` 包含对 151936 词表做 log-softmax 的公共开销，不是纯模型速度。
+- 已测 PPL（v1+v2语料）、两套独立20题任务（合并40题）与3条生成样例，但都是自撰小样本/定性样例；标准任务集、更大样本/重复采样未做。`eval_seconds` 包含对 151936 词表做 log-softmax 的公共开销，不是纯模型速度。
 - 结果不代表 GPU/Vulkan 后端；当前 CPU only。下一步：更大/多领域语料、任务指标、生成样例与重复/置信区间。

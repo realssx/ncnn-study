@@ -162,7 +162,7 @@ def collect_accuracy_candidates(runs_root):
         })
         audit.append({"run": p.parent.name, "model": base_model, "precision": precision, "seq_len": j["seq_len"], "corpus": corpus})
     candidates = []
-    task_probes = {}
+    task_acc = {}
     for tp in sorted(runs_root.glob("*/task_result.json")):
         try:
             tj = json.loads(tp.read_text(encoding="utf-8"))
@@ -171,13 +171,20 @@ def collect_accuracy_candidates(runs_root):
         tmn = Path(tj.get("model_dir", "unknown")).name.lower()
         tprec = "int8_block64" if tmn.endswith("_int8") else "fp32"
         tbase = tmn[:-len("_int8")] if tmn.endswith("_int8") else tmn
-        task_probes[(tbase, tprec)] = {
-            "run_id": tp.parent.name,
-            "metric": tj.get("metric"),
-            "total": tj.get("total"),
-            "correct": tj.get("correct"),
-            "accuracy": tj.get("accuracy"),
-            "eval_seconds": tj.get("eval_seconds"),
+        k = (tbase, tprec)
+        acc = task_acc.setdefault(k, {"total": 0, "correct": 0, "eval_seconds": 0.0, "sets": []})
+        acc["total"] += int(tj.get("total", 0))
+        acc["correct"] += int(tj.get("correct", 0))
+        acc["eval_seconds"] += float(tj.get("eval_seconds", 0.0) or 0.0)
+        acc["sets"].append({"run_id": tp.parent.name, "total": tj.get("total"), "correct": tj.get("correct"), "accuracy": tj.get("accuracy")})
+    task_probes = {}
+    for k, acc in task_acc.items():
+        task_probes[k] = {
+            "metric": "multiple_choice_continuation_avg_nll",
+            "total": acc["total"], "correct": acc["correct"],
+            "accuracy": (acc["correct"] / acc["total"]) if acc["total"] else None,
+            "eval_seconds": acc["eval_seconds"], "sets": acc["sets"],
+            "run_ids": [s["run_id"] for s in acc["sets"]],
         }
     # pair references by base model + corpus + seq_len; never compare different texts/windows
     for (base_model, precision), items in sorted(probes.items()):
