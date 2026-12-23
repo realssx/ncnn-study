@@ -1,0 +1,2 @@
+run_id,model,min_ms,max_ms,avg_ms
+20261223-prof-resnet18-cpu,resnet18,18.48,21.32,19.44

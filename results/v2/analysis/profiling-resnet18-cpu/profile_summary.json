@@ -1,0 +1,122 @@
+{
+  "run_id": "20261223-prof2-resnet18-cpu",
+  "model": "resnet18",
+  "backend": "cpu",
+  "threads": 8,
+  "layer_records": 392,
+  "iterations_detected": 8,
+  "warmup_iterations_skipped": 3,
+  "measured_iterations": 5,
+  "layers_per_iteration": [
+    49
+  ],
+  "distinct_layers": 49,
+  "layer_sum_median_ms": 13.459999999999999,
+  "e2e_mean_ms": 16.2134,
+  "e2e_p50_ms": 16.157,
+  "layer_sum_over_e2e_mean_pct": 83.01775074938014,
+  "overhead_proxy_ms": 2.753400000000001,
+  "note": "Profile attribution only. NCNN_BENCHMARK builds add per-layer instrumentation; absolute timings are not the official performance numbers. The remainder (e2e - layer sum) includes framework/extractor/allocation overhead and measurement noise.",
+  "top10": [
+    {
+      "type": "Convolution",
+      "name": "conv1",
+      "count": 5,
+      "median_ms": 2.31,
+      "mean_ms": 2.358,
+      "min_ms": 2.24,
+      "max_ms": 2.57,
+      "share_pct": 17.161961367013376
+    },
+    {
+      "type": "Convolution",
+      "name": "res5a_branch2b",
+      "count": 5,
+      "median_ms": 0.87,
+      "mean_ms": 0.912,
+      "min_ms": 0.87,
+      "max_ms": 0.98,
+      "share_pct": 6.463595839524518
+    },
+    {
+      "type": "Convolution",
+      "name": "res5b_branch2a",
+      "count": 5,
+      "median_ms": 0.87,
+      "mean_ms": 0.986,
+      "min_ms": 0.82,
+      "max_ms": 1.3,
+      "share_pct": 6.463595839524518
+    },
+    {
+      "type": "Convolution",
+      "name": "res5b_branch2b",
+      "count": 5,
+      "median_ms": 0.87,
+      "mean_ms": 1.028,
+      "min_ms": 0.77,
+      "max_ms": 1.47,
+      "share_pct": 6.463595839524518
+    },
+    {
+      "type": "Convolution",
+      "name": "res3a_branch2a",
+      "count": 5,
+      "median_ms": 0.84,
+      "mean_ms": 0.782,
+      "min_ms": 0.64,
+      "max_ms": 0.92,
+      "share_pct": 6.240713224368499
+    },
+    {
+      "type": "Convolution",
+      "name": "res4b_branch2b",
+      "count": 5,
+      "median_ms": 0.77,
+      "mean_ms": 0.742,
+      "min_ms": 0.6,
+      "max_ms": 0.88,
+      "share_pct": 5.720653789004458
+    },
+    {
+      "type": "Convolution",
+      "name": "res5a_branch2a",
+      "count": 5,
+      "median_ms": 0.73,
+      "mean_ms": 0.756,
+      "min_ms": 0.66,
+      "max_ms": 0.85,
+      "share_pct": 5.423476968796434
+    },
+    {
+      "type": "Convolution",
+      "name": "res4a_branch2b",
+      "count": 5,
+      "median_ms": 0.64,
+      "mean_ms": 0.644,
+      "min_ms": 0.55,
+      "max_ms": 0.77,
+      "share_pct": 4.754829123328381
+    },
+    {
+      "type": "Convolution",
+      "name": "res4a_branch2a",
+      "count": 5,
+      "median_ms": 0.61,
+      "mean_ms": 0.606,
+      "min_ms": 0.53,
+      "max_ms": 0.68,
+      "share_pct": 4.531946508172363
+    },
+    {
+      "type": "Convolution",
+      "name": "res4b_branch2a",
+      "count": 5,
+      "median_ms": 0.58,
+      "mean_ms": 0.59,
+      "min_ms": 0.56,
+      "max_ms": 0.63,
+      "share_pct": 4.3090638930163445
+    }
+  ]
+}

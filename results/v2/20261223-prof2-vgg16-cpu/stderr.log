@@ -1,0 +1,176 @@
+Convolution              conv1_1                            8.33ms    |     [224, 224,   3 *1] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv1_2                           21.64ms    |     [224, 224,   8 *8] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool1                              0.35ms    |     [224, 224,   8 *8] -> [112, 112,   8 *8]    
+Convolution              conv2_1                            7.05ms    |     [112, 112,   8 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv2_2                            9.17ms    |     [112, 112,  16 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool2                              0.14ms    |     [112, 112,  16 *8] -> [ 56,  56,  16 *8]    
+Convolution              conv3_1                            3.43ms    |     [ 56,  56,  16 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_2                            5.65ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_3                            5.83ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool3                              0.05ms    |     [ 56,  56,  32 *8] -> [ 28,  28,  32 *8]    
+Convolution              conv4_1                            2.86ms    |     [ 28,  28,  32 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_2                            5.73ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_3                            4.90ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool4                              0.05ms    |     [ 28,  28,  64 *8] -> [ 14,  14,  64 *8]    
+Convolution              conv5_1                            3.81ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_2                            2.10ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_3                            2.01ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool5                              0.02ms    |     [ 14,  14,  64 *8] -> [  7,   7,  64 *8]    
+InnerProduct             fc6                                8.61ms    |     [  7,   7,  64 *8] -> [512 *8]              
+InnerProduct             fc7                                1.29ms    |               [512 *8] -> [512 *8]              
+InnerProduct             fc8                                0.41ms    |               [512 *8] -> [125 *8]              
+Softmax                  prob                               0.04ms    |               [125 *8] -> [125 *8]              
+Convolution              conv1_1                            6.39ms    |     [224, 224,   3 *1] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv1_2                           19.01ms    |     [224, 224,   8 *8] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool1                              0.39ms    |     [224, 224,   8 *8] -> [112, 112,   8 *8]    
+Convolution              conv2_1                            5.93ms    |     [112, 112,   8 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv2_2                            9.90ms    |     [112, 112,  16 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool2                              0.11ms    |     [112, 112,  16 *8] -> [ 56,  56,  16 *8]    
+Convolution              conv3_1                            2.68ms    |     [ 56,  56,  16 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_2                            6.06ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_3                            7.26ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool3                              0.07ms    |     [ 56,  56,  32 *8] -> [ 28,  28,  32 *8]    
+Convolution              conv4_1                            2.44ms    |     [ 28,  28,  32 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_2                            6.17ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_3                            5.22ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool4                              0.04ms    |     [ 28,  28,  64 *8] -> [ 14,  14,  64 *8]    
+Convolution              conv5_1                            2.47ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_2                            2.38ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_3                            2.48ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool5                              0.02ms    |     [ 14,  14,  64 *8] -> [  7,   7,  64 *8]    
+InnerProduct             fc6                                9.42ms    |     [  7,   7,  64 *8] -> [512 *8]              
+InnerProduct             fc7                                1.32ms    |               [512 *8] -> [512 *8]              
+InnerProduct             fc8                                0.34ms    |               [512 *8] -> [125 *8]              
+Softmax                  prob                               0.01ms    |               [125 *8] -> [125 *8]              
+Convolution              conv1_1                            5.74ms    |     [224, 224,   3 *1] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv1_2                           18.99ms    |     [224, 224,   8 *8] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool1                              0.24ms    |     [224, 224,   8 *8] -> [112, 112,   8 *8]    
+Convolution              conv2_1                            6.13ms    |     [112, 112,   8 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv2_2                           10.44ms    |     [112, 112,  16 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool2                              0.11ms    |     [112, 112,  16 *8] -> [ 56,  56,  16 *8]    
+Convolution              conv3_1                            2.76ms    |     [ 56,  56,  16 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_2                            6.35ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_3                            6.04ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool3                              0.09ms    |     [ 56,  56,  32 *8] -> [ 28,  28,  32 *8]    
+Convolution              conv4_1                            2.78ms    |     [ 28,  28,  32 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_2                            4.80ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_3                            4.56ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool4                              0.06ms    |     [ 28,  28,  64 *8] -> [ 14,  14,  64 *8]    
+Convolution              conv5_1                            3.12ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_2                            3.46ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_3                            2.93ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool5                              0.03ms    |     [ 14,  14,  64 *8] -> [  7,   7,  64 *8]    
+InnerProduct             fc6                                8.77ms    |     [  7,   7,  64 *8] -> [512 *8]              
+InnerProduct             fc7                                1.81ms    |               [512 *8] -> [512 *8]              
+InnerProduct             fc8                                0.45ms    |               [512 *8] -> [125 *8]              
+Softmax                  prob                               0.01ms    |               [125 *8] -> [125 *8]              
+Convolution              conv1_1                            6.68ms    |     [224, 224,   3 *1] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv1_2                           18.36ms    |     [224, 224,   8 *8] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool1                              0.45ms    |     [224, 224,   8 *8] -> [112, 112,   8 *8]    
+Convolution              conv2_1                            5.54ms    |     [112, 112,   8 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv2_2                            8.70ms    |     [112, 112,  16 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool2                              0.11ms    |     [112, 112,  16 *8] -> [ 56,  56,  16 *8]    
+Convolution              conv3_1                            2.55ms    |     [ 56,  56,  16 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_2                            6.61ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_3                            6.03ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool3                              0.05ms    |     [ 56,  56,  32 *8] -> [ 28,  28,  32 *8]    
+Convolution              conv4_1                            2.77ms    |     [ 28,  28,  32 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_2                            6.29ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_3                            4.54ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool4                              0.06ms    |     [ 28,  28,  64 *8] -> [ 14,  14,  64 *8]    
+Convolution              conv5_1                            2.12ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_2                            2.79ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_3                            2.01ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool5                              0.02ms    |     [ 14,  14,  64 *8] -> [  7,   7,  64 *8]    
+InnerProduct             fc6                                8.69ms    |     [  7,   7,  64 *8] -> [512 *8]              
+InnerProduct             fc7                                1.31ms    |               [512 *8] -> [512 *8]              
+InnerProduct             fc8                                0.33ms    |               [512 *8] -> [125 *8]              
+Softmax                  prob                               0.01ms    |               [125 *8] -> [125 *8]              
+Convolution              conv1_1                            4.96ms    |     [224, 224,   3 *1] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv1_2                           19.57ms    |     [224, 224,   8 *8] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool1                              0.23ms    |     [224, 224,   8 *8] -> [112, 112,   8 *8]    
+Convolution              conv2_1                            4.43ms    |     [112, 112,   8 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv2_2                            8.69ms    |     [112, 112,  16 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool2                              0.09ms    |     [112, 112,  16 *8] -> [ 56,  56,  16 *8]    
+Convolution              conv3_1                            3.21ms    |     [ 56,  56,  16 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_2                            5.25ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_3                            5.23ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool3                              0.04ms    |     [ 56,  56,  32 *8] -> [ 28,  28,  32 *8]    
+Convolution              conv4_1                            2.32ms    |     [ 28,  28,  32 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_2                            4.77ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_3                            5.13ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool4                              0.03ms    |     [ 28,  28,  64 *8] -> [ 14,  14,  64 *8]    
+Convolution              conv5_1                            2.12ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_2                            2.56ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_3                            2.51ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool5                              0.02ms    |     [ 14,  14,  64 *8] -> [  7,   7,  64 *8]    
+InnerProduct             fc6                                9.68ms    |     [  7,   7,  64 *8] -> [512 *8]              
+InnerProduct             fc7                                1.35ms    |               [512 *8] -> [512 *8]              
+InnerProduct             fc8                                0.26ms    |               [512 *8] -> [125 *8]              
+Softmax                  prob                               0.01ms    |               [125 *8] -> [125 *8]              
+Convolution              conv1_1                            5.84ms    |     [224, 224,   3 *1] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv1_2                           19.39ms    |     [224, 224,   8 *8] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool1                              0.34ms    |     [224, 224,   8 *8] -> [112, 112,   8 *8]    
+Convolution              conv2_1                            6.87ms    |     [112, 112,   8 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv2_2                           10.06ms    |     [112, 112,  16 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool2                              0.12ms    |     [112, 112,  16 *8] -> [ 56,  56,  16 *8]    
+Convolution              conv3_1                            2.88ms    |     [ 56,  56,  16 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_2                            6.07ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_3                            5.70ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool3                              0.06ms    |     [ 56,  56,  32 *8] -> [ 28,  28,  32 *8]    
+Convolution              conv4_1                            2.62ms    |     [ 28,  28,  32 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_2                            6.51ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_3                            4.82ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool4                              0.04ms    |     [ 28,  28,  64 *8] -> [ 14,  14,  64 *8]    
+Convolution              conv5_1                            2.69ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_2                            2.99ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_3                            2.37ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool5                              0.03ms    |     [ 14,  14,  64 *8] -> [  7,   7,  64 *8]    
+InnerProduct             fc6                                8.92ms    |     [  7,   7,  64 *8] -> [512 *8]              
+InnerProduct             fc7                                1.28ms    |               [512 *8] -> [512 *8]              
+InnerProduct             fc8                                0.29ms    |               [512 *8] -> [125 *8]              
+Softmax                  prob                               0.01ms    |               [125 *8] -> [125 *8]              
+Convolution              conv1_1                            6.39ms    |     [224, 224,   3 *1] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv1_2                           20.01ms    |     [224, 224,   8 *8] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool1                              0.22ms    |     [224, 224,   8 *8] -> [112, 112,   8 *8]    
+Convolution              conv2_1                            6.25ms    |     [112, 112,   8 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv2_2                            9.41ms    |     [112, 112,  16 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool2                              0.06ms    |     [112, 112,  16 *8] -> [ 56,  56,  16 *8]    
+Convolution              conv3_1                            2.50ms    |     [ 56,  56,  16 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_2                            7.10ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_3                            6.18ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool3                              0.06ms    |     [ 56,  56,  32 *8] -> [ 28,  28,  32 *8]    
+Convolution              conv4_1                            3.06ms    |     [ 28,  28,  32 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_2                            5.16ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_3                            6.11ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool4                              0.04ms    |     [ 28,  28,  64 *8] -> [ 14,  14,  64 *8]    
+Convolution              conv5_1                            2.93ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_2                            2.48ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_3                            2.10ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool5                              0.04ms    |     [ 14,  14,  64 *8] -> [  7,   7,  64 *8]    
+InnerProduct             fc6                               10.42ms    |     [  7,   7,  64 *8] -> [512 *8]              
+InnerProduct             fc7                                1.38ms    |               [512 *8] -> [512 *8]              
+InnerProduct             fc8                                0.35ms    |               [512 *8] -> [125 *8]              
+Softmax                  prob                               0.01ms    |               [125 *8] -> [125 *8]              
+Convolution              conv1_1                            6.28ms    |     [224, 224,   3 *1] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv1_2                           20.00ms    |     [224, 224,   8 *8] -> [224, 224,   8 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool1                              0.32ms    |     [224, 224,   8 *8] -> [112, 112,   8 *8]    
+Convolution              conv2_1                            6.13ms    |     [112, 112,   8 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv2_2                           10.28ms    |     [112, 112,  16 *8] -> [112, 112,  16 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool2                              0.11ms    |     [112, 112,  16 *8] -> [ 56,  56,  16 *8]    
+Convolution              conv3_1                            3.56ms    |     [ 56,  56,  16 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_2                            5.86ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv3_3                            5.93ms    |     [ 56,  56,  32 *8] -> [ 56,  56,  32 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool3                              0.05ms    |     [ 56,  56,  32 *8] -> [ 28,  28,  32 *8]    
+Convolution              conv4_1                            2.58ms    |     [ 28,  28,  32 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_2                            5.28ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv4_3                            5.12ms    |     [ 28,  28,  64 *8] -> [ 28,  28,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool4                              0.04ms    |     [ 28,  28,  64 *8] -> [ 14,  14,  64 *8]    
+Convolution              conv5_1                            2.16ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_2                            1.80ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Convolution              conv5_3                            2.81ms    |     [ 14,  14,  64 *8] -> [ 14,  14,  64 *8]         kernel: 3 x 3     stride: 1 x 1
+Pooling                  pool5                              0.03ms    |     [ 14,  14,  64 *8] -> [  7,   7,  64 *8]    
+InnerProduct             fc6                                9.43ms    |     [  7,   7,  64 *8] -> [512 *8]              
+InnerProduct             fc7                                1.35ms    |               [512 *8] -> [512 *8]              
+InnerProduct             fc8                                0.28ms    |               [512 *8] -> [125 *8]              
+Softmax                  prob                               0.01ms    |               [125 *8] -> [125 *8]              

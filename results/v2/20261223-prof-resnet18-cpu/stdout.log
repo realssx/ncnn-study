@@ -1,0 +1,2 @@
+NSUM model=resnet18 backend=cpu threads=8 warmup=0 warmup_sec=0.0 measure_sec=0.0 count=3 mean_ms=19.4360 min_ms=18.4800 max_ms=21.3160 sd_ms=1.6282 p50_ms=18.5120
+            resnet18  min =   18.48  max =   21.32  avg =   19.44

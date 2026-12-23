@@ -9,6 +9,7 @@ from pathlib import Path
 from nninsight.collector import run_and_record
 from nninsight.parse import parse_benchmark_text, parse_runner_summary
 from nninsight.analyze import _describe
+from nninsight.profile import parse_layer_lines, group_iterations
 from nninsight.telemetry import TELEMETRY_COLUMNS, parse_gpu_sample
 
 
@@ -144,6 +145,17 @@ class StatsTests(unittest.TestCase):
         self.assertAlmostEqual(s["cv_pct"], 47.140452, places=3)
         self.assertEqual(s["min"], 2.0)
         self.assertEqual(s["max"], 4.0)
+
+
+class ProfileParserTests(unittest.TestCase):
+    def test_cpu_and_vulkan_units(self):
+        text = "Convolution conv1 4.00ms | shape\nReLU relu 1000.00us | shape\nConvolution conv1 2.00ms | x\nReLU relu 500.00us | x\n"
+        recs = parse_layer_lines(text)
+        self.assertEqual(len(recs), 4)
+        self.assertAlmostEqual(recs[1]["ms"], 1.0)
+        blocks = group_iterations(recs)
+        self.assertEqual([len(b) for b in blocks], [2, 2])
+        self.assertEqual(blocks[1][0]["name"], "conv1")
 
 
 if __name__ == "__main__":

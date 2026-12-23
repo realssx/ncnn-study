@@ -8,6 +8,7 @@
 - `docs/01-环境搭建.md` — Windows + MSVC + Ninja 双后端构建实录（含国内网络绕行）
 - `docs/04-实验协议v1.md` — 实验问题、变量、冷机/热稳态定义、遥测字段与排除规则
 - `docs/03-开源作品赛项目宪章.md` — 作品赛题目、交付物、创新点、里程碑与验收标准
+- `docs/06-逐层profiling初步.md` — CPU resnet18/vgg16 逐层热点初步结果与 Vulkan 污染反例
 - `scripts/run-bench.ps1` — benchncnn / benchncnn_llm 热稳态基准脚本（温度控制 + CSV 记录）
 - `results/` — 实验数据（CSV + 原始输出）
 
@@ -19,12 +20,15 @@
 python -m nninsight doctor
 python -m nninsight collect --outdir results/v2 --run-id demo --interval 1.0 -- <benchmark command>
 python -m nninsight analyze --out-prefix results/v2/analysis/demo --run-dir results/v2/demo ...
+python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir results/v2/analysis/<name>
 python -m unittest discover -s tests -p "test_nninsight.py" -v
 ```
 
 注意：现有 `results/benchmark*.csv` 是旧脚本的冷机探索基线；正式数据放 `results/v2/<run_id>/`。
 
 `runner/` 提供单模型 C++ benchmark（同一 Vulkan-enabled ncnn 构建同时跑 CPU/Vulkan），支持 `--warmup-sec` / `--measure-sec` 做热稳态测量；构建与用法见 `runner/README.md`。
+
+逐层 profiling 需要把 ncnn 以 `-DNCNN_BENCHMARK=ON` 构建（本次本地目录 `D:\tools\ncnn-src\build-insight`），再把 `runner` 以 `-DNCNN_BUILD_DIR=.../build-insight -B runner/build-profile` 配置，得到 `runner/build-profile/nninsight_runner.exe`；用 `nninsight collect` 正常录制 stdout/stderr 后，跑 `nninsight profile-report` 汇总。注意该构建的逐层计时只用于相对归因，不作为正式端到端性能数据。
 
 ## 上游贡献
 

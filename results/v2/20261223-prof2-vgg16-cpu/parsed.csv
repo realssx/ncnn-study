@@ -1,0 +1,2 @@
+run_id,model,min_ms,max_ms,avg_ms
+20261223-prof2-vgg16-cpu,vgg16,83.78,94.12,89.64

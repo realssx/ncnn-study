@@ -1,0 +1,4 @@
+run_id,t_s,wall_time_utc,gpu_index,gpu_name,gpu_temp_c,gpu_power_w,gpu_util_pct,gpu_clock_graphics_mhz,gpu_clock_memory_mhz,gpu_mem_used_mb,clock_event_reasons_hex
+20261223-prof2-vgg16-cpu,0.063,2026-12-23T12:49:56.129Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,86.0,47.16,65.0,2220.0,8201.0,3541.0,0x0000000000000020
+20261223-prof2-vgg16-cpu,1.219,2026-12-23T12:49:57.278Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,85.0,46.22,27.0,2670.0,8201.0,3544.0,0x0000000000000000
+20261223-prof2-vgg16-cpu,1.563,2026-12-23T12:49:57.616Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,88.0,45.69,27.0,2670.0,8201.0,3572.0,0x0000000000000000

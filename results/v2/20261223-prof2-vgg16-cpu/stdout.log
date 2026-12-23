@@ -1,0 +1,2 @@
+NSUM model=vgg16 backend=cpu threads=8 warmup=3 warmup_sec=0.0 measure_sec=0.0 count=5 mean_ms=89.6426 min_ms=83.7810 max_ms=94.1230 sd_ms=4.0216 p50_ms=91.1150
+               vgg16  min =   83.78  max =   94.12  avg =   89.64

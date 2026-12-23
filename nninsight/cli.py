@@ -9,6 +9,7 @@ from . import __version__
 from .collector import run_and_record
 from .parse import parse_run_dir
 from .analyze import summarize_run_dirs, write_summary
+from .profile import summarize_profile
 from .telemetry import TelemetryUnavailable, query_gpu
 
 
@@ -31,6 +32,9 @@ def build_parser() -> argparse.ArgumentParser:
     analyze = sub.add_parser("analyze", help="summarize repeatability across parsed runs")
     analyze.add_argument("--run-dir", action="append", required=True)
     analyze.add_argument("--out-prefix", required=True, help="path without suffix for CSV/MD outputs")
+    prof = sub.add_parser("profile-report", help="parse a NCNN_BENCHMARK run into per-layer CSV/summary JSON")
+    prof.add_argument("--run-dir", required=True)
+    prof.add_argument("--out-dir", required=True)
     return parser
 
 
@@ -75,6 +79,11 @@ def main(argv=None) -> int:
             return 1
         written = write_summary(kind, metrics, Path(args.out_prefix))
         print(json.dumps({"kind": kind, "runs": len(args.run_dir), "outputs": [str(p) for p in written]}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "profile-report":
+        result = summarize_profile(Path(args.run_dir), Path(args.out_dir))
+        print(json.dumps({k: result[k] for k in ("run_id", "model", "backend", "iterations_detected", "layers_per_iteration", "layer_sum_median_ms", "e2e_mean_ms", "layer_sum_over_e2e_mean_pct", "top10")}, ensure_ascii=False, indent=2))
         return 0
 
     return 2
