@@ -18,6 +18,7 @@
 | [#7418](https://github.com/Tencent/ncnn/pull/7418) | python nms() docstring 参数修正（issue #7242） | 已提交，等待 review |
 | [#7439](https://github.com/Tencent/ncnn/pull/7439) | MatMul 跨输入 K 维与批维校验（issue #7034，防堆越界读） | 已提交，等待 review |
 | [#7440](https://github.com/Tencent/ncnn/pull/7440) | MemoryData 非法/溢出形状校验（issue #6686，防整数溢出） | 已提交，等待 review |
+| [#7490](https://github.com/Tencent/ncnn/pull/7490) | shape 表达式求值器空栈下溢修复（issue #7456 finding 2，防崩溃/越界读） | 已提交，等待 review |
 
 ## 实验规程（沿用上学期）
 
