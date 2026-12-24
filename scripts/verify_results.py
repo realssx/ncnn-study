@@ -191,6 +191,8 @@ for needle in ("+14.62%", "3.17942", "48.706732", "49.166922", "26/40", "27/40",
     check(needle in html, "report contains " + needle)
 check(html.count("<table") == 13, "report has 13 tables", html.count("<table"))
 check("小样本统计辅助" in html and "0.0317" in html and "%.4f" not in html, "report permutation/bootstrap stats rendered (no literal placeholders)")
+cs, cc = stat["resnet18 int8 - fp32 (steady)"], stat["resnet18 int8 - fp32 (cold)"]
+check(close(cs["diff_ms"], 0.189, 1e-5) and close(cc["diff_ms"], 0.20718, 1e-5) and close(cs["exact_perm_two_sided_p"], 0.0079365, 1e-6) and "0.18900" in html and "15.55%" in html, "cross-config int8-fp32 contrast stats rendered")
 
 print("verify_results snapshot 2026-12-23 + 2026-12-24 Vulkan profiling: %d checks passed, %d failed" % (passed, len(failed)))
 if failed:

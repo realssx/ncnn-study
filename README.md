@@ -70,7 +70,7 @@
 ```powershell
 cd <repo>
 python -m unittest discover -s tests -p "test_nninsight.py"     # 17 tests OK（截至快照）
-python scripts/verify_results.py     # 119项关键数字/状态自检（当前快照）；ALL CHECKS PASSED
+python scripts/verify_results.py     # 120项关键数字/状态自检（当前快照）；ALL CHECKS PASSED
 python scripts/demo_offline.py     # 重建证据包(8候选)+三个真实advisor输出+HTML报告；秒级、无需GPU/联网
 # 打开：results/v2/analysis/nninsight_report.html（自包含，13张表+内嵌SVG）
 ```
@@ -118,7 +118,7 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 
 ## 5. 已知限制 / 未完成（不冒充成果）
 
-1. 单机i7-14650HX+RTX 4060 Laptop；vgg16 fp32 5+5；resnet18 fp32与int8各5+5（均无0x20，机制未定；fp32 5+5补数后分布不再完全分离、CV增大，int8反而更慢且精度未测）；仍无多机型/多室温重复。 run级精确置换/ bootstrap仅小样本辅助：vgg16双侧p=0.0079/相对差95%CI +8.96%~+19.96%；resnet18 fp32 p=0.0317/+5.25%~+20.12%（分布重叠）；int8 p=0.0079/+7.18%~+10.78%。
+1. 单机i7-14650HX+RTX 4060 Laptop；vgg16 fp32 5+5；resnet18 fp32与int8各5+5（均无0x20，机制未定；fp32 5+5补数后分布不再完全分离、CV增大，int8反而更慢且精度未测）；仍无多机型/多室温重复。 run级精确置换/ bootstrap仅小样本辅助：vgg16双侧p=0.0079/相对差95%CI +8.96%~+19.96%；resnet18 fp32 p=0.0317/+5.25%~+20.12%（分布重叠）；int8 p=0.0079/+7.18%~+10.78%。 跨配置int8−fp32：稳态+0.18900ms/+15.55%（p=0.00794，bootstrap相对差95%CI +10.01%~+20.99%），冷机+0.20718/+19.20%（p=0.00794，CI +14.49%~+24.13%），两批均完全分离。
 2. 已有 resnet18/vgg16 Vulkan有效逐层重测（2026-12-24，主表r2）及CPU热点；全部为NCNN_BENCHMARK插桩构建、仅相对归因。vgg16 r1出现端到端host长尾，12-23污染run仍REJECTED；尚未做热稳态逐层（只在冷却空闲时测）。
 3. CPU/多后端热稳态候选缺失、无可靠CPU核心温度遥测；真实advisor已有resnet18 fp32 vs int8性能/热比较推荐（accuracy未测、不能称整体最优），vgg16仍单候选、qwen3仍证据不足；已做真实敏感性分析（四种预设偏好均fp32、打平阈值latency份额≈12.4%；温度上限83–84°C仅int8可行时仍不比较推荐）。
 4. 精度全是自撰小样本（v1/v2语料、两套20题、3条生成）；无标准任务集、无重复置信区间（仅小样本Wilson/McNemar初算）；实际int8仅block64变体，无int8g32/g128。

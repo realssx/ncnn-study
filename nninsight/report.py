@@ -186,6 +186,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     add('<p class="tag">来源：<code>results/v2/analysis/resnet18-vk-thermal-comparison.{md,json}</code>、<code>resnet18-int8-vk-thermal-comparison.{md,json}</code>；run_id见JSON；新增补测：fp32 <code>20261224-resnet18-vk-fin-*</code>，int8 <code>20261224-resnet18-int8-vk-*</code>。</p>')
     st_v, st_f, st_i = stat["vgg16 Vulkan fp32"], stat["resnet18 Vulkan fp32"], stat["resnet18 Vulkan int8"]
     add('<p class="muted"><b>小样本统计辅助（run级，n=5+5）：</b>精确置换枚举252种分组、bootstrap20,000次（seed=20261224）。vgg16 fp32 差+14.62%%，双侧p=%.4f、bootstrap相对差95%%CI [+%.2f%%, +%.2f%%]；resnet18 fp32 +12.63%%，p=%.4f、CI [+%.2f%%, +%.2f%%]；resnet18 int8 +9.18%%，p=%.4f、CI [+%.2f%%, +%.2f%%]。resnet18 fp32因分布重叠p更大/CI更宽；置换把run均值当独立观测，未控制顺序/温升历史/跨批漂移，只是pilot辅助统计，不替代更大/多日重复。</p></section>' % (st_v["exact_perm_two_sided_p"], st_v["bootstrap_diff_pct_ci95"][0], st_v["bootstrap_diff_pct_ci95"][1], st_f["exact_perm_two_sided_p"], st_f["bootstrap_diff_pct_ci95"][0], st_f["bootstrap_diff_pct_ci95"][1], st_i["exact_perm_two_sided_p"], st_i["bootstrap_diff_pct_ci95"][0], st_i["bootstrap_diff_pct_ci95"][1]))
+    add('<p class="muted"><b>跨配置对比（resnet18 int8 − fp32）：</b>热稳态差 +0.18900ms（+15.55%），精确置换双侧p=0.00794、bootstrap相对差95%%CI [+10.01%%, +20.99%%]；冷机差 +0.20718ms（+19.20%），p=0.00794、CI [+14.49%%, +24.13%%]。两组各5个稳态run完全分离（fp32最大1.3267ms < int8最小1.3930ms），同日同runner/协议；说明该配置int8更慢并非个别run，但仍只是本机本模型的pilot证据。</p>')
 
     # CPU repeat
     add('<section id="repeat"><h2>4　CPU 基线跨 run 重复性（先证明测量本身有噪声）</h2>')
