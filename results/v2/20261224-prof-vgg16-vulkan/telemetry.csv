@@ -1,0 +1,4 @@
+run_id,t_s,wall_time_utc,gpu_index,gpu_name,gpu_temp_c,gpu_power_w,gpu_util_pct,gpu_clock_graphics_mhz,gpu_clock_memory_mhz,gpu_mem_used_mb,clock_event_reasons_hex
+20261224-prof-vgg16-vulkan,0.047,2026-12-24T04:24:07.463Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,62.0,2.72,1.0,210.0,405.0,760.0,0x0000000000000001
+20261224-prof-vgg16-vulkan,1.109,2026-12-24T04:24:08.524Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,63.0,10.13,1.0,1890.0,8001.0,939.0,0x0000000000000001
+20261224-prof-vgg16-vulkan,1.89,2026-12-24T04:24:09.306Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,64.0,13.62,0.0,1890.0,7001.0,760.0,0x0000000000000001

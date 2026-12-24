@@ -1,0 +1,2 @@
+run_id,model,min_ms,max_ms,avg_ms
+20261224-prof-resnet18-vulkan,resnet18,1.5,1.8,1.62

@@ -90,6 +90,28 @@ for model, exp_layers, exp_sum, exp_e2e, exp_cov, top in [
     check(close(p["layer_sum_over_e2e_mean_pct"], exp_cov, 0.11), model + " coverage", p["layer_sum_over_e2e_mean_pct"])
     check(p["top10"][0]["name"] == top, model + " top layer", p["top10"][0]["name"])
 check((AN / ".." / "20261223-prof-resnet18-vulkan" / "REJECTED.md").exists(), "Vulkan profiling run has REJECTED.md")
+# Valid Vulkan retest (2026-12-24, cool idle start; warmup5/loops7; r2 primary)
+for model, exp_layers, exp_sum, exp_e2e, exp_p50, exp_cov, top in [
+    ("resnet18", 49, 0.72139, 1.4673, 1.4650, 49.16, "res5b_branch2a"),
+    ("vgg16", 22, 2.46846, 3.0847, 3.0940, 80.02, "fc6"),
+]:
+    vk = load(AN / ("profiling-%s-vulkan-r2" % model) / "profile_summary.json")
+    check(vk["layers_per_iteration"] == [exp_layers], "Vulkan-r2 " + model + " layers per iter", vk["layers_per_iteration"])
+    check(vk["measured_iterations"] == 7 and vk["iterations_detected"] == 12, "Vulkan-r2 " + model + " warmup5/loops7 blocks", (vk["iterations_detected"], vk["measured_iterations"]))
+    check(close(vk["layer_sum_median_ms"], exp_sum, 0.00002), "Vulkan-r2 " + model + " layer sum", vk["layer_sum_median_ms"])
+    check(close(vk["e2e_mean_ms"], exp_e2e, 0.0002) and close(vk["e2e_p50_ms"], exp_p50, 0.0002), "Vulkan-r2 " + model + " e2e mean/p50", (vk["e2e_mean_ms"], vk["e2e_p50_ms"]))
+    check(close(vk["layer_sum_over_e2e_mean_pct"], exp_cov, 0.02), "Vulkan-r2 " + model + " coverage", vk["layer_sum_over_e2e_mean_pct"])
+    check(vk["top10"][0]["name"] == top, "Vulkan-r2 " + model + " top layer", vk["top10"][0]["name"])
+vk_r1 = load(AN / "profiling-vgg16-vulkan" / "profile_summary.json")
+check(vk_r1["e2e_mean_ms"] > 6.0 and close(vk_r1["e2e_p50_ms"], 3.09, 0.005), "Vulkan vgg16 r1 host-side long-tail mean>6 p50~3.09", (vk_r1["e2e_mean_ms"], vk_r1["e2e_p50_ms"]))
+check(close(vk_r1["layer_sum_median_ms"], 2.50304, 0.00002), "Vulkan vgg16 r1 layer sum stable", vk_r1["layer_sum_median_ms"])
+check(vk_r1["top10"][0]["name"] == "fc6", "Vulkan vgg16 r1 top fc6")
+for runid in ("20261224-prof-resnet18-vulkan-r2", "20261224-prof-vgg16-vulkan-r2"):
+    mm = load(ROOT / "results" / "v2" / runid / "manifest.json")
+    check(mm.get("exit_code") == 0 and mm.get("safety", {}).get("aborted") in (False, None), "Vulkan valid run " + runid + " exit0/no abort")
+    first = (mm.get("telemetry") or {}).get("first_sample") or {}
+    first_t = first.get("gpu_temp_c") if isinstance(first, dict) else None
+    check(first_t is not None and float(first_t) <= 62.0 and float(mm["telemetry"].get("temp_c_max", 99)) <= 64.0, "Vulkan valid run " + runid + " cool start/peak", (first_t, mm["telemetry"].get("temp_c_max")))
 
 # 5. PPL v1 and v2
 qp = load(AN / "qwen3-int8-ppl-pilot.json")
@@ -136,9 +158,9 @@ check(adv_q["status"] == "insufficient_evidence" and adv_q["recommended"] is Non
 html = (AN / "nninsight_report.html").read_text(encoding="utf-8")
 for needle in ("+14.62%", "3.17942", "48.706732", "49.166922", "26/40", "27/40", "single_valid_option_only", "insufficient_evidence", "<svg"):
     check(needle in html, "report contains " + needle)
-check(html.count("<table") == 11, "report has 11 tables", html.count("<table"))
+check(html.count("<table") == 12, "report has 12 tables", html.count("<table"))
 
-print("verify_results snapshot 2026-12-23: %d checks passed, %d failed" % (passed, len(failed)))
+print("verify_results snapshot 2026-12-23 + 2026-12-24 Vulkan profiling: %d checks passed, %d failed" % (passed, len(failed)))
 if failed:
     for f in failed:
         print("  FAIL:", f)

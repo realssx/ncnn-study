@@ -62,6 +62,7 @@ def generate_report(root, out_path):
     adv_v = _load(an / "advisor_demo_vgg16_real.json")
     adv_q = _load(an / "advisor_demo_qwen3_real.json")
     prof = {m: _load(an / ("profiling-%s-cpu" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
+    prof_vk = {m: _load(an / ("profiling-%s-vulkan-r2" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
     rep2 = _repeat_stats(an / "cpu-baseline-t8-l2-repeatability.csv")
     rep10 = _repeat_stats(an / "cpu-baseline-t8-loop10-repeatability.csv")
     svg_path = an / "vgg16-vk-steady-telemetry.svg"
@@ -106,7 +107,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
         ("+14.62%", "vgg16 Vulkan 热稳态均值延迟偏差（冷 %s → 热 %s ms，n=5/5）" % (_fmt(cold["mean_ms"], 3), _fmt(steady["mean_ms"], 3))),
         ("+0.94% / +0.87%", "qwen3 int8 PPL 相对变化：更大 corpus_v2（738 tokens，seq512 / seq256；各窗口均略高）"),
         ("26/40 → 27/40", "qwen3 任务准确率 fp32→int8（两套独立20题合并；+2.5pp，McNemar p=1.0，不显著；v1偏int8、v2偏fp32）"),
-        ("83.0% / 98.2%", "CPU 逐层 profiling 层和覆盖：resnet18 / vgg16（插桩构建，仅相对归因）"),
+        ("CPU 83/98% · Vulkan 49/80%", "逐层层和覆盖（resnet18/vgg16；插桩构建，仅相对归因；Vulkan为2026-12-24有效重测）"),
         ("1 valid → 无比较推荐", "真实 advisor：vgg16 仅一条有效热稳态候选；qwen3 有精度无稳态速度→evidence不足"),
     ]
     for num, lab in cards:
@@ -181,15 +182,22 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     add('<p class="tag">来源：<code>results/v2/analysis/cpu-baseline-t8-loop10-repeatability.csv</code>、<code>cpu-baseline-t8-l2-repeatability.csv</code>。</p></section>')
 
     # profiling
-    add('<section id="profile"><h2>5　逐层 profiling（CPU，NCNN_BENCHMARK 构建；仅相对归因）</h2>')
-    add('<p class="muted">warmup=3、测量5次并剔除前3次；对每层取中位数，层耗时中位数之和与端到端 NSUM mean 对照。NCNN_BENCHMARK 有逐层插桩开销，绝对数值不等同于正式性能。</p>')
+    add('<section id="profile"><h2>5　逐层 profiling（CPU + Vulkan 有效重测，NCNN_BENCHMARK 构建；仅相对归因）</h2>')
+    add('<p class="muted">CPU：warmup=3、测量5次并剔除前3次。Vulkan有效重测（2026-12-24，外部负载停止后起温60–62°C、peak≤64°C）：warmup=5、测量7次并剔除前5次。对每层取中位数，层耗时中位数之和与端到端 NSUM mean 对照。NCNN_BENCHMARK 有逐层插桩开销，绝对数值不等同于正式性能。</p>')
     rows = []
     for m in ("resnet18", "vgg16"):
         p = prof[m]
         rows.append([m, _e(p["layers_per_iteration"]), _e(p["measured_iterations"]), _fmt(p["layer_sum_median_ms"], 2), _fmt(p["e2e_mean_ms"], 4), _fmt(p["layer_sum_over_e2e_mean_pct"], 1) + "%", _e(", ".join("%s %.2fms/%.1f%%" % (x["name"], x["median_ms"], x["share_pct"]) for x in p["top10"][:4]))])
     add(_table(["模型", "每层数/次", "测量次数", "层和 ms", "端到端 ms", "覆盖率", "Top层（中位数/share）"], rows))
-    add('<div class="warnbox"><b>Vulkan profiling 已拒绝：</b>唯一尝试开跑首条遥测已 86°C/0x20 激活，外部桌面/浏览器进程占用 GPU，且 warmup=0 把 shader/管线初始化算入计时（NSUM 13.674ms vs GPU层和0.638ms=4.7%）。原始 run 标 <code>REJECTED.md</code>，不纳入归因；待 GPU 空闲用 warmup≥3/loops≥5 重测。</div>')
-    add('<p class="tag">来源：<code>results/v2/analysis/profiling-{resnet18,vgg16}-cpu/profile_summary.json</code>、<code>docs/06-逐层profiling初步.md</code>。</p></section>')
+    add('<h3>Vulkan 有效重测（2026-12-24，统一 warmup5/loops7）</h3>')
+    vk_rows = []
+    for m in ("resnet18", "vgg16"):
+        p = prof_vk[m]
+        vk_rows.append([m + " · Vulkan", _e(p["layers_per_iteration"]), _e(p["measured_iterations"]), _fmt(p["layer_sum_median_ms"], 5), "%s / p50 %s" % (_fmt(p["e2e_mean_ms"], 4), _fmt(p["e2e_p50_ms"], 4)), _fmt(p["layer_sum_over_e2e_mean_pct"], 2) + "%", _e(", ".join("%s %.2fms/%.2f%%" % (x["name"], x["median_ms"], x["share_pct"]) for x in p["top10"][:4]))])
+    add(_table(["模型/后端", "每层数/次", "测量次数", "层和 ms", "端到端 ms（mean/p50）", "覆盖率", "Top层（中位数/share）"], vk_rows))
+    add('<div class="okbox"><b>有效 Vulkan 归因：</b>resnet18：层和0.72139ms / NSUM mean1.4673ms → 覆盖49.16%；热点 res5b_branch2a 8.52%、res5b_branch2b 8.38%、res5a_branch2b 8.09%、res5a_branch2a 6.25%、conv1 5.95%。vgg16：层和2.46846ms / mean3.0847ms → 覆盖80.02%；热点 fc6 39.95%、conv1_2 8.02%、fc7 6.47%、conv4_2 5.56%、conv4_3 5.23%。Vulkan覆盖率低于CPU，主要体现提交/同步等端到端开销，不能把全部差额归到某层。</div>')
+    add('<div class="warnbox"><b>保留两条反例：</b>①2026-12-23污染尝试（开跑86°C/0x20、外部GPU占用、warmup=0把初始化算入，NSUM13.674ms vs层和0.638ms）标 <code>REJECTED.md</code>，不用于归因；②vgg16 r1（warmup3/loops5，冷却起温62°C）NSUM mean6.7834ms被一次21.419ms端到端长尾拉高，p50=3.09ms；7个有效的层块和均2.46–2.70ms、无单层异常，说明长尾在host提交/同步侧；故主表用r2，r1保留为长尾证据。resnet18 r1（mean1.615/p50 1.598）与r2方向一致，作为复测。</div>')
+    add('<p class="tag">来源：<code>results/v2/analysis/profiling-{resnet18,vgg16}-cpu/profile_summary.json</code>、<code>profiling-{resnet18,vgg16}-vulkan-r2/profile_summary.json</code>、<code>profiling-vgg16-vulkan/profile_summary.json</code>（r1长尾）、<code>docs/06-逐层profiling初步.md</code>。</p></section>')
 
     # accuracy
     add('<section id="accuracy"><h2>6　qwen3_0.6b fp32 vs int8_block64 精度（CPU，同一评估器）</h2>')
@@ -252,13 +260,13 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     for t in [
         "主阳性结果仅一台 RTX 4060 Laptop 上 vgg16 的 5冷+5稳态（+14.62%）；不能外推所有模型/机型/室温。",
         "resnet18 仅探索性 n=3/3 且无 0x20、含离群；机制未定，不纳入最终结论。",
-        "Vulkan 逐层 profiling 尚无有效结果（污染 run 被拒绝）；CPU profiling 仅插桩相对归因。",
+        "逐层 profiling 均为NCNN_BENCHMARK插桩构建、仅相对归因；Vulkan已于2026-12-24冷却后补到resnet18/vgg16有效重测（主表r2），vgg16 r1显示端到端host长尾；12-23污染run仍REJECTED。",
         "精度：实际 int8 只有 block64 变体；348-token v1、738-token v2、两套独立20题任务（共40题）与3条生成样例均为自撰小样本，无标准任务集/重复置信区间；v1 PPL方向翻转、v2 PPL小幅一致升高约0.9%，v1/v2任务方向翻转、合并+2.5pp不显著，不能下“无损/更准”结论。",
         "真实 advisor 目前只能给单候选/证据不足（pending CPU 热稳态、多后端、vgg16 精度等）；尚未有真实 ≥2 可行候选的比较推荐；权重为启发式。",
     ]:
         add("<li>%s</li>" % _e(t))
     add("</ul>")
-    add('<div class="note"><b>下一步：</b>GPU 空闲/无外部 GPU 负载后重测 Vulkan profiling；补 CPU 热稳态/多后端候选、qwen3 更大/多领域/标准任务与生成样例；按官方模板填正式申报书/团队信息，做演示视频与答辩 PPT。官方报名/提交状态未定，不承诺获奖。</div>')
+    add('<div class="note"><b>下一步：</b>已补有效Vulkan逐层profiling；继续补 CPU 热稳态/多后端候选、标准任务/重复精度与生成样例，更新答辩PPT/视频中的旧“Vulkan未完成”表述；按官方模板填正式申报书/团队信息。官方报名/提交状态未定，不承诺获奖。</div>')
     add("</section>")
     add('<footer>nninsight report generator · 纯标准库、自包含 HTML（无外部字体/CDN/JS）· 每个数字可回到 <code>results/v2</code> 与 <code>docs/</code> 中的脚本/run。生成器：<code>python -m nninsight report --out results/v2/analysis/nninsight_report.html</code></footer>')
     add("</div></body></html>")

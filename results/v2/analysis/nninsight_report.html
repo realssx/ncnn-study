@@ -27,12 +27,12 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 </style></head><body><div class="wrap">
 <header><h1>nninsight · 热稳态评测与配置选型报告</h1>
 <div class="sub">热约束下消费级笔记本 ncnn 多后端推理的热稳态评测与配置选型系统</div>
-<div class="meta">生成时间：2026-12-23 21:43 ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>
+<div class="meta">生成时间：2026-12-24 12:25 ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>
 <div class="cards">
 <div class="card"><div class="num">+14.62%</div><div class="lab">vgg16 Vulkan 热稳态均值延迟偏差（冷 2.774 → 热 3.179 ms，n=5/5）</div></div>
 <div class="card"><div class="num">+0.94% / +0.87%</div><div class="lab">qwen3 int8 PPL 相对变化：更大 corpus_v2（738 tokens，seq512 / seq256；各窗口均略高）</div></div>
 <div class="card"><div class="num">26/40 → 27/40</div><div class="lab">qwen3 任务准确率 fp32→int8（两套独立20题合并；+2.5pp，McNemar p=1.0，不显著；v1偏int8、v2偏fp32）</div></div>
-<div class="card"><div class="num">83.0% / 98.2%</div><div class="lab">CPU 逐层 profiling 层和覆盖：resnet18 / vgg16（插桩构建，仅相对归因）</div></div>
+<div class="card"><div class="num">CPU 83/98% · Vulkan 49/80%</div><div class="lab">逐层层和覆盖（resnet18/vgg16；插桩构建，仅相对归因；Vulkan为2026-12-24有效重测）</div></div>
 <div class="card"><div class="num">1 valid → 无比较推荐</div><div class="lab">真实 advisor：vgg16 仅一条有效热稳态候选；qwen3 有精度无稳态速度→evidence不足</div></div>
 </div>
 <section id="advisor"><h2>1　证据包与热感知 advisor（真实证据门控）</h2>
@@ -236,8 +236,8 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 </tbody></table>
 <p class="muted">短 loop 仅适合冒烟；即使 loop=10 仍有 15/35 模型 CV>5%。差异落在噪声内不得宣称更快。</p>
 <p class="tag">来源：<code>results/v2/analysis/cpu-baseline-t8-loop10-repeatability.csv</code>、<code>cpu-baseline-t8-l2-repeatability.csv</code>。</p></section>
-<section id="profile"><h2>5　逐层 profiling（CPU，NCNN_BENCHMARK 构建；仅相对归因）</h2>
-<p class="muted">warmup=3、测量5次并剔除前3次；对每层取中位数，层耗时中位数之和与端到端 NSUM mean 对照。NCNN_BENCHMARK 有逐层插桩开销，绝对数值不等同于正式性能。</p>
+<section id="profile"><h2>5　逐层 profiling（CPU + Vulkan 有效重测，NCNN_BENCHMARK 构建；仅相对归因）</h2>
+<p class="muted">CPU：warmup=3、测量5次并剔除前3次。Vulkan有效重测（2026-12-24，外部负载停止后起温60–62°C、peak≤64°C）：warmup=5、测量7次并剔除前5次。对每层取中位数，层耗时中位数之和与端到端 NSUM mean 对照。NCNN_BENCHMARK 有逐层插桩开销，绝对数值不等同于正式性能。</p>
 <table class="">
 <thead><tr>
 <th>模型</th>
@@ -251,8 +251,23 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <tr><td>resnet18</td><td>[49]</td><td>5</td><td>13.46</td><td>16.2134</td><td>83.0%</td><td>conv1 2.31ms/17.2%, res5a_branch2b 0.87ms/6.5%, res5b_branch2a 0.87ms/6.5%, res5b_branch2b 0.87ms/6.5%</td></tr>
 <tr><td>vgg16</td><td>[22]</td><td>5</td><td>88.01</td><td>89.6426</td><td>98.2%</td><td>conv1_2 19.57ms/22.2%, fc6 9.43ms/10.7%, conv2_2 9.41ms/10.7%, conv1_1 6.28ms/7.1%</td></tr>
 </tbody></table>
-<div class="warnbox"><b>Vulkan profiling 已拒绝：</b>唯一尝试开跑首条遥测已 86°C/0x20 激活，外部桌面/浏览器进程占用 GPU，且 warmup=0 把 shader/管线初始化算入计时（NSUM 13.674ms vs GPU层和0.638ms=4.7%）。原始 run 标 <code>REJECTED.md</code>，不纳入归因；待 GPU 空闲用 warmup≥3/loops≥5 重测。</div>
-<p class="tag">来源：<code>results/v2/analysis/profiling-{resnet18,vgg16}-cpu/profile_summary.json</code>、<code>docs/06-逐层profiling初步.md</code>。</p></section>
+<h3>Vulkan 有效重测（2026-12-24，统一 warmup5/loops7）</h3>
+<table class="">
+<thead><tr>
+<th>模型/后端</th>
+<th>每层数/次</th>
+<th>测量次数</th>
+<th>层和 ms</th>
+<th>端到端 ms（mean/p50）</th>
+<th>覆盖率</th>
+<th>Top层（中位数/share）</th>
+</tr></thead><tbody>
+<tr><td>resnet18 · Vulkan</td><td>[49]</td><td>7</td><td>0.72139</td><td>1.4673 / p50 1.4650</td><td>49.16%</td><td>res5b_branch2a 0.06ms/8.52%, res5b_branch2b 0.06ms/8.38%, res5a_branch2b 0.06ms/8.09%, res5a_branch2a 0.05ms/6.25%</td></tr>
+<tr><td>vgg16 · Vulkan</td><td>[22]</td><td>7</td><td>2.46846</td><td>3.0847 / p50 3.0940</td><td>80.02%</td><td>fc6 0.99ms/39.95%, conv1_2 0.20ms/8.02%, fc7 0.16ms/6.47%, conv4_2 0.14ms/5.56%</td></tr>
+</tbody></table>
+<div class="okbox"><b>有效 Vulkan 归因：</b>resnet18：层和0.72139ms / NSUM mean1.4673ms → 覆盖49.16%；热点 res5b_branch2a 8.52%、res5b_branch2b 8.38%、res5a_branch2b 8.09%、res5a_branch2a 6.25%、conv1 5.95%。vgg16：层和2.46846ms / mean3.0847ms → 覆盖80.02%；热点 fc6 39.95%、conv1_2 8.02%、fc7 6.47%、conv4_2 5.56%、conv4_3 5.23%。Vulkan覆盖率低于CPU，主要体现提交/同步等端到端开销，不能把全部差额归到某层。</div>
+<div class="warnbox"><b>保留两条反例：</b>①2026-12-23污染尝试（开跑86°C/0x20、外部GPU占用、warmup=0把初始化算入，NSUM13.674ms vs层和0.638ms）标 <code>REJECTED.md</code>，不用于归因；②vgg16 r1（warmup3/loops5，冷却起温62°C）NSUM mean6.7834ms被一次21.419ms端到端长尾拉高，p50=3.09ms；7个有效的层块和均2.46–2.70ms、无单层异常，说明长尾在host提交/同步侧；故主表用r2，r1保留为长尾证据。resnet18 r1（mean1.615/p50 1.598）与r2方向一致，作为复测。</div>
+<p class="tag">来源：<code>results/v2/analysis/profiling-{resnet18,vgg16}-cpu/profile_summary.json</code>、<code>profiling-{resnet18,vgg16}-vulkan-r2/profile_summary.json</code>、<code>profiling-vgg16-vulkan/profile_summary.json</code>（r1长尾）、<code>docs/06-逐层profiling初步.md</code>。</p></section>
 <section id="accuracy"><h2>6　qwen3_0.6b fp32 vs int8_block64 精度（CPU，同一评估器）</h2>
 <p class="muted">实际 int8：weight_block_quant bits=8 block_size=64 minmax quantized_parts=[decoder]（model.json）；不是 int8g32/int8g128。PPL 评测有自撰 348-token 语料 v1 与更大 738-token 跨领域语料 v2；任务为两套独立20题自撰填空式多选（共40题，后有复核）、另有3条生成样例；都是 pilot 小样本。</p>
 <table class="">
@@ -342,11 +357,11 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <ul>
 <li>主阳性结果仅一台 RTX 4060 Laptop 上 vgg16 的 5冷+5稳态（+14.62%）；不能外推所有模型/机型/室温。</li>
 <li>resnet18 仅探索性 n=3/3 且无 0x20、含离群；机制未定，不纳入最终结论。</li>
-<li>Vulkan 逐层 profiling 尚无有效结果（污染 run 被拒绝）；CPU profiling 仅插桩相对归因。</li>
+<li>逐层 profiling 均为NCNN_BENCHMARK插桩构建、仅相对归因；Vulkan已于2026-12-24冷却后补到resnet18/vgg16有效重测（主表r2），vgg16 r1显示端到端host长尾；12-23污染run仍REJECTED。</li>
 <li>精度：实际 int8 只有 block64 变体；348-token v1、738-token v2、两套独立20题任务（共40题）与3条生成样例均为自撰小样本，无标准任务集/重复置信区间；v1 PPL方向翻转、v2 PPL小幅一致升高约0.9%，v1/v2任务方向翻转、合并+2.5pp不显著，不能下“无损/更准”结论。</li>
 <li>真实 advisor 目前只能给单候选/证据不足（pending CPU 热稳态、多后端、vgg16 精度等）；尚未有真实 ≥2 可行候选的比较推荐；权重为启发式。</li>
 </ul>
-<div class="note"><b>下一步：</b>GPU 空闲/无外部 GPU 负载后重测 Vulkan profiling；补 CPU 热稳态/多后端候选、qwen3 更大/多领域/标准任务与生成样例；按官方模板填正式申报书/团队信息，做演示视频与答辩 PPT。官方报名/提交状态未定，不承诺获奖。</div>
+<div class="note"><b>下一步：</b>已补有效Vulkan逐层profiling；继续补 CPU 热稳态/多后端候选、标准任务/重复精度与生成样例，更新答辩PPT/视频中的旧“Vulkan未完成”表述；按官方模板填正式申报书/团队信息。官方报名/提交状态未定，不承诺获奖。</div>
 </section>
 <footer>nninsight report generator · 纯标准库、自包含 HTML（无外部字体/CDN/JS）· 每个数字可回到 <code>results/v2</code> 与 <code>docs/</code> 中的脚本/run。生成器：<code>python -m nninsight report --out results/v2/analysis/nninsight_report.html</code></footer>
 </div></body></html>

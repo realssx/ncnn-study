@@ -29,12 +29,13 @@
 ### 2.2 反例与边界：resnet18 探索性、Vulkan profiling 拒绝
 
 - **resnet18 Vulkan 探索性 pilot（n=3/3，不纳入最终结论）**：冷 1.12047ms → 可用稳态 1.27060ms（均值 +13.40%，p50 +16.43%），但稳态末60s仅 81.14–84.53°C、42.42–47.75W、利用率59–64%，**没有0x20**；一条稳态含138.46ms长尾离群。早期15s冷却窗口把72/74°C误判平台→已改30s窗口并标 confounded；被中断无manifest的run标 INCOMPLETE。**不能说resnet18与vgg16同机制，不把+14.62%外推。**
-- **Vulkan profiling 唯一尝试已 REJECTED**：开跑首条遥测已86°C/0x20且外部GPU进程占用；warmup=0把shader/管线初始化计入（NSUM13.674ms vs GPU层和0.638ms=4.7%）。原始run保留，不用作归因；等GPU空闲后 warmup≥3/loops≥5 重测。
+- **Vulkan profiling 2026-12-23污染尝试已 REJECTED**：开跑首条遥测已86°C/0x20且外部GPU进程占用；warmup=0把shader/管线初始化计入（NSUM13.674ms vs GPU层和0.638ms=4.7%）。原始run保留作反例，不用作归因；**2026-12-24已另做有效重测（见2.3）**。
 
-### 2.3 CPU 重复性与逐层热点（CPU-only）
+### 2.3 CPU 重复性与逐层热点（CPU + Vulkan有效重测）
 
 - CPU threads=8，benchncnn 35模型×5次：loop2 的 CV 中位6.51%/max25.22%，9/35>10%；loop10 中位4.68%/max9.82%，15/35>5%、0/35>10%。短loop只适合冒烟；差异在噪声内不得宣称更快。
 - CPU逐层 profiling（NCNN_BENCHMARK构建，warmup3/测量5次取中位数）：resnet18 49层/次，层和13.46ms/端到端16.2134ms（83.0%），热点 conv1 17.2%、残差卷积各约6.5%；vgg16 22层/次，88.01ms/89.6426ms（98.2%），热点 conv1_2 22.2%、fc6 10.7%、conv2_2 10.7%。仅相对归因，绝对值≠正式性能。见 [`docs/06-逐层profiling初步.md`](docs/06-逐层profiling初步.md)。
+- **Vulkan有效重测（2026-12-24，用户关闭占用后 GPU 63°C/2.69W/0x1 idle，起温60–62°C、peak≤64°C，无热降频；统一 warmup5/测量7次取每层中位数）**：resnet18 r2 49层/次，层和 **0.72139ms** / NSUM mean **1.4673ms**（p50 1.4650、SD0.0158、max1.4920）→ 覆盖 **49.16%**；GPU热点 res5b_branch2a 8.52%、res5b_branch2b 8.38%、res5a_branch2b 8.09%、res5a_branch2a 6.25%、conv1 5.95%。vgg16 r2 22层/次，层和 **2.46846ms** / mean **3.0847ms**（p50 3.0940、SD0.0784、max3.1950）→ 覆盖 **80.02%**；GPU热点 fc6 39.95%、conv1_2 8.02%、fc7 6.47%、conv4_2 5.56%、conv4_3 5.23%。GPU热点与CPU不同（resnet18后段残差卷积为主，vgg16 GPU侧fc6最大）；Vulkan覆盖率低于CPU体现提交/同步等端到端开销，仍仅插桩相对归因。vgg16 r1（warmup3/5）出现一次21.419ms端到端host长尾：mean6.7834、p50 3.09，7个层块和2.46–2.70ms无单层异常，保留为长尾证据、主表用r2；resnet18 r1与r2方向一致作为复测。
 
 ### 2.4 qwen3_0.6b fp32 vs int8_block64 精度（CPU-only，小样本 pilot）
 
@@ -67,9 +68,9 @@
 ```powershell
 cd <repo>
 python -m unittest discover -s tests -p "test_nninsight.py"     # 16 tests OK（截至快照）
-python scripts/verify_results.py     # 70项关键数字/状态自检（当前快照）；ALL CHECKS PASSED
+python scripts/verify_results.py     # 89项关键数字/状态自检（当前快照）；ALL CHECKS PASSED
 python scripts/demo_offline.py     # 重建证据包(7候选)+两个真实advisor输出+HTML报告；秒级、无需GPU/联网
-# 打开：results/v2/analysis/nninsight_report.html（自包含，11张表+内嵌SVG）
+# 打开：results/v2/analysis/nninsight_report.html（自包含，12张表+内嵌SVG）
 ```
 
 直接跑 CLI：
@@ -105,7 +106,7 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 | `docs/01-环境搭建.md`、`docs/03-开源作品赛项目宪章.md` | 环境/选题范围/交付物 |
 | `docs/04-实验协议v1.md` | 协议 v1/v1.1：冷机/热稳态/冷却/统计/安全（**现行规则见此处，非旧75°C**) |
 | `docs/05-实验日志.md` | 全时间线实测记录/反例/决策 |
-| `docs/06-逐层profiling初步.md` | CPU热点/覆盖率+Vulkan污染反例 |
+| `docs/06-逐层profiling初步.md` | CPU热点/覆盖率 + 2026-12-24 Vulkan有效重测/长尾 + 12-23污染反例 |
 | `docs/07-热感知选型引擎原型.md` | advisor/ingest/真实输出/局限 |
 | `docs/08-作品申报书_技术底稿_v0.1.md` | 作品申报书技术底稿（Word版在个人答辩目录；非官方模板） |
 | `docs/09-答辩提纲与演示脚本.md`、`docs/10-HTML报告生成.md` | 答辩脚本/Q&A/演示；HTML报告生成器 |
@@ -116,10 +117,10 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 ## 5. 已知限制 / 未完成（不冒充成果）
 
 1. 主阳性仅一台 i7-14650HX+RTX 4060 Laptop 上 vgg16 的5+5 pilot；resnet18仅探索性3+3且无0x20；无跨日/室温/更多机型。
-2. 无有效Vulkan逐层profiling（污染run已REJECTED）；CPU profiling是NCNN_BENCHMARK插桩构建，仅相对归因。
+2. 已有 resnet18/vgg16 Vulkan有效逐层重测（2026-12-24，主表r2）及CPU热点；全部为NCNN_BENCHMARK插桩构建、仅相对归因。vgg16 r1出现端到端host长尾，12-23污染run仍REJECTED；尚未做热稳态逐层（只在冷却空闲时测）。
 3. CPU/多后端热稳态候选缺失、无可靠CPU核心温度遥测；真实advisor只有单候选或证据不足，**尚无真实多候选比较推荐**；权重启发式为启发式。
 4. 精度全是自撰小样本（v1/v2语料、两套20题、3条生成）；无标准任务集、无重复置信区间（仅小样本Wilson/McNemar初算）；实际int8仅block64变体，无int8g32/g128。
-5. 交互式前端/在线演示界面未做；已有带合成中文旁白的幻灯片视频草稿（296.43s；非实机屏幕录制、非真人配音、TTS未人工听审），真实实机Demo视频仍需按分镜补录；正式申报书需按官方模板填写真实姓名学号/学校/指导教师/日期/签章；**未报名、未获奖**。
+5. 交互式前端/在线演示界面未做；已有随Vulkan有效结果重导出的带合成中文旁白幻灯片视频草稿（327.8s；非实机屏幕录制、非真人配音、TTS未人工听审），真实实机Demo视频仍需按分镜补录；正式申报书需按官方模板填写真实姓名学号/学校/指导教师/日期/签章；**未报名、未获奖**。
 
 ## 6. 上游贡献（真实排障，不以数量为目标）
 
@@ -134,7 +135,7 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 
 ## 7. 产物/证据与许可证
 
-- **报告**：`results/v2/analysis/nninsight_report.html`（自包含、无CDN/JS，11张表+内嵌SVG）；`docs/08`技术底稿；`docs/09`答辩脚本。
+- **报告**：`results/v2/analysis/nninsight_report.html`（自包含、无CDN/JS，12张表+内嵌SVG）；`docs/08`技术底稿；`docs/09`答辩脚本。
 - **精度工具**：`accuracy/` 下 `ppl_eval.cpp`/`task_eval.cpp`/`gen_samples.cpp`、`ncnn_llm_ppl.patch`（本地 ncnn_llm `f2f29e4` 最小扩展：raw tokenizer + all-position logits）；CPU-only；模型只本地读取不随仓库分发。
 - **许可**：本仓库 `LICENSE` MIT；ncnn BSD-3-Clause；pnnx/ncnn_llm/模型/分词器按各自来源/许可；引用第三方内容仅在文档/报告注明。
 - 原始 run 无个人隐私；个人/团队姓名学号、指导教师等只由本人确认后填写。
