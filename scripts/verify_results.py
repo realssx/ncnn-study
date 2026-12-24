@@ -171,6 +171,13 @@ check(adv_q["status"] == "insufficient_evidence" and adv_q["recommended"] is Non
 check(adv_r18["status"] == "recommendation_available" and adv_r18["recommended"] == "resnet18/vulkan/fp32/t8", "advisor real resnet18 recommendation fp32", adv_r18.get("recommended"))
 check({x["id"] for x in adv_r18["frontier"]} == {"resnet18/vulkan/fp32/t8", "resnet18/vulkan/int8/t8"}, "advisor real resnet18 frontier two valid candidates")
 check(any("accuracy_not_measured" in w for w in adv_r18.get("evidence_warnings", [])), "advisor real resnet18 performance/thermal-only warning", adv_r18.get("evidence_warnings"))
+sens = load(AN / "advisor_sensitivity_resnet18_real.json")
+check(all(v["recommended"] == "resnet18/vulkan/fp32/t8" for v in sens["preset_preferences"].values()), "advisor real sensitivity all preset prefs pick fp32")
+check(close(sens["weight_analysis"]["fp32_wins_if_latency_weight_share_gt"], 0.124155, 0.0001), "advisor real sensitivity flip threshold ~12.4%", sens["weight_analysis"]["fp32_wins_if_latency_weight_share_gt"])
+check(sens["temp_max_sweep"]["83.0"]["status"] == "single_valid_option_only" and sens["temp_max_sweep"]["83.0"]["recommended"] is None, "sensitivity temp83 only int8 feasible -> no comparison")
+check(sens["temp_max_sweep"]["84.6"]["recommended"] == "resnet18/vulkan/fp32/t8", "sensitivity temp84.6 both feasible -> fp32")
+check(sens["latency_max_sweep"]["1.2"]["status"] == "single_valid_option_only" and sens["latency_max_sweep"]["1.2"]["recommended"] is None, "sensitivity lat1.2 only fp32 feasible -> no comparison")
+check(sens["latency_max_sweep"]["1.4"]["recommended"] == "resnet18/vulkan/fp32/t8", "sensitivity lat1.4 -> fp32")
 html = (AN / "nninsight_report.html").read_text(encoding="utf-8")
 for needle in ("+14.62%", "3.17942", "48.706732", "49.166922", "26/40", "27/40", "single_valid_option_only", "insufficient_evidence", "1.21542", "1.40442", "1.28628", "accuracy_not_measured_for_compared_precisions", "<svg"):
     check(needle in html, "report contains " + needle)

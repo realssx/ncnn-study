@@ -28,5 +28,5 @@ python -m nninsight report --root . --out results/v2/analysis/nninsight_report.h
 ## 实现与测试
 
 - `nninsight/report.py::generate_report(root, out_path)`；CLI 增加 `report` 子命令；
-- `ReportTests.test_report_generation_from_real_evidence`：从真实仓库生成到临时目录，断言 HTML 起止、内嵌 SVG、关键真实数字/状态/边界词存在、无 `100%%`；全套 **17 tests OK**，verify_results **106 checks**，HTML **13张表**。
+- `ReportTests.test_report_generation_from_real_evidence`：从真实仓库生成到临时目录，断言 HTML 起止、内嵌 SVG、关键真实数字/状态/边界词存在、无 `100%%`；全套 **17 tests OK**，verify_results **112 checks**，HTML **13张表**。
 - 设计边界：报告只是当前证据的只读汇总，不做新测量；数据快照/局限随报告显示，不能替代正式申报书/官方模板。

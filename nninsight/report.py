@@ -63,6 +63,7 @@ def generate_report(root, out_path):
     adv_v = _load(an / "advisor_demo_vgg16_real.json")
     adv_q = _load(an / "advisor_demo_qwen3_real.json")
     adv_r18 = _load(an / "advisor_demo_resnet18_fp32_vs_int8_real.json")
+    sens = _load(an / "advisor_sensitivity_resnet18_real.json")
     prof = {m: _load(an / ("profiling-%s-cpu" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
     prof_vk = {m: _load(an / ("profiling-%s-vulkan-r2" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
     rep2 = _repeat_stats(an / "cpu-baseline-t8-l2-repeatability.csv")
@@ -143,6 +144,8 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     add(_table(["真实演示", "请求约束", "状态", "recommended", "frontier（可行有效选项）", "待测/证据不足"], adv_rows))
     add('<div class="okbox"><b>首次真实比较型推荐（有限定）：</b>resnet18 Vulkan fp32 vs int8（两者均valid n5）在lat≤2ms、temp≤86°C、balanced下→<b>推荐resnet18/vulkan/fp32/t8</b>；fp32 p50 1.138ms/峰值84.53°C，int8 p50 1.3248ms/峰值82.84°C；fp32更快、int8峰值略低，互不支配。输出evidence_warnings=accuracy_not_measured_for_compared_precisions：<b>推荐仅基于延迟/热，resnet18精度未测，不能称整体准确率最优。</b></div>')
     add('<div class="warnbox"><b>当前仍不能给出的结论：</b>不能声称Vulkan一定比CPU快（CPU热稳态候选仍缺）；vgg16只有一条valid热稳态候选，仍输出single_valid_option_only；qwen3有PPL/任务但缺热稳态速度→insufficient_evidence；resnet18比较只限性能/热，不能宣称精度最优。</div>')
+    sw = sens["weight_analysis"]
+    add('<p class="muted"><b>真实敏感性分析：</b>lat≤2ms/temp≤86°C/n≥5下四种预设偏好均推荐fp32（latency/balanced/accurate/cool）；accuracy缺失不参与得分，按前沿归一后温度/延迟权重打平阈值=latency份额约%.1f%%（仅当几乎只看温度、thermal份额>约%.1f%%时int8效用胜出）。约束敏感性：temp_max=82.8°C→无可行；83–84°C→仅int8可行故single_valid_option_only/null；≥84.6°C→两可行→fp32；latency_max=1.2ms→仅fp32可行→single/null；≥1.4ms→fp32。详见<code>advisor_sensitivity_resnet18_real.{json,md}</code>。</p>' % (sw["fp32_wins_if_latency_weight_share_gt"] * 100, (1 - sw["fp32_wins_if_latency_weight_share_gt"]) * 100))
     add("</section>")
 
     # vgg16
@@ -272,7 +275,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
         "resnet18 fp32已补全5+5（均值+12.63%，但分布不再完全分离、CV5.52%/7.06%）；新增int8 5+5（冷→热+9.18%），两者均无0x20；int8稳态1.40442ms比fp32 1.21542ms慢约15.55%，不能说int8更快；resnet18精度未测、机制未定。",
         "逐层 profiling 均为NCNN_BENCHMARK插桩构建、仅相对归因；Vulkan已于2026-12-24冷却后补到resnet18/vgg16有效重测（主表r2），vgg16 r1显示端到端host长尾；12-23污染run仍REJECTED。",
         "精度：实际 int8 只有 block64 变体；348-token v1、738-token v2、两套独立20题任务（共40题）与3条生成样例均为自撰小样本，无标准任务集/重复置信区间；v1 PPL方向翻转、v2 PPL小幅一致升高约0.9%，v1/v2任务方向翻转、合并+2.5pp不显著，不能下“无损/更准”结论。",
-        "真实advisor首次给出resnet18 fp32 vs int8比较型推荐（balanced→fp32；性能/热only，accuracy未测，不能称整体最优）；vgg16仍只有单条valid、CPU热稳态候选仍缺、qwen3有精度无稳态速度故仍insufficient；权重为启发式。",
+        "真实advisor首次给出resnet18 fp32 vs int8比较型推荐（balanced→fp32；性能/热only，accuracy未测，不能称整体最优）；四种预设偏好均fp32，仅latency权重份额<约12.4%才翻int8；vgg16仍单条valid、CPU热稳态候选仍缺、qwen3有精度无稳态速度故仍insufficient；权重仍为启发式。",
     ]:
         add("<li>%s</li>" % _e(t))
     add("</ul>")

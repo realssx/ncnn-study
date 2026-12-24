@@ -1,0 +1,603 @@
+{
+  "description": "Real-evidence sensitivity for resnet18 Vulkan fp32 vs int8; no resnet accuracy measured, so scores are latency/thermal only.",
+  "baseline_constraints": {
+    "latency_max_ms": 2.0,
+    "temp_max_c": 86.0,
+    "min_runs": 5
+  },
+  "preset_preferences": {
+    "latency": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.7872
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.898
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "latency",
+        "latency_metric": "p50"
+      }
+    },
+    "balanced": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.7295
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.794
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "accurate": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.41475
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.446
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "accurate",
+        "latency_metric": "p50"
+      }
+    },
+    "cool": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.76475
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.78901
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "cool",
+        "latency_metric": "p50"
+      }
+    }
+  },
+  "temp_max_sweep": {
+    "82.8": {
+      "status": "insufficient_evidence",
+      "recommended": null,
+      "frontier": [],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "precision": "fp32",
+          "threads": 8,
+          "status": "valid",
+          "latency_metric": "p50",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "reasons": [
+            "thermal_limit_exceeded(peak 84.53>82.80)"
+          ]
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "precision": "int8",
+          "threads": 8,
+          "status": "valid",
+          "latency_metric": "p50",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "reasons": [
+            "thermal_limit_exceeded(peak 82.84>82.80)"
+          ]
+        }
+      ],
+      "evidence_warnings": [],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 82.8,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "83.0": {
+      "status": "single_valid_option_only",
+      "recommended": null,
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": null
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "precision": "fp32",
+          "threads": 8,
+          "status": "valid",
+          "latency_metric": "p50",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "reasons": [
+            "thermal_limit_exceeded(peak 84.53>83.00)"
+          ]
+        }
+      ],
+      "evidence_warnings": [],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 83.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "84.0": {
+      "status": "single_valid_option_only",
+      "recommended": null,
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": null
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "precision": "fp32",
+          "threads": 8,
+          "status": "valid",
+          "latency_metric": "p50",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "reasons": [
+            "thermal_limit_exceeded(peak 84.53>84.00)"
+          ]
+        }
+      ],
+      "evidence_warnings": [],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 84.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "84.6": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.7295
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.794
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 84.6,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "86.0": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.7295
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.794
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    }
+  },
+  "latency_max_sweep": {
+    "1.1": {
+      "status": "insufficient_evidence",
+      "recommended": null,
+      "frontier": [],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "precision": "fp32",
+          "threads": 8,
+          "status": "valid",
+          "latency_metric": "p50",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "reasons": [
+            "latency_budget_exceeded(1.1380>1.1000)"
+          ]
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "precision": "int8",
+          "threads": 8,
+          "status": "valid",
+          "latency_metric": "p50",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "reasons": [
+            "latency_budget_exceeded(1.3248>1.1000)"
+          ]
+        }
+      ],
+      "evidence_warnings": [],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 1.1,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "1.2": {
+      "status": "single_valid_option_only",
+      "recommended": null,
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": null
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "precision": "int8",
+          "threads": 8,
+          "status": "valid",
+          "latency_metric": "p50",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "reasons": [
+            "latency_budget_exceeded(1.3248>1.2000)"
+          ]
+        }
+      ],
+      "evidence_warnings": [],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 1.2,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "1.4": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.7295
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.794
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 1.4,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "1.6": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.7295
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.794
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 1.6,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    },
+    "2.0": {
+      "status": "recommendation_available",
+      "recommended": "resnet18/vulkan/fp32/t8",
+      "frontier": [
+        {
+          "id": "resnet18/vulkan/fp32/t8",
+          "precision": "fp32",
+          "latency_ms": 1.1380000000000001,
+          "peak_temp_c": 84.53448275862068,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.7295
+        },
+        {
+          "id": "resnet18/vulkan/int8/t8",
+          "precision": "int8",
+          "latency_ms": 1.3248,
+          "peak_temp_c": 82.84482758620689,
+          "accuracy_delta_pct": null,
+          "utility_score": 0.794
+        }
+      ],
+      "pending_or_insufficient": [
+        "resnet18/cpu/fp32/t8"
+      ],
+      "excluded": [],
+      "evidence_warnings": [
+        "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+      ],
+      "request": {
+        "model": "resnet18",
+        "latency_max_ms": 2.0,
+        "ppl_max_pct": null,
+        "temp_max_c": 86.0,
+        "min_runs": 5,
+        "preference": "balanced",
+        "latency_metric": "p50"
+      }
+    }
+  },
+  "weight_analysis": {
+    "assumption": "accuracy_delta_pct is None for both; normalized latency/temperature by frontier maxima; w_thermal=1-w_latency",
+    "fp32_latency_ms": 1.1380000000000001,
+    "int8_latency_ms": 1.3248,
+    "fp32_peak_temp_c": 84.53448275862068,
+    "int8_peak_temp_c": 82.84482758620689,
+    "normalized": {
+      "fp32_lat": 0.8589975845410629,
+      "int8_lat": 1.0,
+      "fp32_temp": 1.0,
+      "int8_temp": 0.98001223740567
+    },
+    "fp32_wins_if_latency_weight_share_gt": 0.12415516794892052,
+    "interpretation": "fp32 wins for any latency weight share above this threshold (less than full thermal-only); all four preset preferences pick fp32."
+  }
+}
