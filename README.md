@@ -72,6 +72,8 @@ cd <repo>
 python -m unittest discover -s tests -p "test_nninsight.py"     # 17 tests OK（截至快照）
 python scripts/verify_results.py     # 120项关键数字/状态自检（当前快照）；ALL CHECKS PASSED
 python scripts/demo_offline.py     # 重建证据包(8候选)+三个真实advisor输出+HTML报告；秒级、无需GPU/联网
+python scripts/advisor_sensitivity_real.py     # 真实resnet18 fp32/int8：四偏好/温度/延迟约束敏感性
+python scripts/thermal_permutation_bootstrap.py     # 三组冷/热及跨配置int8−fp32：精确置换252+bootstrap20000
 # 打开：results/v2/analysis/nninsight_report.html（自包含，13张表+内嵌SVG）
 ```
 
