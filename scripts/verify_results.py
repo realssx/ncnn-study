@@ -178,10 +178,19 @@ check(sens["temp_max_sweep"]["83.0"]["status"] == "single_valid_option_only" and
 check(sens["temp_max_sweep"]["84.6"]["recommended"] == "resnet18/vulkan/fp32/t8", "sensitivity temp84.6 both feasible -> fp32")
 check(sens["latency_max_sweep"]["1.2"]["status"] == "single_valid_option_only" and sens["latency_max_sweep"]["1.2"]["recommended"] is None, "sensitivity lat1.2 only fp32 feasible -> no comparison")
 check(sens["latency_max_sweep"]["1.4"]["recommended"] == "resnet18/vulkan/fp32/t8", "sensitivity lat1.4 -> fp32")
+stat = load(AN / "thermal_permutation_bootstrap.json")
+sv, sf, si = stat["vgg16 Vulkan fp32"], stat["resnet18 Vulkan fp32"], stat["resnet18 Vulkan int8"]
+check(close(sv["exact_perm_two_sided_p"], 0.0079365, 1e-6) and close(sf["exact_perm_two_sided_p"], 0.031746, 1e-5) and close(si["exact_perm_two_sided_p"], 0.0079365, 1e-6), "permutation two-sided p values", (sv["exact_perm_two_sided_p"], sf["exact_perm_two_sided_p"], si["exact_perm_two_sided_p"]))
+check(all(x["exact_perm_splits"] == 252 and x["bootstrap_draws"] == 20000 for x in (sv, sf, si)), "permutation252/bootstrap20000")
+check(close(sv["diff_ms"], 0.40550, 1e-4) and close(sv["bootstrap_diff_pct_ci95"][0], 8.96, 0.02) and close(sv["bootstrap_diff_pct_ci95"][1], 19.96, 0.02), "vgg16 bootstrap % CI", sv["bootstrap_diff_pct_ci95"])
+check(close(sf["diff_ms"], 0.13632, 1e-4) and close(sf["bootstrap_diff_pct_ci95"][0], 5.25, 0.02) and close(sf["bootstrap_diff_pct_ci95"][1], 20.12, 0.02), "resnet18 fp32 bootstrap % CI", sf["bootstrap_diff_pct_ci95"])
+check(close(si["diff_ms"], 0.11814, 1e-4) and close(si["bootstrap_diff_pct_ci95"][0], 7.18, 0.02) and close(si["bootstrap_diff_pct_ci95"][1], 10.78, 0.02), "resnet18 int8 bootstrap % CI", si["bootstrap_diff_pct_ci95"])
+check(all(x["bootstrap_diff_ms_ci95"][0] > 0 for x in (sv, sf, si)), "all bootstrap diff lower CI >0")
 html = (AN / "nninsight_report.html").read_text(encoding="utf-8")
 for needle in ("+14.62%", "3.17942", "48.706732", "49.166922", "26/40", "27/40", "single_valid_option_only", "insufficient_evidence", "1.21542", "1.40442", "1.28628", "accuracy_not_measured_for_compared_precisions", "<svg"):
     check(needle in html, "report contains " + needle)
 check(html.count("<table") == 13, "report has 13 tables", html.count("<table"))
+check("小样本统计辅助" in html and "0.0317" in html and "%.4f" not in html, "report permutation/bootstrap stats rendered (no literal placeholders)")
 
 print("verify_results snapshot 2026-12-23 + 2026-12-24 Vulkan profiling: %d checks passed, %d failed" % (passed, len(failed)))
 if failed:

@@ -64,6 +64,7 @@ def generate_report(root, out_path):
     adv_q = _load(an / "advisor_demo_qwen3_real.json")
     adv_r18 = _load(an / "advisor_demo_resnet18_fp32_vs_int8_real.json")
     sens = _load(an / "advisor_sensitivity_resnet18_real.json")
+    stat = _load(an / "thermal_permutation_bootstrap.json")
     prof = {m: _load(an / ("profiling-%s-cpu" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
     prof_vk = {m: _load(an / ("profiling-%s-vulkan-r2" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
     rep2 = _repeat_stats(an / "cpu-baseline-t8-l2-repeatability.csv")
@@ -182,7 +183,9 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     ])
     add(ri)
     add('<p class="muted">int8冷→热：<b>+%s ms（+%s%%）</b>，p50 +%.2f%%；稳态末60s温度约82.09–82.84°C、功耗42.19–42.53W、时钟2670MHz、全无0x20。与fp32稳态均值%s ms相比，int8稳态%s ms<b>反而高约%.2f%%</b>（冷机也高约%.2f%%）——在这个模型/RTX4060 Vulkan配置上int8没有带来速度收益；<b>resnet18任务精度未测</b>，不能做精度结论。</p>' % (_fmt(rs_int8["difference"]["ms"], 5), _fmt(rs_int8["difference"]["pct"], 2), (rs_int8["steady"].get("p50_mean_ms") / rs_int8["cold"].get("p50_mean_ms") - 1) * 100, _fmt(rs["steady"]["mean_ms"], 5), _fmt(rs_int8["steady"]["mean_ms"], 5), (rs_int8["steady"]["mean_ms"] / rs["steady"]["mean_ms"] - 1) * 100, (rs_int8["cold"]["mean_ms"] / rs["cold"]["mean_ms"] - 1) * 100))
-    add('<p class="tag">来源：<code>results/v2/analysis/resnet18-vk-thermal-comparison.{md,json}</code>、<code>resnet18-int8-vk-thermal-comparison.{md,json}</code>；run_id见JSON；新增补测：fp32 <code>20261224-resnet18-vk-fin-*</code>，int8 <code>20261224-resnet18-int8-vk-*</code>。</p></section>')
+    add('<p class="tag">来源：<code>results/v2/analysis/resnet18-vk-thermal-comparison.{md,json}</code>、<code>resnet18-int8-vk-thermal-comparison.{md,json}</code>；run_id见JSON；新增补测：fp32 <code>20261224-resnet18-vk-fin-*</code>，int8 <code>20261224-resnet18-int8-vk-*</code>。</p>')
+    st_v, st_f, st_i = stat["vgg16 Vulkan fp32"], stat["resnet18 Vulkan fp32"], stat["resnet18 Vulkan int8"]
+    add('<p class="muted"><b>小样本统计辅助（run级，n=5+5）：</b>精确置换枚举252种分组、bootstrap20,000次（seed=20261224）。vgg16 fp32 差+14.62%%，双侧p=%.4f、bootstrap相对差95%%CI [+%.2f%%, +%.2f%%]；resnet18 fp32 +12.63%%，p=%.4f、CI [+%.2f%%, +%.2f%%]；resnet18 int8 +9.18%%，p=%.4f、CI [+%.2f%%, +%.2f%%]。resnet18 fp32因分布重叠p更大/CI更宽；置换把run均值当独立观测，未控制顺序/温升历史/跨批漂移，只是pilot辅助统计，不替代更大/多日重复。</p></section>' % (st_v["exact_perm_two_sided_p"], st_v["bootstrap_diff_pct_ci95"][0], st_v["bootstrap_diff_pct_ci95"][1], st_f["exact_perm_two_sided_p"], st_f["bootstrap_diff_pct_ci95"][0], st_f["bootstrap_diff_pct_ci95"][1], st_i["exact_perm_two_sided_p"], st_i["bootstrap_diff_pct_ci95"][0], st_i["bootstrap_diff_pct_ci95"][1]))
 
     # CPU repeat
     add('<section id="repeat"><h2>4　CPU 基线跨 run 重复性（先证明测量本身有噪声）</h2>')
