@@ -114,7 +114,7 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 | `docs/07-热感知选型引擎原型.md` | advisor/ingest/真实输出/局限 |
 | `docs/08-作品申报书_技术底稿_v0.1.md` | 作品申报书技术底稿（Word版在个人答辩目录；非官方模板） |
 | `docs/09-答辩提纲与演示脚本.md`、`docs/10-HTML报告生成.md` | 答辩脚本/Q&A/演示；HTML报告生成器 |
-| `docs/11-LRN偶数窗口手算练习.md`、`docs/12-学生自测题与参考答案.md` | 学生理解材料（LRN已由上游#7070修复，仅自练） |
+| `docs/11-LRN偶数窗口手算练习.md`、`docs/12-学生自测题与参考答案.md` | 学生理解材料（LRN已由上游#7070修复，仅自练；docs12新增G1–G8：5+5修正/int8更慢/accuracy警告/敏感性/置换bootstrap/Vulkan覆盖/长尾/边界） |
 | `docs/13-演示视频分镜与录制清单.md` | 视频分镜/录制清单；已有带TTS合成旁白的幻灯片视频草稿（非实机屏录/非真人，未听审） |
 | `docs/14-数据字典与复现指南.md` | run/manifest/telemetry/analysis字段、口径速查、关键快照、复跑注意事项 |
 
