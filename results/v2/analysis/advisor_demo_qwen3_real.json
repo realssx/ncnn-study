@@ -12,6 +12,7 @@
   "status": "insufficient_evidence",
   "recommended": null,
   "recommendation_note": "No valid feasible candidate; no recommendation.",
+  "evidence_warnings": [],
   "frontier": [],
   "feasible": [],
   "pending_or_insufficient": [
@@ -86,6 +87,7 @@
   "caveats": [
     "Prototype evidence-gated selection; missing evidence is never imputed.",
     "Scenario weights are heuristics and must not be read as universal recommendations.",
-    "Accuracy evidence for qwen3 is a small self-authored 348-token PPL pilot only; task accuracy/generation not yet measured."
+    "When evidence_warnings reports accuracy_not_measured_for_compared_precisions, the recommendation is performance/thermal-only and must not be presented as accuracy-optimal.",
+    "qwen3 precision evidence is small self-authored PPL/task/generation pilots, not a standard benchmark."
   ]
 }

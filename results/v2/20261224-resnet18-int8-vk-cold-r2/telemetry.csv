@@ -1,0 +1,4 @@
+run_id,t_s,wall_time_utc,gpu_index,gpu_name,gpu_temp_c,gpu_power_w,gpu_util_pct,gpu_clock_graphics_mhz,gpu_clock_memory_mhz,gpu_mem_used_mb,clock_event_reasons_hex
+20261224-resnet18-int8-vk-cold-r2,0.047,2026-12-24T04:38:52.706Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,65.0,4.8,32.0,210.0,405.0,747.0,0x0000000000000001
+20261224-resnet18-int8-vk-cold-r2,1.11,2026-12-24T04:38:53.764Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,66.0,8.86,8.0,1890.0,8001.0,821.0,0x0000000000000001
+20261224-resnet18-int8-vk-cold-r2,2.11,2026-12-24T04:38:54.764Z,0,NVIDIA GeForce RTX 4060 Laptop GPU,71.0,39.63,69.0,2685.0,8001.0,747.0,0x0000000000000001

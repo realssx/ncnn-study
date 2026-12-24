@@ -61,10 +61,12 @@ def collect_steady_candidates(runs_root, max_start_temp_c=66.0, min_valid_n=5):
         summary = (manifest.get("parsed") or {}).get("runner_summary") or {}
         if notes.get("kind") == "profile" or notes.get("phase") != "steady" or not summary:
             continue
-        model = notes.get("model") or summary.get("model")
+        raw_model = str(notes.get("model") or summary.get("model") or "")
+        is_int8_model = "int8" in raw_model.lower()
+        model = raw_model[:-len("_int8")] if raw_model.lower().endswith("_int8") else raw_model
         backend = notes.get("backend") or summary.get("backend")
         threads = int(summary.get("threads") or notes.get("threads") or 0)
-        precision = notes.get("precision") or ("int8" if "int8" in str(model).lower() else "fp32")
+        precision = notes.get("precision") or ("int8" if is_int8_model else "fp32")
         pre_temp = None
         pre_temp_source = None
         if notes.get("pre_temp_c") not in (None, ""):

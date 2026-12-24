@@ -1,0 +1,177 @@
+[
+  {
+    "run_id": "20261224-resnet18-int8-vk-steady-r1",
+    "phase": "steady",
+    "exit_code": 0,
+    "duration_s": 181.016,
+    "safety": {
+      "max_temp_c": 89.0,
+      "aborted": false,
+      "temp_exceeded": false,
+      "peak_temp_c": 83.0
+    },
+    "pre_temp_c": 65.0,
+    "start_target_met": true,
+    "cool_wait_s": 30.3,
+    "telemetry": {
+      "samples": 172,
+      "temp_c_min": 65.0,
+      "temp_c_max": 83.0,
+      "errors": 0
+    },
+    "runner_summary": {
+      "model": "resnet18_int8",
+      "backend": "vulkan",
+      "threads": 8,
+      "warmup": 10,
+      "warmup_sec": 120.0,
+      "measure_sec": 60.0,
+      "count": 42451,
+      "mean_ms": 1.4116,
+      "min_ms": 1.143,
+      "max_ms": 4.459,
+      "sd_ms": 0.1995,
+      "p50_ms": 1.331
+    }
+  },
+  {
+    "run_id": "20261224-resnet18-int8-vk-steady-r2",
+    "phase": "steady",
+    "exit_code": 0,
+    "duration_s": 181.016,
+    "safety": {
+      "max_temp_c": 89.0,
+      "aborted": false,
+      "temp_exceeded": false,
+      "peak_temp_c": 83.0
+    },
+    "pre_temp_c": 65.0,
+    "start_target_met": true,
+    "cool_wait_s": 90.9,
+    "telemetry": {
+      "samples": 172,
+      "temp_c_min": 65.0,
+      "temp_c_max": 83.0,
+      "errors": 0
+    },
+    "runner_summary": {
+      "model": "resnet18_int8",
+      "backend": "vulkan",
+      "threads": 8,
+      "warmup": 10,
+      "warmup_sec": 120.0,
+      "measure_sec": 60.0,
+      "count": 43022,
+      "mean_ms": 1.393,
+      "min_ms": 1.137,
+      "max_ms": 3.359,
+      "sd_ms": 0.1869,
+      "p50_ms": 1.324
+    }
+  },
+  {
+    "run_id": "20261224-resnet18-int8-vk-steady-r3",
+    "phase": "steady",
+    "exit_code": 0,
+    "duration_s": 181.0,
+    "safety": {
+      "max_temp_c": 89.0,
+      "aborted": false,
+      "temp_exceeded": false,
+      "peak_temp_c": 83.0
+    },
+    "pre_temp_c": 65.0,
+    "start_target_met": true,
+    "cool_wait_s": 70.7,
+    "telemetry": {
+      "samples": 172,
+      "temp_c_min": 65.0,
+      "temp_c_max": 83.0,
+      "errors": 0
+    },
+    "runner_summary": {
+      "model": "resnet18_int8",
+      "backend": "vulkan",
+      "threads": 8,
+      "warmup": 10,
+      "warmup_sec": 120.0,
+      "measure_sec": 60.0,
+      "count": 42829,
+      "mean_ms": 1.3993,
+      "min_ms": 1.145,
+      "max_ms": 3.272,
+      "sd_ms": 0.1879,
+      "p50_ms": 1.317
+    }
+  },
+  {
+    "run_id": "20261224-resnet18-int8-vk-steady-r4",
+    "phase": "steady",
+    "exit_code": 0,
+    "duration_s": 181.031,
+    "safety": {
+      "max_temp_c": 89.0,
+      "aborted": false,
+      "temp_exceeded": false,
+      "peak_temp_c": 83.0
+    },
+    "pre_temp_c": 65.0,
+    "start_target_met": true,
+    "cool_wait_s": 101.0,
+    "telemetry": {
+      "samples": 172,
+      "temp_c_min": 65.0,
+      "temp_c_max": 83.0,
+      "errors": 0
+    },
+    "runner_summary": {
+      "model": "resnet18_int8",
+      "backend": "vulkan",
+      "threads": 8,
+      "warmup": 10,
+      "warmup_sec": 120.0,
+      "measure_sec": 60.0,
+      "count": 42630,
+      "mean_ms": 1.4058,
+      "min_ms": 1.147,
+      "max_ms": 5.16,
+      "sd_ms": 0.196,
+      "p50_ms": 1.319
+    }
+  },
+  {
+    "run_id": "20261224-resnet18-int8-vk-steady-r5",
+    "phase": "steady",
+    "exit_code": 0,
+    "duration_s": 181.016,
+    "safety": {
+      "max_temp_c": 89.0,
+      "aborted": false,
+      "temp_exceeded": false,
+      "peak_temp_c": 83.0
+    },
+    "pre_temp_c": 65.0,
+    "start_target_met": true,
+    "cool_wait_s": 85.8,
+    "telemetry": {
+      "samples": 171,
+      "temp_c_min": 65.0,
+      "temp_c_max": 83.0,
+      "errors": 0
+    },
+    "runner_summary": {
+      "model": "resnet18_int8",
+      "backend": "vulkan",
+      "threads": 8,
+      "warmup": 10,
+      "warmup_sec": 120.0,
+      "measure_sec": 60.0,
+      "count": 42429,
+      "mean_ms": 1.4124,
+      "min_ms": 1.156,
+      "max_ms": 5.138,
+      "sd_ms": 0.1921,
+      "p50_ms": 1.333
+    }
+  }
+]

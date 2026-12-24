@@ -134,6 +134,12 @@ def advise(
         recommended = None
         confidence_note = "No valid feasible candidate; no recommendation."
 
+    evidence_warnings = []
+    if len(frontier) >= 2:
+        precisions = {r.get("precision") for r in frontier}
+        if len(precisions) > 1 and any(r.get("accuracy_delta_pct") is None for r in frontier):
+            evidence_warnings.append("accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal.")
+
     def has_budget_violation(r):
         text = " ".join(r["reasons"])
         return ("budget_exceeded" in text) or ("limit_exceeded" in text)
@@ -154,6 +160,7 @@ def advise(
         "status": "recommendation_available" if recommended else ("single_valid_option_only" if len(frontier) == 1 else "insufficient_evidence"),
         "recommended": recommended,
         "recommendation_note": confidence_note,
+        "evidence_warnings": evidence_warnings,
         "frontier": frontier,
         "feasible": feasible,
         "pending_or_insufficient": pending,
@@ -162,6 +169,7 @@ def advise(
         "caveats": [
             "Prototype evidence-gated selection; missing evidence is never imputed.",
             "Scenario weights are heuristics and must not be read as universal recommendations.",
-            "Accuracy evidence for qwen3 is a small self-authored 348-token PPL pilot only; task accuracy/generation not yet measured.",
+            "When evidence_warnings reports accuracy_not_measured_for_compared_precisions, the recommendation is performance/thermal-only and must not be presented as accuracy-optimal.",
+            "qwen3 precision evidence is small self-authored PPL/task/generation pilots, not a standard benchmark.",
         ],
     }

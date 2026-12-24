@@ -28,6 +28,7 @@ def main():
     an = ROOT / "results" / "v2" / "analysis"
     scenarios = [
         ("advisor_demo_vgg16_real.json", dict(model="vgg16", latency_max_ms=3.5, temp_max_c=88.0, min_runs=5, preference="balanced")),
+        ("advisor_demo_resnet18_fp32_vs_int8_real.json", dict(model="resnet18", latency_max_ms=2.0, temp_max_c=86.0, min_runs=5, preference="balanced")),
         ("advisor_demo_qwen3_real.json", dict(model="qwen3_0.6b", ppl_max_pct=1.0, min_runs=5, preference="accurate")),
     ]
     print("[2/4] real advisor runs")

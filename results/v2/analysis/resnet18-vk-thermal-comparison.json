@@ -1,50 +1,58 @@
 {
-  "title": "resnet18 · Vulkan · 冷/热 pilot（可用子集 n=3/3）",
+  "title": "resnet18 · Vulkan · 冷机 vs 热稳态（5冷+5稳态，2026-12-24补全）",
   "cold": {
-    "n": 3,
+    "n": 5,
     "run_means_ms": [
       1.1295,
       1.0912,
-      1.1407
+      1.1407,
+      1.0158,
+      1.0183
     ],
-    "mean_ms": 1.1204666666666667,
-    "sd_ms": 0.025956951541607026,
-    "cv_pct": 2.3166197008633627,
-    "min_ms": 1.0912,
+    "mean_ms": 1.0791,
+    "sd_ms": 0.05954968513770664,
+    "cv_pct": 5.5184584503481275,
+    "min_ms": 1.0158,
     "max_ms": 1.1407,
     "run_p50_ms": [
       1.028,
       0.98,
-      1.065
+      1.065,
+      0.946,
+      0.951
     ],
-    "p50_mean_ms": 1.0243333333333333,
-    "p50_sd_ms": 0.04261846235299124,
-    "p50_cv_pct": 4.160604850601163
+    "p50_mean_ms": 0.994,
+    "p50_sd_ms": 0.05134685968976098,
+    "p50_cv_pct": 5.165680049271729
   },
   "steady": {
-    "n": 3,
+    "n": 5,
     "run_means_ms": [
       1.2698,
       1.3267,
-      1.2153
+      1.2153,
+      1.1183,
+      1.147
     ],
-    "mean_ms": 1.2706,
-    "sd_ms": 0.05570430863048205,
-    "cv_pct": 4.38409480800268,
-    "min_ms": 1.2153,
+    "mean_ms": 1.21542,
+    "sd_ms": 0.08581087926364579,
+    "cv_pct": 7.0601832505344495,
+    "min_ms": 1.1183,
     "max_ms": 1.3267,
     "run_p50_ms": [
       1.216,
       1.254,
-      1.108
+      1.108,
+      1.042,
+      1.07
     ],
-    "p50_mean_ms": 1.1926666666666668,
-    "p50_sd_ms": 0.0757451868657892,
-    "p50_cv_pct": 6.350910022285287
+    "p50_mean_ms": 1.1380000000000001,
+    "p50_sd_ms": 0.0925742944882649,
+    "p50_cv_pct": 8.134823768740326
   },
   "difference": {
-    "ms": 0.15013333333333323,
-    "pct": 13.399178913547916
+    "ms": 0.13632,
+    "pct": 12.63274951348346
   },
   "cold_runs": [
     {
@@ -459,6 +467,288 @@
             "max_ms": 3.177,
             "sd_ms": 0.2397,
             "p50_ms": 1.065
+          },
+          "file": "parsed.csv",
+          "columns": [
+            "model",
+            "min_ms",
+            "max_ms",
+            "avg_ms"
+          ]
+        }
+      }
+    },
+    {
+      "run_id": "20261224-resnet18-vk-fin-cold-r1",
+      "summary": {
+        "model": "resnet18",
+        "backend": "vulkan",
+        "threads": 8,
+        "warmup": 300,
+        "warmup_sec": 0.0,
+        "measure_sec": 0.0,
+        "count": 500,
+        "mean_ms": 1.0158,
+        "min_ms": 0.848,
+        "max_ms": 1.538,
+        "sd_ms": 0.1526,
+        "p50_ms": 0.946
+      },
+      "telemetry": {
+        "gpu_temp_c_last60_mean": 62.33,
+        "gpu_power_w_last60_mean": 17.71,
+        "gpu_clock_graphics_mhz_last60_mean": 1595.0,
+        "gpu_util_pct_last60_mean": 44.0
+      },
+      "manifest": {
+        "schema_version": "0.1",
+        "protocol_version": "1.0",
+        "run_id": "20261224-resnet18-vk-fin-cold-r1",
+        "started_at_utc": "2026-12-24T04:29:41.015Z",
+        "finished_at_utc": "2026-12-24T04:29:43.114Z",
+        "duration_s": 2.093,
+        "command": [
+          "D:\\caozuoxitong\\ncnn-study\\runner\\build\\nninsight_runner.exe",
+          "--model",
+          "resnet18",
+          "--backend",
+          "vulkan",
+          "--threads",
+          "8",
+          "--warmup",
+          "300",
+          "--loops",
+          "500"
+        ],
+        "cwd": "D:\\caozuoxitong\\ncnn-study",
+        "exit_code": 0,
+        "timed_out": false,
+        "error": null,
+        "safety": {
+          "max_temp_c": 89.0,
+          "aborted": false,
+          "temp_exceeded": false,
+          "peak_temp_c": 66.0
+        },
+        "host": {
+          "hostname": "LAPTOP-G21DF2AN",
+          "platform": "Windows-11-10.0.26100-SP0",
+          "python": "3.12.14"
+        },
+        "telemetry": {
+          "method": "nvidia-smi",
+          "interval_s": 1.0,
+          "samples": 3,
+          "errors": 0,
+          "last_error": null,
+          "gpu_index": 0,
+          "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "gpu_driver": null,
+          "temp_c_min": 60.0,
+          "temp_c_max": 66.0,
+          "power_w_min": 4.52,
+          "power_w_max": 32.6,
+          "first_sample": {
+            "run_id": "20261224-resnet18-vk-fin-cold-r1",
+            "t_s": 0.046,
+            "wall_time_utc": "2026-12-24T04:29:41.062Z",
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+            "gpu_temp_c": 60.0,
+            "gpu_power_w": 4.52,
+            "gpu_util_pct": 28.0,
+            "gpu_clock_graphics_mhz": 210.0,
+            "gpu_clock_memory_mhz": 405.0,
+            "gpu_mem_used_mb": 838.0,
+            "clock_event_reasons_hex": "0x0000000000000001"
+          },
+          "last_sample": {
+            "run_id": "20261224-resnet18-vk-fin-cold-r1",
+            "t_s": 2.093,
+            "wall_time_utc": "2026-12-24T04:29:43.114Z",
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+            "gpu_temp_c": 66.0,
+            "gpu_power_w": 32.6,
+            "gpu_util_pct": 70.0,
+            "gpu_clock_graphics_mhz": 2685.0,
+            "gpu_clock_memory_mhz": 8001.0,
+            "gpu_mem_used_mb": 767.0,
+            "clock_event_reasons_hex": "0x0000000000000001"
+          }
+        },
+        "files": {
+          "stdout": "stdout.log",
+          "stderr": "stderr.log",
+          "telemetry": "telemetry.csv"
+        },
+        "notes": {
+          "phase": "cold_clock_settled",
+          "pre_temp_c": "60.0",
+          "start_target_met": "True",
+          "cool_wait_s": "0.0",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "timer_protocol": "warmup300_loops500"
+        },
+        "parsed": {
+          "kind": "vision",
+          "rows": 1,
+          "params": {},
+          "runner_summary": {
+            "model": "resnet18",
+            "backend": "vulkan",
+            "threads": 8,
+            "warmup": 300,
+            "warmup_sec": 0.0,
+            "measure_sec": 0.0,
+            "count": 500,
+            "mean_ms": 1.0158,
+            "min_ms": 0.848,
+            "max_ms": 1.538,
+            "sd_ms": 0.1526,
+            "p50_ms": 0.946
+          },
+          "file": "parsed.csv",
+          "columns": [
+            "model",
+            "min_ms",
+            "max_ms",
+            "avg_ms"
+          ]
+        }
+      }
+    },
+    {
+      "run_id": "20261224-resnet18-vk-fin-cold-r2",
+      "summary": {
+        "model": "resnet18",
+        "backend": "vulkan",
+        "threads": 8,
+        "warmup": 300,
+        "warmup_sec": 0.0,
+        "measure_sec": 0.0,
+        "count": 500,
+        "mean_ms": 1.0183,
+        "min_ms": 0.843,
+        "max_ms": 1.481,
+        "sd_ms": 0.1543,
+        "p50_ms": 0.951
+      },
+      "telemetry": {
+        "gpu_temp_c_last60_mean": 63.0,
+        "gpu_power_w_last60_mean": 20.21,
+        "gpu_clock_graphics_mhz_last60_mean": 1645.0,
+        "gpu_util_pct_last60_mean": 15.33
+      },
+      "manifest": {
+        "schema_version": "0.1",
+        "protocol_version": "1.0",
+        "run_id": "20261224-resnet18-vk-fin-cold-r2",
+        "started_at_utc": "2026-12-24T04:29:48.330Z",
+        "finished_at_utc": "2026-12-24T04:29:50.426Z",
+        "duration_s": 2.094,
+        "command": [
+          "D:\\caozuoxitong\\ncnn-study\\runner\\build\\nninsight_runner.exe",
+          "--model",
+          "resnet18",
+          "--backend",
+          "vulkan",
+          "--threads",
+          "8",
+          "--warmup",
+          "300",
+          "--loops",
+          "500"
+        ],
+        "cwd": "D:\\caozuoxitong\\ncnn-study",
+        "exit_code": 0,
+        "timed_out": false,
+        "error": null,
+        "safety": {
+          "max_temp_c": 89.0,
+          "aborted": false,
+          "temp_exceeded": false,
+          "peak_temp_c": 66.0
+        },
+        "host": {
+          "hostname": "LAPTOP-G21DF2AN",
+          "platform": "Windows-11-10.0.26100-SP0",
+          "python": "3.12.14"
+        },
+        "telemetry": {
+          "method": "nvidia-smi",
+          "interval_s": 1.0,
+          "samples": 3,
+          "errors": 0,
+          "last_error": null,
+          "gpu_index": 0,
+          "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "gpu_driver": null,
+          "temp_c_min": 61.0,
+          "temp_c_max": 66.0,
+          "power_w_min": 6.87,
+          "power_w_max": 37.57,
+          "first_sample": {
+            "run_id": "20261224-resnet18-vk-fin-cold-r2",
+            "t_s": 0.047,
+            "wall_time_utc": "2026-12-24T04:29:48.374Z",
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+            "gpu_temp_c": 61.0,
+            "gpu_power_w": 6.87,
+            "gpu_util_pct": 20.0,
+            "gpu_clock_graphics_mhz": 360.0,
+            "gpu_clock_memory_mhz": 810.0,
+            "gpu_mem_used_mb": 747.0,
+            "clock_event_reasons_hex": "0x0000000000000001"
+          },
+          "last_sample": {
+            "run_id": "20261224-resnet18-vk-fin-cold-r2",
+            "t_s": 2.094,
+            "wall_time_utc": "2026-12-24T04:29:50.425Z",
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+            "gpu_temp_c": 66.0,
+            "gpu_power_w": 37.57,
+            "gpu_util_pct": 18.0,
+            "gpu_clock_graphics_mhz": 2685.0,
+            "gpu_clock_memory_mhz": 8001.0,
+            "gpu_mem_used_mb": 747.0,
+            "clock_event_reasons_hex": "0x0000000000000001"
+          }
+        },
+        "files": {
+          "stdout": "stdout.log",
+          "stderr": "stderr.log",
+          "telemetry": "telemetry.csv"
+        },
+        "notes": {
+          "phase": "cold_clock_settled",
+          "pre_temp_c": "61.0",
+          "start_target_met": "True",
+          "cool_wait_s": "5.1",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "timer_protocol": "warmup300_loops500"
+        },
+        "parsed": {
+          "kind": "vision",
+          "rows": 1,
+          "params": {},
+          "runner_summary": {
+            "model": "resnet18",
+            "backend": "vulkan",
+            "threads": 8,
+            "warmup": 300,
+            "warmup_sec": 0.0,
+            "measure_sec": 0.0,
+            "count": 500,
+            "mean_ms": 1.0183,
+            "min_ms": 0.843,
+            "max_ms": 1.481,
+            "sd_ms": 0.1543,
+            "p50_ms": 0.951
           },
           "file": "parsed.csv",
           "columns": [
@@ -890,6 +1180,292 @@
             "max_ms": 5.557,
             "sd_ms": 0.2447,
             "p50_ms": 1.108
+          },
+          "file": "parsed.csv",
+          "columns": [
+            "model",
+            "min_ms",
+            "max_ms",
+            "avg_ms"
+          ]
+        }
+      }
+    },
+    {
+      "run_id": "20261224-resnet18-vk-fin-steady-r1",
+      "summary": {
+        "model": "resnet18",
+        "backend": "vulkan",
+        "threads": 8,
+        "warmup": 10,
+        "warmup_sec": 120.0,
+        "measure_sec": 60.0,
+        "count": 53580,
+        "mean_ms": 1.1183,
+        "min_ms": 0.9,
+        "max_ms": 3.973,
+        "sd_ms": 0.1719,
+        "p50_ms": 1.042
+      },
+      "telemetry": {
+        "gpu_temp_c_last60_mean": 81.38,
+        "gpu_power_w_last60_mean": 43.97,
+        "gpu_clock_graphics_mhz_last60_mean": 2670.0,
+        "gpu_util_pct_last60_mean": 62.81
+      },
+      "manifest": {
+        "schema_version": "0.1",
+        "protocol_version": "1.0",
+        "run_id": "20261224-resnet18-vk-fin-steady-r1",
+        "started_at_utc": "2026-12-24T04:29:55.535Z",
+        "finished_at_utc": "2026-12-24T04:32:56.744Z",
+        "duration_s": 181.219,
+        "command": [
+          "D:\\caozuoxitong\\ncnn-study\\runner\\build\\nninsight_runner.exe",
+          "--model",
+          "resnet18",
+          "--backend",
+          "vulkan",
+          "--threads",
+          "8",
+          "--warmup",
+          "10",
+          "--warmup-sec",
+          "120.0",
+          "--measure-sec",
+          "60.0"
+        ],
+        "cwd": "D:\\caozuoxitong\\ncnn-study",
+        "exit_code": 0,
+        "timed_out": false,
+        "error": null,
+        "safety": {
+          "max_temp_c": 89.0,
+          "aborted": false,
+          "temp_exceeded": false,
+          "peak_temp_c": 82.0
+        },
+        "host": {
+          "hostname": "LAPTOP-G21DF2AN",
+          "platform": "Windows-11-10.0.26100-SP0",
+          "python": "3.12.14"
+        },
+        "telemetry": {
+          "method": "nvidia-smi",
+          "interval_s": 1.0,
+          "samples": 172,
+          "errors": 0,
+          "last_error": null,
+          "gpu_index": 0,
+          "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "gpu_driver": null,
+          "temp_c_min": 61.0,
+          "temp_c_max": 82.0,
+          "power_w_min": 9.15,
+          "power_w_max": 44.32,
+          "first_sample": {
+            "run_id": "20261224-resnet18-vk-fin-steady-r1",
+            "t_s": 0.047,
+            "wall_time_utc": "2026-12-24T04:29:55.571Z",
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+            "gpu_temp_c": 61.0,
+            "gpu_power_w": 9.15,
+            "gpu_util_pct": 20.0,
+            "gpu_clock_graphics_mhz": 375.0,
+            "gpu_clock_memory_mhz": 810.0,
+            "gpu_mem_used_mb": 747.0,
+            "clock_event_reasons_hex": "0x0000000000000001"
+          },
+          "last_sample": {
+            "run_id": "20261224-resnet18-vk-fin-steady-r1",
+            "t_s": 181.219,
+            "wall_time_utc": "2026-12-24T04:32:56.742Z",
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+            "gpu_temp_c": 82.0,
+            "gpu_power_w": 44.16,
+            "gpu_util_pct": 62.0,
+            "gpu_clock_graphics_mhz": 2670.0,
+            "gpu_clock_memory_mhz": 8001.0,
+            "gpu_mem_used_mb": 747.0,
+            "clock_event_reasons_hex": "0x0000000000000001"
+          }
+        },
+        "files": {
+          "stdout": "stdout.log",
+          "stderr": "stderr.log",
+          "telemetry": "telemetry.csv"
+        },
+        "notes": {
+          "phase": "steady",
+          "pre_temp_c": "61.0",
+          "start_target_met": "True",
+          "cool_wait_s": "5.1",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "timer_protocol": "warmup10_soak120_measure60"
+        },
+        "parsed": {
+          "kind": "vision",
+          "rows": 1,
+          "params": {},
+          "runner_summary": {
+            "model": "resnet18",
+            "backend": "vulkan",
+            "threads": 8,
+            "warmup": 10,
+            "warmup_sec": 120.0,
+            "measure_sec": 60.0,
+            "count": 53580,
+            "mean_ms": 1.1183,
+            "min_ms": 0.9,
+            "max_ms": 3.973,
+            "sd_ms": 0.1719,
+            "p50_ms": 1.042
+          },
+          "file": "parsed.csv",
+          "columns": [
+            "model",
+            "min_ms",
+            "max_ms",
+            "avg_ms"
+          ]
+        }
+      }
+    },
+    {
+      "run_id": "20261224-resnet18-vk-fin-steady-r2",
+      "summary": {
+        "model": "resnet18",
+        "backend": "vulkan",
+        "threads": 8,
+        "warmup": 10,
+        "warmup_sec": 120.0,
+        "measure_sec": 60.0,
+        "count": 52234,
+        "mean_ms": 1.147,
+        "min_ms": 0.918,
+        "max_ms": 5.448,
+        "sd_ms": 0.1789,
+        "p50_ms": 1.07
+      },
+      "telemetry": {
+        "gpu_temp_c_last60_mean": 82.67,
+        "gpu_power_w_last60_mean": 44.06,
+        "gpu_clock_graphics_mhz_last60_mean": 2670.0,
+        "gpu_util_pct_last60_mean": 61.44
+      },
+      "manifest": {
+        "schema_version": "0.1",
+        "protocol_version": "1.0",
+        "run_id": "20261224-resnet18-vk-fin-steady-r2",
+        "started_at_utc": "2026-12-24T04:33:57.388Z",
+        "finished_at_utc": "2026-12-24T04:36:58.777Z",
+        "duration_s": 181.39,
+        "command": [
+          "D:\\caozuoxitong\\ncnn-study\\runner\\build\\nninsight_runner.exe",
+          "--model",
+          "resnet18",
+          "--backend",
+          "vulkan",
+          "--threads",
+          "8",
+          "--warmup",
+          "10",
+          "--warmup-sec",
+          "120.0",
+          "--measure-sec",
+          "60.0"
+        ],
+        "cwd": "D:\\caozuoxitong\\ncnn-study",
+        "exit_code": 0,
+        "timed_out": false,
+        "error": null,
+        "safety": {
+          "max_temp_c": 89.0,
+          "aborted": false,
+          "temp_exceeded": false,
+          "peak_temp_c": 83.0
+        },
+        "host": {
+          "hostname": "LAPTOP-G21DF2AN",
+          "platform": "Windows-11-10.0.26100-SP0",
+          "python": "3.12.14"
+        },
+        "telemetry": {
+          "method": "nvidia-smi",
+          "interval_s": 1.0,
+          "samples": 172,
+          "errors": 0,
+          "last_error": null,
+          "gpu_index": 0,
+          "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "gpu_driver": null,
+          "temp_c_min": 65.0,
+          "temp_c_max": 83.0,
+          "power_w_min": 4.79,
+          "power_w_max": 46.07,
+          "first_sample": {
+            "run_id": "20261224-resnet18-vk-fin-steady-r2",
+            "t_s": 0.046,
+            "wall_time_utc": "2026-12-24T04:33:57.436Z",
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+            "gpu_temp_c": 65.0,
+            "gpu_power_w": 4.79,
+            "gpu_util_pct": 32.0,
+            "gpu_clock_graphics_mhz": 210.0,
+            "gpu_clock_memory_mhz": 405.0,
+            "gpu_mem_used_mb": 747.0,
+            "clock_event_reasons_hex": "0x0000000000000001"
+          },
+          "last_sample": {
+            "run_id": "20261224-resnet18-vk-fin-steady-r2",
+            "t_s": 181.39,
+            "wall_time_utc": "2026-12-24T04:36:58.775Z",
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+            "gpu_temp_c": 83.0,
+            "gpu_power_w": 44.24,
+            "gpu_util_pct": 61.0,
+            "gpu_clock_graphics_mhz": 2670.0,
+            "gpu_clock_memory_mhz": 8001.0,
+            "gpu_mem_used_mb": 747.0,
+            "clock_event_reasons_hex": "0x0000000000000001"
+          }
+        },
+        "files": {
+          "stdout": "stdout.log",
+          "stderr": "stderr.log",
+          "telemetry": "telemetry.csv"
+        },
+        "notes": {
+          "phase": "steady",
+          "pre_temp_c": "65.0",
+          "start_target_met": "True",
+          "cool_wait_s": "60.6",
+          "model": "resnet18",
+          "backend": "vulkan",
+          "timer_protocol": "warmup10_soak120_measure60"
+        },
+        "parsed": {
+          "kind": "vision",
+          "rows": 1,
+          "params": {},
+          "runner_summary": {
+            "model": "resnet18",
+            "backend": "vulkan",
+            "threads": 8,
+            "warmup": 10,
+            "warmup_sec": 120.0,
+            "measure_sec": 60.0,
+            "count": 52234,
+            "mean_ms": 1.147,
+            "min_ms": 0.918,
+            "max_ms": 5.448,
+            "sd_ms": 0.1789,
+            "p50_ms": 1.07
           },
           "file": "parsed.csv",
           "columns": [

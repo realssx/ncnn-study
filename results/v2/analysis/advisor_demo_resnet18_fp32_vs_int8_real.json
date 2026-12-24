@@ -1,0 +1,149 @@
+{
+  "schema": "advisor_result_v1",
+  "request": {
+    "model": "resnet18",
+    "latency_max_ms": 2.0,
+    "ppl_max_pct": null,
+    "temp_max_c": 86.0,
+    "min_runs": 5,
+    "preference": "balanced",
+    "latency_metric": "p50"
+  },
+  "status": "recommendation_available",
+  "recommended": "resnet18/vulkan/fp32/t8",
+  "recommendation_note": "Comparative recommendation based on 2 feasible candidates; check CV/outliers and evidence sources.",
+  "evidence_warnings": [
+    "accuracy_not_measured_for_compared_precisions: recommendation uses latency and thermal evidence only; do not claim overall accuracy-optimal."
+  ],
+  "frontier": [
+    {
+      "id": "resnet18/vulkan/fp32/t8",
+      "model": "resnet18",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 1.1380000000000001,
+      "peak_temp_c": 84.53448275862068,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "utility_score": 0.7295
+    },
+    {
+      "id": "resnet18/vulkan/int8/t8",
+      "model": "resnet18",
+      "backend": "vulkan",
+      "precision": "int8",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 1.3248,
+      "peak_temp_c": 82.84482758620689,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "utility_score": 0.794
+    }
+  ],
+  "feasible": [
+    {
+      "id": "resnet18/vulkan/fp32/t8",
+      "model": "resnet18",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 1.1380000000000001,
+      "peak_temp_c": 84.53448275862068,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "utility_score": 0.7295
+    },
+    {
+      "id": "resnet18/vulkan/int8/t8",
+      "model": "resnet18",
+      "backend": "vulkan",
+      "precision": "int8",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 1.3248,
+      "peak_temp_c": 82.84482758620689,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "utility_score": 0.794
+    }
+  ],
+  "pending_or_insufficient": [
+    {
+      "id": "resnet18/cpu/fp32/t8",
+      "model": "resnet18",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": null,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    }
+  ],
+  "excluded": [],
+  "all_considered": [
+    {
+      "id": "resnet18/vulkan/fp32/t8",
+      "model": "resnet18",
+      "backend": "vulkan",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 1.1380000000000001,
+      "peak_temp_c": 84.53448275862068,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "utility_score": 0.7295
+    },
+    {
+      "id": "resnet18/vulkan/int8/t8",
+      "model": "resnet18",
+      "backend": "vulkan",
+      "precision": "int8",
+      "threads": 8,
+      "status": "valid",
+      "latency_metric": "p50",
+      "latency_ms": 1.3248,
+      "peak_temp_c": 82.84482758620689,
+      "accuracy_delta_pct": null,
+      "reasons": [],
+      "utility_score": 0.794
+    },
+    {
+      "id": "resnet18/cpu/fp32/t8",
+      "model": "resnet18",
+      "backend": "cpu",
+      "precision": "fp32",
+      "threads": 8,
+      "status": "pending",
+      "latency_metric": "p50",
+      "latency_ms": null,
+      "peak_temp_c": null,
+      "accuracy_delta_pct": null,
+      "reasons": [
+        "candidate_status=pending",
+        "no_steady_state_evidence"
+      ]
+    }
+  ],
+  "caveats": [
+    "Prototype evidence-gated selection; missing evidence is never imputed.",
+    "Scenario weights are heuristics and must not be read as universal recommendations.",
+    "When evidence_warnings reports accuracy_not_measured_for_compared_precisions, the recommendation is performance/thermal-only and must not be presented as accuracy-optimal.",
+    "qwen3 precision evidence is small self-authored PPL/task/generation pilots, not a standard benchmark."
+  ]
+}

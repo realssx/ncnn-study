@@ -209,6 +209,15 @@ class AdvisorTests(unittest.TestCase):
         self.assertEqual([x["id"] for x in r["frontier"]], ["vgg16/vulkan/fp32/t8"])
         self.assertIn("vgg16/cpu/fp32/t8", {x["id"] for x in r["pending_or_insufficient"]})
 
+    def test_missing_accuracy_warns_performance_only(self):
+        a = self._cand("fp32fast", 3.0, 84.0, None)
+        b = self._cand("int8cool", 4.0, 80.0, None)
+        b["precision"] = "int8"
+        r = advise({"candidates": [a, b]}, model="m", min_runs=5, preference="latency")
+        self.assertEqual(r["status"], "recommendation_available")
+        self.assertEqual(r["recommended"], "fp32fast")
+        self.assertTrue(any("accuracy_not_measured" in w for w in r["evidence_warnings"]))
+
 
 class EvidenceIngestTests(unittest.TestCase):
     def test_generic_ingest_from_real_runs(self):
@@ -222,8 +231,13 @@ class EvidenceIngestTests(unittest.TestCase):
         self.assertAlmostEqual(v["steady"]["p50_ms"], 3.128, places=5)
         self.assertEqual(v["steady"]["throttled_runs"], 5)
         r = by_id["resnet18/vulkan/fp32/t8"]
-        self.assertEqual(r["status"], "exploratory")
-        self.assertEqual(r["steady"]["n_runs"], 3)
+        self.assertEqual(r["status"], "valid")
+        self.assertEqual(r["steady"]["n_runs"], 5)
+        self.assertAlmostEqual(r["steady"]["mean_ms"], 1.21542, places=5)
+        i = by_id["resnet18/vulkan/int8/t8"]
+        self.assertEqual(i["status"], "valid")
+        self.assertEqual(i["steady"]["n_runs"], 5)
+        self.assertAlmostEqual(i["steady"]["mean_ms"], 1.40442, places=5)
         excluded = {a["run_id"]: a for a in pack["ingest_audit"]["steady"] if not a.get("included")}
         self.assertIn("20261223-resnet18-vk-steady-r2", excluded)
         self.assertIn("20261223-resnet18-vk-steady-r3", excluded)

@@ -27,13 +27,13 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 </style></head><body><div class="wrap">
 <header><h1>nninsight · 热稳态评测与配置选型报告</h1>
 <div class="sub">热约束下消费级笔记本 ncnn 多后端推理的热稳态评测与配置选型系统</div>
-<div class="meta">生成时间：2026-12-24 12:25 ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>
+<div class="meta">生成时间：2026-12-24 13:06 ｜ 仓库：github.com/realssx/ncnn-study ｜ 数据快照：2026-12-23 ｜ CPU-only 精度/逐层；GPU 实测为已记录 run</div></header>
 <div class="cards">
 <div class="card"><div class="num">+14.62%</div><div class="lab">vgg16 Vulkan 热稳态均值延迟偏差（冷 2.774 → 热 3.179 ms，n=5/5）</div></div>
 <div class="card"><div class="num">+0.94% / +0.87%</div><div class="lab">qwen3 int8 PPL 相对变化：更大 corpus_v2（738 tokens，seq512 / seq256；各窗口均略高）</div></div>
 <div class="card"><div class="num">26/40 → 27/40</div><div class="lab">qwen3 任务准确率 fp32→int8（两套独立20题合并；+2.5pp，McNemar p=1.0，不显著；v1偏int8、v2偏fp32）</div></div>
 <div class="card"><div class="num">CPU 83/98% · Vulkan 49/80%</div><div class="lab">逐层层和覆盖（resnet18/vgg16；插桩构建，仅相对归因；Vulkan为2026-12-24有效重测）</div></div>
-<div class="card"><div class="num">1 valid → 无比较推荐</div><div class="lab">真实 advisor：vgg16 仅一条有效热稳态候选；qwen3 有精度无稳态速度→evidence不足</div></div>
+<div class="card"><div class="num">resnet18：fp32 推荐（性能/热）</div><div class="lab">首次真实双配置比较：fp32 vs int8均valid n5；balanced→fp32；accuracy未测，不能称整体最优</div></div>
 </div>
 <section id="advisor"><h2>1　证据包与热感知 advisor（真实证据门控）</h2>
 <p class="muted">证据来自 <code>evidence/evidence_pack_v1.json</code>（由 <code>scripts/build_evidence_pack.py</code> 自动扫描 manifest/telemetry/PPL/task 生成，并合并 wishlist 待测项）。只有 valid 且达到最少重复数的候选才进入可行域；单候选不给比较型推荐。</p>
@@ -48,7 +48,8 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <th>PPL Δ%</th>
 <th>任务</th>
 </tr></thead><tbody>
-<tr><td><code>resnet18/vulkan/fp32/t8</code></td><td><span class="badge warn">exploratory</span></td><td>3</td><td>1.2706</td><td>1.1927</td><td>84.53</td><td>—</td><td>—</td></tr>
+<tr><td><code>resnet18/vulkan/fp32/t8</code></td><td><span class="badge ok">valid</span></td><td>5</td><td>1.2154</td><td>1.1380</td><td>84.53</td><td>—</td><td>—</td></tr>
+<tr><td><code>resnet18/vulkan/int8/t8</code></td><td><span class="badge ok">valid</span></td><td>5</td><td>1.4044</td><td>1.3248</td><td>82.84</td><td>—</td><td>—</td></tr>
 <tr><td><code>vgg16/vulkan/fp32/t8</code></td><td><span class="badge ok">valid</span></td><td>5</td><td>3.1794</td><td>3.1280</td><td>86.79</td><td>—</td><td>—</td></tr>
 <tr><td><code>qwen3_0.6b/cpu/fp32/t8</code></td><td><span class="badge pend">pending</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>0.0000%</td><td>26/40</td></tr>
 <tr><td><code>qwen3_0.6b/cpu/int8_block64/t8</code></td><td><span class="badge pend">pending</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>0.9448%</td><td>27/40</td></tr>
@@ -62,13 +63,15 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <th>请求约束</th>
 <th>状态</th>
 <th>recommended</th>
-<th>frontier（唯一实测选项）</th>
+<th>frontier（可行有效选项）</th>
 <th>待测/证据不足</th>
 </tr></thead><tbody>
 <tr><td>vgg16</td><td>lat=3.5 ms, temp=88.0 °C, ppl_max=None%, min_runs=5, pref=balanced</td><td><span class="badge other">single_valid_option_only</span></td><td><code></code></td><td><code>vgg16/vulkan/fp32/t8</code></td><td><code>vgg16/cpu/fp32/t8</code><br><code>vgg16/vulkan/int8/t8</code></td></tr>
+<tr><td>resnet18</td><td>lat=2.0 ms, temp=86.0 °C, ppl_max=None%, min_runs=5, pref=balanced</td><td><span class="badge other">recommendation_available</span></td><td><code>resnet18/vulkan/fp32/t8</code></td><td><code>resnet18/vulkan/fp32/t8</code><br><code>resnet18/vulkan/int8/t8</code></td><td><code>resnet18/cpu/fp32/t8</code></td></tr>
 <tr><td>qwen3_0.6b</td><td>lat=None ms, temp=None °C, ppl_max=1.0%, min_runs=5, pref=accurate</td><td><span class="badge other">insufficient_evidence</span></td><td><code></code></td><td>—</td><td><code>qwen3_0.6b/cpu/fp32/t8</code><br><code>qwen3_0.6b/cpu/int8_block64/t8</code></td></tr>
 </tbody></table>
-<div class="warnbox"><b>当前不能给出的结论：</b>不能声称 Vulkan 比 CPU 快、也不能给出 qwen3 fp32/int8 的最终部署推荐——前者只有一条有效热稳态候选，后者缺热稳态速度；系统选择明确输出不足而不是补造数字。</div>
+<div class="okbox"><b>首次真实比较型推荐（有限定）：</b>resnet18 Vulkan fp32 vs int8（两者均valid n5）在lat≤2ms、temp≤86°C、balanced下→<b>推荐resnet18/vulkan/fp32/t8</b>；fp32 p50 1.138ms/峰值84.53°C，int8 p50 1.3248ms/峰值82.84°C；fp32更快、int8峰值略低，互不支配。输出evidence_warnings=accuracy_not_measured_for_compared_precisions：<b>推荐仅基于延迟/热，resnet18精度未测，不能称整体准确率最优。</b></div>
+<div class="warnbox"><b>当前仍不能给出的结论：</b>不能声称Vulkan一定比CPU快（CPU热稳态候选仍缺）；vgg16只有一条valid热稳态候选，仍输出single_valid_option_only；qwen3有PPL/任务但缺热稳态速度→insufficient_evidence；resnet18比较只限性能/热，不能宣称精度最优。</div>
 </section>
 <section id="vgg16"><h2>2　vgg16 Vulkan：冷机（clock-settled）vs 热稳态（主阳性结果）</h2>
 <p class="muted">同机、同 Vulkan-enabled ncnn 构建、同自研 runner；冷机 warmup300+loops500，热稳态 warmup10+soak120s+measure60s；每 run 的窗口均值作为一个观测。</p>
@@ -202,11 +205,11 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 </svg></div>
 <p class="tag">图：5 条独立稳态 run 的温度/功耗/图形时钟曲线（<code>vgg16-vk-steady-telemetry.svg</code>）；虚线为各 run 首次 0x20 时刻。</p>
 <p class="tag">来源：<code>results/v2/analysis/vgg16-vk-thermal-comparison.{md,json}</code>；run：<code>results/v2/20261223-vgg16-vk-*</code>、<code>20261223-pilot-vgg16-vulkan-*</code>。</p></section>
-<section id="resnet"><h2>3　resnet18 探索性 pilot（重要反例，不纳入最终结论）</h2>
-<div class="warnbox"><b>为什么单独标出：</b>n=3/3、起温66°C、一条稳态含 138.46ms 离群；平均延迟也升高但 <b>没有任何 0x20</b>，机制未能归因于软件热降频；早期起温72/74°C的稳态 run 已作为 confounded 排除，另有被用户中断的无 manifest run 标为 INCOMPLETE。</div>
+<section id="resnet"><h2>3　resnet18 Vulkan：fp32 5冷+5稳态补全，int8 同模型对比</h2>
+<div class="warnbox"><b>重要修正与边界：</b>2026-12-24把fp32从3+3补到<b>5冷+5稳态</b>后，均值仍高但原先3+3的“完全分离”不再成立（稳态最小1.1183ms < 冷机最大1.1407ms），CV增大到5.52%/7.06%；<b>5条稳态仍全部没有0x20</b>，机制未定，不能把vgg16的0x20因果外推。早期72/74°C起温confounded与被中断INCOMPLETE仍排除。</div>
 <table class="">
 <thead><tr>
-<th>组</th>
+<th>fp32组</th>
 <th>n</th>
 <th>各 run 均值 ms</th>
 <th>组均值 ms</th>
@@ -214,11 +217,26 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 <th>CV</th>
 <th>p50 组均值 ms</th>
 </tr></thead><tbody>
-<tr><td>冷机</td><td>3</td><td>1.1295, 1.0912, 1.1407</td><td>1.12047</td><td>0.02596</td><td>2.32%</td><td>1.02433</td></tr>
-<tr><td>可用稳态</td><td>3</td><td>1.2698, 1.3267, 1.2153</td><td>1.27060</td><td>0.05570</td><td>4.38%</td><td>1.19267</td></tr>
+<tr><td>冷机</td><td>5</td><td>1.1295, 1.0912, 1.1407, 1.0158, 1.0183</td><td>1.07910</td><td>0.05955</td><td>5.52%</td><td>0.99400</td></tr>
+<tr><td>热稳态</td><td>5</td><td>1.2698, 1.3267, 1.2153, 1.1183, 1.1470</td><td>1.21542</td><td>0.08581</td><td>7.06%</td><td>1.13800</td></tr>
 </tbody></table>
-<p class="muted">均值差 <b>+13.40%</b>、run 级 p50 均值差 +16.43%；稳态末60s温度 81.14–84.53°C、功耗 42.42–47.75W、利用率约 59–64%、无 0x20。可能来自 boost 时钟随温度下降、CPU 提交/调度或未吃满 GPU；不能把 vgg16 的 +14.62% 与 0x20 机制外推。</p>
-<p class="tag">来源：<code>results/v2/analysis/resnet18-vk-thermal-comparison.{md,json}</code>。</p></section>
+<p class="muted">fp32均值差 <b>+0.13632 ms（+12.63%）</b>、run级p50均差+14.49%；稳态末60s温度约81.14–84.53°C、功耗42.42–47.75W，无0x20。新增两条稳态均值较低（1.1183/1.1470），使分布重叠；不能只引用3+3时的+13.40%与“样本完全分离”。</p>
+<h3>resnet18_int8 · Vulkan（2026-12-24新测，5冷+5稳态；ncnn内嵌模型）</h3>
+<table class="">
+<thead><tr>
+<th>int8组</th>
+<th>n</th>
+<th>各 run 均值 ms</th>
+<th>组均值 ms</th>
+<th>SD ms</th>
+<th>CV</th>
+<th>p50 组均值 ms</th>
+</tr></thead><tbody>
+<tr><td>冷机</td><td>5</td><td>1.2790, 1.2637, 1.2645, 1.3351, 1.2891</td><td>1.28628</td><td>0.02928</td><td>2.28%</td><td>1.20640</td></tr>
+<tr><td>热稳态</td><td>5</td><td>1.4116, 1.3930, 1.3993, 1.4058, 1.4124</td><td>1.40442</td><td>0.00827</td><td>0.59%</td><td>1.32480</td></tr>
+</tbody></table>
+<p class="muted">int8冷→热：<b>+0.11814 ms（+9.18%）</b>，p50 +9.81%；稳态末60s温度约82.09–82.84°C、功耗42.19–42.53W、时钟2670MHz、全无0x20。与fp32稳态均值1.21542 ms相比，int8稳态1.40442 ms<b>反而高约15.55%</b>（冷机也高约19.20%）——在这个模型/RTX4060 Vulkan配置上int8没有带来速度收益；<b>resnet18任务精度未测</b>，不能做精度结论。</p>
+<p class="tag">来源：<code>results/v2/analysis/resnet18-vk-thermal-comparison.{md,json}</code>、<code>resnet18-int8-vk-thermal-comparison.{md,json}</code>；run_id见JSON；新增补测：fp32 <code>20261224-resnet18-vk-fin-*</code>，int8 <code>20261224-resnet18-int8-vk-*</code>。</p></section>
 <section id="repeat"><h2>4　CPU 基线跨 run 重复性（先证明测量本身有噪声）</h2>
 <p class="muted">同一台机 CPU threads=8，benchncnn 35 个模型各 5 次；比较 loop_count=2 与 loop_count=10 的每模型 avg_ms 跨 run CV。</p>
 <table class="">
@@ -356,10 +374,10 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
 </ul>
 <ul>
 <li>主阳性结果仅一台 RTX 4060 Laptop 上 vgg16 的 5冷+5稳态（+14.62%）；不能外推所有模型/机型/室温。</li>
-<li>resnet18 仅探索性 n=3/3 且无 0x20、含离群；机制未定，不纳入最终结论。</li>
+<li>resnet18 fp32已补全5+5（均值+12.63%，但分布不再完全分离、CV5.52%/7.06%）；新增int8 5+5（冷→热+9.18%），两者均无0x20；int8稳态1.40442ms比fp32 1.21542ms慢约15.55%，不能说int8更快；resnet18精度未测、机制未定。</li>
 <li>逐层 profiling 均为NCNN_BENCHMARK插桩构建、仅相对归因；Vulkan已于2026-12-24冷却后补到resnet18/vgg16有效重测（主表r2），vgg16 r1显示端到端host长尾；12-23污染run仍REJECTED。</li>
 <li>精度：实际 int8 只有 block64 变体；348-token v1、738-token v2、两套独立20题任务（共40题）与3条生成样例均为自撰小样本，无标准任务集/重复置信区间；v1 PPL方向翻转、v2 PPL小幅一致升高约0.9%，v1/v2任务方向翻转、合并+2.5pp不显著，不能下“无损/更准”结论。</li>
-<li>真实 advisor 目前只能给单候选/证据不足（pending CPU 热稳态、多后端、vgg16 精度等）；尚未有真实 ≥2 可行候选的比较推荐；权重为启发式。</li>
+<li>真实advisor首次给出resnet18 fp32 vs int8比较型推荐（balanced→fp32；性能/热only，accuracy未测，不能称整体最优）；vgg16仍只有单条valid、CPU热稳态候选仍缺、qwen3有精度无稳态速度故仍insufficient；权重为启发式。</li>
 </ul>
 <div class="note"><b>下一步：</b>已补有效Vulkan逐层profiling；继续补 CPU 热稳态/多后端候选、标准任务/重复精度与生成样例，更新答辩PPT/视频中的旧“Vulkan未完成”表述；按官方模板填正式申报书/团队信息。官方报名/提交状态未定，不承诺获奖。</div>
 </section>

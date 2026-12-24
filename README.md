@@ -26,9 +26,10 @@
 
 热稳态均值高 **+0.40550ms（+14.62%）**；5条稳态均值全部高于5条冷机最大值（样本完全分离）。稳态末60s温度均值 86.26–86.79°C、功耗 58.57–62.95W、图形时钟 2318.95–2494.21MHz；`0x20`（SW Thermal Slowdown）首次 81.97–108.52s（在warmup内），5/5出现。冷机末温约70–71°C、无0x20。证据：[`results/v2/analysis/vgg16-vk-thermal-comparison.md`](results/v2/analysis/vgg16-vk-thermal-comparison.md)、[`vgg16-vk-steady-telemetry.svg`](results/v2/analysis/vgg16-vk-steady-telemetry.svg)（5条稳态遥测曲线）。
 
-### 2.2 反例与边界：resnet18 探索性、Vulkan profiling 拒绝
+### 2.2 反例与边界：resnet18完整5+5（fp32/int8）、Vulkan profiling 有效重测
 
-- **resnet18 Vulkan 探索性 pilot（n=3/3，不纳入最终结论）**：冷 1.12047ms → 可用稳态 1.27060ms（均值 +13.40%，p50 +16.43%），但稳态末60s仅 81.14–84.53°C、42.42–47.75W、利用率59–64%，**没有0x20**；一条稳态含138.46ms长尾离群。早期15s冷却窗口把72/74°C误判平台→已改30s窗口并标 confounded；被中断无manifest的run标 INCOMPLETE。**不能说resnet18与vgg16同机制，不把+14.62%外推。**
+- **resnet18 Vulkan fp32 已补全5冷+5稳态（2026-12-24新增2冷+2稳态）**：冷机 **1.07910ms**（SD0.05955/CV5.52%）→稳态 **1.21542ms**（SD0.08581/CV7.06%），均值 **+0.13632ms/+12.63%**，run级p50 +14.49%（0.994→1.138ms）；**5条稳态仍全部无0x20**（末60s温度约81.14–84.53°C、42.42–47.75W、利用率约59–64%）；一条旧稳态含138.46ms长尾。**重要修正：补数后稳态最小值1.1183<冷机最大值1.1407，原3+3“完全分离”不再成立、CV增大；均值仍更高但分布重叠，机制未定，不能把vgg16的0x20因果外推。**
+- **resnet18_int8 Vulkan 也完成5冷+5稳态（2026-12-24新测，ncnn内嵌模型）**：冷机 **1.28628ms**（SD0.02928/CV2.28%）→稳态 **1.40442ms**（SD0.00827/CV0.59%），均值 **+0.11814ms/+9.18%**，p50 +9.81%；稳态末60s温度82.09–82.84°C、功耗42.19–42.53W、时钟2670MHz、**全无0x20**。**它比fp32稳态1.21542ms慢约15.55%（冷机也慢约19.2%）——此模型/RTX4060 Vulkan配置上int8没有速度收益；resnet18任务精度未测。**
 - **Vulkan profiling 2026-12-23污染尝试已 REJECTED**：开跑首条遥测已86°C/0x20且外部GPU进程占用；warmup=0把shader/管线初始化计入（NSUM13.674ms vs GPU层和0.638ms=4.7%）。原始run保留作反例，不用作归因；**2026-12-24已另做有效重测（见2.3）**。
 
 ### 2.3 CPU 重复性与逐层热点（CPU + Vulkan有效重测）
@@ -53,11 +54,12 @@
 
 **结论边界**：v2 PPL 显示 int8 有很小但方向一致的代价（约+0.9%），v1 小语料方向翻转；任务准确率方向随题集翻转、合并40题仅差1题不显著；生成样例仅3条。**不能宣称 int8 无损，也不能宣称更准/显著变差。** 见 [`accuracy/README.md`](accuracy/README.md)、[`qwen3-int8-ppl-v2-pilot.md`](results/v2/analysis/qwen3-int8-ppl-v2-pilot.md)、[`qwen3-task-accuracy-v2-pilot.md`](results/v2/analysis/qwen3-task-accuracy-v2-pilot.md)、[`qwen3-generation-pilot.md`](results/v2/analysis/qwen3-generation-pilot.md)。
 
-### 2.5 热感知 advisor：真实运行仍不强行推荐
+### 2.5 热感知 advisor：首个真实比较型推荐（仅性能/热，accuracy未测）
 
-证据包 `evidence/evidence_pack_v1.json`（通用 ingest + wishlist）当前7候选：仅 `vgg16/vulkan/fp32/t8` 为 valid（n=5），`resnet18/vulkan/fp32/t8` exploratory（n=3），qwen3 有PPL/任务但无稳态速度（pending），CPU/其他未测项 pending。
+证据包 `evidence/evidence_pack_v1.json`（通用 ingest + wishlist）当前8候选：`vgg16/vulkan/fp32/t8` valid n5；`resnet18/vulkan/fp32/t8` valid n5；新增 `resnet18/vulkan/int8/t8` valid n5（`_int8`模型名自动规范为同模型+precision=int8）；qwen3 有PPL/任务但无稳态速度（pending），CPU/其他未测项 pending。
 
 - vgg16 约束 lat≤3.5ms、temp≤88°C、n≥5 → `status=single_valid_option_only`、`recommended=null`；仅列唯一实测选项，pending CPU fp32/Vulkan int8。
+- **resnet18 约束 lat≤2ms、temp≤86°C、n≥5、balanced → `status=recommendation_available`、`recommended=resnet18/vulkan/fp32/t8`**；frontier={fp32 p50 1.138ms/峰值84.53°C，int8 p50 1.3248/峰值82.84°C}；fp32更快、int8峰值略低，互不支配；balanced分数0.7295 vs0.7940。两个都是valid n5。**输出 `evidence_warnings=accuracy_not_measured_for_compared_precisions`：推荐仅基于延迟/热行为，resnet18精度未测，不能称整体准确率最优。** 结果文件 `results/v2/analysis/advisor_demo_resnet18_fp32_vs_int8_real.json`；注意int8在该Vulkan配置上没有速度收益。
 - qwen3 约束 PPL退化≤1%、n≥5 → `status=insufficient_evidence`、`recommended=null`（主证据delta+0.9448%在预算内，但缺热稳态速度/热证据）。
 - 合成fixture只用于测试多候选算法路径（fast_hot vs slow_cool等），**不是实测结果**。
 
@@ -67,10 +69,10 @@
 
 ```powershell
 cd <repo>
-python -m unittest discover -s tests -p "test_nninsight.py"     # 16 tests OK（截至快照）
-python scripts/verify_results.py     # 89项关键数字/状态自检（当前快照）；ALL CHECKS PASSED
-python scripts/demo_offline.py     # 重建证据包(7候选)+两个真实advisor输出+HTML报告；秒级、无需GPU/联网
-# 打开：results/v2/analysis/nninsight_report.html（自包含，12张表+内嵌SVG）
+python -m unittest discover -s tests -p "test_nninsight.py"     # 17 tests OK（截至快照）
+python scripts/verify_results.py     # 106项关键数字/状态自检（当前快照）；ALL CHECKS PASSED
+python scripts/demo_offline.py     # 重建证据包(8候选)+三个真实advisor输出+HTML报告；秒级、无需GPU/联网
+# 打开：results/v2/analysis/nninsight_report.html（自包含，13张表+内嵌SVG）
 ```
 
 直接跑 CLI：
@@ -102,7 +104,7 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 | `accuracy/` | qwen3 PPL/任务/生成评测器、语料/题集、ncnn_llm patch、README |
 | `results/v2/` | 真实run（原始+派生），`analysis/`汇总/图/报告/advisor演示 |
 | `evidence/` | `evidence_pack_v1.json` + `wishlist_v1.json`（未测候选显式pending） |
-| `tests/test_nninsight.py` | 16 tests：解析/统计/守护/profile/advisor/ingest/report |
+| `tests/test_nninsight.py` | 17 tests：解析/统计/守护/profile/advisor/ingest/report |
 | `docs/01-环境搭建.md`、`docs/03-开源作品赛项目宪章.md` | 环境/选题范围/交付物 |
 | `docs/04-实验协议v1.md` | 协议 v1/v1.1：冷机/热稳态/冷却/统计/安全（**现行规则见此处，非旧75°C**) |
 | `docs/05-实验日志.md` | 全时间线实测记录/反例/决策 |
@@ -116,11 +118,11 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 
 ## 5. 已知限制 / 未完成（不冒充成果）
 
-1. 主阳性仅一台 i7-14650HX+RTX 4060 Laptop 上 vgg16 的5+5 pilot；resnet18仅探索性3+3且无0x20；无跨日/室温/更多机型。
+1. 单机i7-14650HX+RTX 4060 Laptop；vgg16 fp32 5+5；resnet18 fp32与int8各5+5（均无0x20，机制未定；fp32 5+5补数后分布不再完全分离、CV增大，int8反而更慢且精度未测）；仍无多机型/多室温重复。
 2. 已有 resnet18/vgg16 Vulkan有效逐层重测（2026-12-24，主表r2）及CPU热点；全部为NCNN_BENCHMARK插桩构建、仅相对归因。vgg16 r1出现端到端host长尾，12-23污染run仍REJECTED；尚未做热稳态逐层（只在冷却空闲时测）。
-3. CPU/多后端热稳态候选缺失、无可靠CPU核心温度遥测；真实advisor只有单候选或证据不足，**尚无真实多候选比较推荐**；权重启发式为启发式。
+3. CPU/多后端热稳态候选缺失、无可靠CPU核心温度遥测；真实advisor已有resnet18 fp32 vs int8性能/热比较推荐（accuracy未测、不能称整体最优），vgg16仍单候选、qwen3仍证据不足；权重启发式需敏感性分析。
 4. 精度全是自撰小样本（v1/v2语料、两套20题、3条生成）；无标准任务集、无重复置信区间（仅小样本Wilson/McNemar初算）；实际int8仅block64变体，无int8g32/g128。
-5. 交互式前端/在线演示界面未做；已有随Vulkan有效结果重导出的带合成中文旁白幻灯片视频草稿（327.8s；非实机屏幕录制、非真人配音、TTS未人工听审），真实实机Demo视频仍需按分镜补录；正式申报书需按官方模板填写真实姓名学号/学校/指导教师/日期/签章；**未报名、未获奖**。
+5. 交互式前端/在线演示界面未做；已有随Vulkan有效结果重导出的带合成中文旁白幻灯片视频草稿（369.74s；非实机屏幕录制、非真人配音、TTS未人工听审），真实实机Demo视频仍需按分镜补录；正式申报书需按官方模板填写真实姓名学号/学校/指导教师/日期/签章；**未报名、未获奖**。
 
 ## 6. 上游贡献（真实排障，不以数量为目标）
 
@@ -135,7 +137,7 @@ python -m nninsight profile-report --run-dir results/v2/<profile-run> --out-dir 
 
 ## 7. 产物/证据与许可证
 
-- **报告**：`results/v2/analysis/nninsight_report.html`（自包含、无CDN/JS，12张表+内嵌SVG）；`docs/08`技术底稿；`docs/09`答辩脚本。
+- **报告**：`results/v2/analysis/nninsight_report.html`（自包含、无CDN/JS，13张表+内嵌SVG）；`docs/08`技术底稿；`docs/09`答辩脚本。
 - **精度工具**：`accuracy/` 下 `ppl_eval.cpp`/`task_eval.cpp`/`gen_samples.cpp`、`ncnn_llm_ppl.patch`（本地 ncnn_llm `f2f29e4` 最小扩展：raw tokenizer + all-position logits）；CPU-only；模型只本地读取不随仓库分发。
 - **许可**：本仓库 `LICENSE` MIT；ncnn BSD-3-Clause；pnnx/ncnn_llm/模型/分词器按各自来源/许可；引用第三方内容仅在文档/报告注明。
 - 原始 run 无个人隐私；个人/团队姓名学号、指导教师等只由本人确认后填写。

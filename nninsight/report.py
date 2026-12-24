@@ -53,6 +53,7 @@ def generate_report(root, out_path):
     an = root / "results" / "v2" / "analysis"
     vgg = _load(an / "vgg16-vk-thermal-comparison.json")
     rs = _load(an / "resnet18-vk-thermal-comparison.json")
+    rs_int8 = _load(an / "resnet18-int8-vk-thermal-comparison.json")
     qp = _load(an / "qwen3-int8-ppl-pilot.json")
     qp2 = _load(an / "qwen3-int8-ppl-v2-pilot.json")
     qt = _load(an / "qwen3-task-accuracy-pilot.json")
@@ -61,6 +62,7 @@ def generate_report(root, out_path):
     ev = _load(root / "evidence" / "evidence_pack_v1.json")
     adv_v = _load(an / "advisor_demo_vgg16_real.json")
     adv_q = _load(an / "advisor_demo_qwen3_real.json")
+    adv_r18 = _load(an / "advisor_demo_resnet18_fp32_vs_int8_real.json")
     prof = {m: _load(an / ("profiling-%s-cpu" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
     prof_vk = {m: _load(an / ("profiling-%s-vulkan-r2" % m) / "profile_summary.json") for m in ("resnet18", "vgg16")}
     rep2 = _repeat_stats(an / "cpu-baseline-t8-l2-repeatability.csv")
@@ -108,7 +110,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
         ("+0.94% / +0.87%", "qwen3 int8 PPL 相对变化：更大 corpus_v2（738 tokens，seq512 / seq256；各窗口均略高）"),
         ("26/40 → 27/40", "qwen3 任务准确率 fp32→int8（两套独立20题合并；+2.5pp，McNemar p=1.0，不显著；v1偏int8、v2偏fp32）"),
         ("CPU 83/98% · Vulkan 49/80%", "逐层层和覆盖（resnet18/vgg16；插桩构建，仅相对归因；Vulkan为2026-12-24有效重测）"),
-        ("1 valid → 无比较推荐", "真实 advisor：vgg16 仅一条有效热稳态候选；qwen3 有精度无稳态速度→evidence不足"),
+        ("resnet18：fp32 推荐（性能/热）", "首次真实双配置比较：fp32 vs int8均valid n5；balanced→fp32；accuracy未测，不能称整体最优"),
     ]
     for num, lab in cards:
         add('<div class="card"><div class="num">%s</div><div class="lab">%s</div></div>' % (_e(num), _e(lab)))
@@ -130,7 +132,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
         ])
     add(_table(["候选（model/backend/precision/threads）", "状态", "稳态 n", "均值 ms", "p50 ms", "峰值 °C", "PPL Δ%", "任务"], ev_rows))
     adv_rows = []
-    for a in (adv_v, adv_q):
+    for a in (adv_v, adv_r18, adv_q):
         req = a["request"]
         adv_rows.append([
             _e(req.get("model")), _e("lat=%s ms, temp=%s °C, ppl_max=%s%%, min_runs=%s, pref=%s" % (req.get("latency_max_ms"), req.get("temp_max_c"), req.get("ppl_max_pct"), req.get("min_runs"), req.get("preference"))),
@@ -138,8 +140,9 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
             "<br>".join("<code>%s</code>" % _e(x["id"]) for x in a.get("frontier", [])) or "—",
             "<br>".join("<code>%s</code>" % _e(x["id"]) for x in a.get("pending_or_insufficient", [])) or "—",
         ])
-    add(_table(["真实演示", "请求约束", "状态", "recommended", "frontier（唯一实测选项）", "待测/证据不足"], adv_rows))
-    add('<div class="warnbox"><b>当前不能给出的结论：</b>不能声称 Vulkan 比 CPU 快、也不能给出 qwen3 fp32/int8 的最终部署推荐——前者只有一条有效热稳态候选，后者缺热稳态速度；系统选择明确输出不足而不是补造数字。</div>')
+    add(_table(["真实演示", "请求约束", "状态", "recommended", "frontier（可行有效选项）", "待测/证据不足"], adv_rows))
+    add('<div class="okbox"><b>首次真实比较型推荐（有限定）：</b>resnet18 Vulkan fp32 vs int8（两者均valid n5）在lat≤2ms、temp≤86°C、balanced下→<b>推荐resnet18/vulkan/fp32/t8</b>；fp32 p50 1.138ms/峰值84.53°C，int8 p50 1.3248ms/峰值82.84°C；fp32更快、int8峰值略低，互不支配。输出evidence_warnings=accuracy_not_measured_for_compared_precisions：<b>推荐仅基于延迟/热，resnet18精度未测，不能称整体准确率最优。</b></div>')
+    add('<div class="warnbox"><b>当前仍不能给出的结论：</b>不能声称Vulkan一定比CPU快（CPU热稳态候选仍缺）；vgg16只有一条valid热稳态候选，仍输出single_valid_option_only；qwen3有PPL/任务但缺热稳态速度→insufficient_evidence；resnet18比较只限性能/热，不能宣称精度最优。</div>')
     add("</section>")
 
     # vgg16
@@ -161,15 +164,22 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     add('<p class="tag">来源：<code>results/v2/analysis/vgg16-vk-thermal-comparison.{md,json}</code>；run：<code>results/v2/20261223-vgg16-vk-*</code>、<code>20261223-pilot-vgg16-vulkan-*</code>。</p></section>')
 
     # resnet
-    add('<section id="resnet"><h2>3　resnet18 探索性 pilot（重要反例，不纳入最终结论）</h2>')
-    add('<div class="warnbox"><b>为什么单独标出：</b>n=3/3、起温66°C、一条稳态含 138.46ms 离群；平均延迟也升高但 <b>没有任何 0x20</b>，机制未能归因于软件热降频；早期起温72/74°C的稳态 run 已作为 confounded 排除，另有被用户中断的无 manifest run 标为 INCOMPLETE。</div>')
-    rr = _table(["组", "n", "各 run 均值 ms", "组均值 ms", "SD ms", "CV", "p50 组均值 ms"], [
+    add('<section id="resnet"><h2>3　resnet18 Vulkan：fp32 5冷+5稳态补全，int8 同模型对比</h2>')
+    add('<div class="warnbox"><b>重要修正与边界：</b>2026-12-24把fp32从3+3补到<b>5冷+5稳态</b>后，均值仍高但原先3+3的“完全分离”不再成立（稳态最小1.1183ms < 冷机最大1.1407ms），CV增大到5.52%/7.06%；<b>5条稳态仍全部没有0x20</b>，机制未定，不能把vgg16的0x20因果外推。早期72/74°C起温confounded与被中断INCOMPLETE仍排除。</div>')
+    rr = _table(["fp32组", "n", "各 run 均值 ms", "组均值 ms", "SD ms", "CV", "p50 组均值 ms"], [
         ["冷机", _e(rs["cold"]["n"]), _e(", ".join("%.4f" % x for x in rs["cold"]["run_means_ms"])), _fmt(rs["cold"]["mean_ms"], 5), _fmt(rs["cold"]["sd_ms"], 5), _fmt(rs["cold"]["cv_pct"], 2) + "%", _fmt(rs["cold"].get("p50_mean_ms"), 5)],
-        ["可用稳态", _e(rs["steady"]["n"]), _e(", ".join("%.4f" % x for x in rs["steady"]["run_means_ms"])), _fmt(rs["steady"]["mean_ms"], 5), _fmt(rs["steady"]["sd_ms"], 5), _fmt(rs["steady"]["cv_pct"], 2) + "%", _fmt(rs["steady"].get("p50_mean_ms"), 5)],
+        ["热稳态", _e(rs["steady"]["n"]), _e(", ".join("%.4f" % x for x in rs["steady"]["run_means_ms"])), _fmt(rs["steady"]["mean_ms"], 5), _fmt(rs["steady"]["sd_ms"], 5), _fmt(rs["steady"]["cv_pct"], 2) + "%", _fmt(rs["steady"].get("p50_mean_ms"), 5)],
     ])
     add(rr)
-    add('<p class="muted">均值差 <b>+13.40%</b>、run 级 p50 均值差 +16.43%；稳态末60s温度 81.14–84.53°C、功耗 42.42–47.75W、利用率约 59–64%、无 0x20。可能来自 boost 时钟随温度下降、CPU 提交/调度或未吃满 GPU；不能把 vgg16 的 +14.62% 与 0x20 机制外推。</p>')
-    add('<p class="tag">来源：<code>results/v2/analysis/resnet18-vk-thermal-comparison.{md,json}</code>。</p></section>')
+    add('<p class="muted">fp32均值差 <b>+%s ms（+%s%%）</b>、run级p50均差+%.2f%%；稳态末60s温度约81.14–84.53°C、功耗42.42–47.75W，无0x20。新增两条稳态均值较低（1.1183/1.1470），使分布重叠；不能只引用3+3时的+13.40%%与“样本完全分离”。</p>' % (_fmt(rs["difference"]["ms"], 5), _fmt(rs["difference"]["pct"], 2), (rs["steady"].get("p50_mean_ms") / rs["cold"].get("p50_mean_ms") - 1) * 100))
+    add('<h3>resnet18_int8 · Vulkan（2026-12-24新测，5冷+5稳态；ncnn内嵌模型）</h3>')
+    ri = _table(["int8组", "n", "各 run 均值 ms", "组均值 ms", "SD ms", "CV", "p50 组均值 ms"], [
+        ["冷机", _e(rs_int8["cold"]["n"]), _e(", ".join("%.4f" % x for x in rs_int8["cold"]["run_means_ms"])), _fmt(rs_int8["cold"]["mean_ms"], 5), _fmt(rs_int8["cold"]["sd_ms"], 5), _fmt(rs_int8["cold"]["cv_pct"], 2) + "%", _fmt(rs_int8["cold"].get("p50_mean_ms"), 5)],
+        ["热稳态", _e(rs_int8["steady"]["n"]), _e(", ".join("%.4f" % x for x in rs_int8["steady"]["run_means_ms"])), _fmt(rs_int8["steady"]["mean_ms"], 5), _fmt(rs_int8["steady"]["sd_ms"], 5), _fmt(rs_int8["steady"]["cv_pct"], 2) + "%", _fmt(rs_int8["steady"].get("p50_mean_ms"), 5)],
+    ])
+    add(ri)
+    add('<p class="muted">int8冷→热：<b>+%s ms（+%s%%）</b>，p50 +%.2f%%；稳态末60s温度约82.09–82.84°C、功耗42.19–42.53W、时钟2670MHz、全无0x20。与fp32稳态均值%s ms相比，int8稳态%s ms<b>反而高约%.2f%%</b>（冷机也高约%.2f%%）——在这个模型/RTX4060 Vulkan配置上int8没有带来速度收益；<b>resnet18任务精度未测</b>，不能做精度结论。</p>' % (_fmt(rs_int8["difference"]["ms"], 5), _fmt(rs_int8["difference"]["pct"], 2), (rs_int8["steady"].get("p50_mean_ms") / rs_int8["cold"].get("p50_mean_ms") - 1) * 100, _fmt(rs["steady"]["mean_ms"], 5), _fmt(rs_int8["steady"]["mean_ms"], 5), (rs_int8["steady"]["mean_ms"] / rs["steady"]["mean_ms"] - 1) * 100, (rs_int8["cold"]["mean_ms"] / rs["cold"]["mean_ms"] - 1) * 100))
+    add('<p class="tag">来源：<code>results/v2/analysis/resnet18-vk-thermal-comparison.{md,json}</code>、<code>resnet18-int8-vk-thermal-comparison.{md,json}</code>；run_id见JSON；新增补测：fp32 <code>20261224-resnet18-vk-fin-*</code>，int8 <code>20261224-resnet18-int8-vk-*</code>。</p></section>')
 
     # CPU repeat
     add('<section id="repeat"><h2>4　CPU 基线跨 run 重复性（先证明测量本身有噪声）</h2>')
@@ -259,10 +269,10 @@ footer{color:var(--muted);font-size:12px;margin-top:22px}.tag{font-size:12px;col
     add("<ul>")
     for t in [
         "主阳性结果仅一台 RTX 4060 Laptop 上 vgg16 的 5冷+5稳态（+14.62%）；不能外推所有模型/机型/室温。",
-        "resnet18 仅探索性 n=3/3 且无 0x20、含离群；机制未定，不纳入最终结论。",
+        "resnet18 fp32已补全5+5（均值+12.63%，但分布不再完全分离、CV5.52%/7.06%）；新增int8 5+5（冷→热+9.18%），两者均无0x20；int8稳态1.40442ms比fp32 1.21542ms慢约15.55%，不能说int8更快；resnet18精度未测、机制未定。",
         "逐层 profiling 均为NCNN_BENCHMARK插桩构建、仅相对归因；Vulkan已于2026-12-24冷却后补到resnet18/vgg16有效重测（主表r2），vgg16 r1显示端到端host长尾；12-23污染run仍REJECTED。",
         "精度：实际 int8 只有 block64 变体；348-token v1、738-token v2、两套独立20题任务（共40题）与3条生成样例均为自撰小样本，无标准任务集/重复置信区间；v1 PPL方向翻转、v2 PPL小幅一致升高约0.9%，v1/v2任务方向翻转、合并+2.5pp不显著，不能下“无损/更准”结论。",
-        "真实 advisor 目前只能给单候选/证据不足（pending CPU 热稳态、多后端、vgg16 精度等）；尚未有真实 ≥2 可行候选的比较推荐；权重为启发式。",
+        "真实advisor首次给出resnet18 fp32 vs int8比较型推荐（balanced→fp32；性能/热only，accuracy未测，不能称整体最优）；vgg16仍只有单条valid、CPU热稳态候选仍缺、qwen3有精度无稳态速度故仍insufficient；权重为启发式。",
     ]:
         add("<li>%s</li>" % _e(t))
     add("</ul>")

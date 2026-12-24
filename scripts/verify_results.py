@@ -52,16 +52,27 @@ st_temps = [float(r["telemetry"]["gpu_temp_c_last60_mean"]) for r in vgg["steady
 check(min(st_temps) > 86.2 and max(st_temps) < 86.9, "vgg16 steady last60 temps 86.2-86.9", (min(st_temps), max(st_temps)))
 check(all(81.0 < float(x) < 110.0 for x in steady20), "vgg16 first 0x20 in 81-109s", steady20)
 
-# 2. resnet18 exploratory counterexample
+# 2. resnet18 fp32 complete 5+5 + int8 5+5
 rs = load(AN / "resnet18-vk-thermal-comparison.json")
 rc, rsn = rs["cold"], rs["steady"]
-check(rc["n"] == 3 and rsn["n"] == 3, "resnet18 n=3/3 exploratory", (rc["n"], rsn["n"]))
-check(close(rc["mean_ms"], 1.12047, 1e-4) and close(rsn["mean_ms"], 1.27060, 1e-4), "resnet18 means", (rc["mean_ms"], rsn["mean_ms"]))
-check(close((rsn["mean_ms"] / rc["mean_ms"] - 1) * 100, 13.40, 0.02), "resnet18 mean delta +13.40%", (rsn["mean_ms"] / rc["mean_ms"] - 1) * 100)
-check(close(rc["p50_mean_ms"], 1.02433, 1e-4) and close(rsn["p50_mean_ms"], 1.19267, 1e-4), "resnet18 p50 means", (rc["p50_mean_ms"], rsn["p50_mean_ms"]))
+check(rc["n"] == 5 and rsn["n"] == 5, "resnet18 fp32 complete n=5/5", (rc["n"], rsn["n"]))
+check(close(rc["mean_ms"], 1.07910, 1e-4) and close(rsn["mean_ms"], 1.21542, 1e-4), "resnet18 fp32 means", (rc["mean_ms"], rsn["mean_ms"]))
+check(close((rsn["mean_ms"] / rc["mean_ms"] - 1) * 100, 12.6327, 0.01), "resnet18 fp32 mean delta +12.63%", (rsn["mean_ms"] / rc["mean_ms"] - 1) * 100)
+check(close(rc["cv_pct"], 5.52, 0.02) and close(rsn["cv_pct"], 7.06, 0.02), "resnet18 fp32 CV 5.52%/7.06%", (rc["cv_pct"], rsn["cv_pct"]))
+check(close(rc["p50_mean_ms"], 0.994, 1e-3) and close(rsn["p50_mean_ms"], 1.138, 1e-3), "resnet18 fp32 p50 means", (rc["p50_mean_ms"], rsn["p50_mean_ms"]))
+check(rsn["min_ms"] < rc["max_ms"], "resnet18 fp32 5+5 overlap (no full separation)", (rsn["min_ms"], rc["max_ms"]))
 check(all(r.get("telemetry", {}).get("first_0x20_t_s") is None for r in rs["steady_runs"]), "resnet18 steady has no 0x20")
 check(max(float(r["telemetry"]["gpu_temp_c_last60_mean"]) for r in rs["steady_runs"]) < 85.0, "resnet18 steady temp <85C")
 check(max(float(r["summary"]["max_ms"]) for r in rs["steady_runs"]) > 100.0, "resnet18 residual outlier max_ms >100")
+ri = load(AN / "resnet18-int8-vk-thermal-comparison.json")
+ric, ris = ri["cold"], ri["steady"]
+check(ric["n"] == 5 and ris["n"] == 5, "resnet18 int8 complete n=5/5", (ric["n"], ris["n"]))
+check(close(ric["mean_ms"], 1.28628, 1e-4) and close(ris["mean_ms"], 1.40442, 1e-4), "resnet18 int8 means", (ric["mean_ms"], ris["mean_ms"]))
+check(close(ric["sd_ms"], 0.02928, 1e-4) and close(ris["sd_ms"], 0.00827, 1e-4), "resnet18 int8 SD", (ric["sd_ms"], ris["sd_ms"]))
+check(close((ris["mean_ms"] / ric["mean_ms"] - 1) * 100, 9.1846, 0.01), "resnet18 int8 delta +9.18%", (ris["mean_ms"] / ric["mean_ms"] - 1) * 100)
+check(close(ric["p50_mean_ms"], 1.2064, 1e-3) and close(ris["p50_mean_ms"], 1.3248, 1e-3), "resnet18 int8 p50 means", (ric["p50_mean_ms"], ris["p50_mean_ms"]))
+check(all(r.get("telemetry", {}).get("first_0x20_t_s") is None for r in ri["steady_runs"]), "resnet18 int8 steady has no 0x20")
+check(ris["mean_ms"] > rsn["mean_ms"] * 1.15, "resnet18 int8 slower than fp32 (no speedup)")
 
 # 3. CPU repeatability
 def repeat_stats(name):
@@ -142,9 +153,10 @@ check([x["exact_answer_match"] for x in qg["samples"]] == [True, True, False], "
 # 7. evidence/advisor/report
 ev = load(ROOT / "evidence" / "evidence_pack_v1.json")
 cands = {x["id"]: x for x in ev["candidates"]}
-check(len(cands) == 7, "evidence pack 7 candidates", len(cands))
+check(len(cands) == 8, "evidence pack 8 candidates", len(cands))
 check(cands["vgg16/vulkan/fp32/t8"]["status"] == "valid" and cands["vgg16/vulkan/fp32/t8"]["steady"]["n_runs"] == 5, "evidence vgg16 valid n5")
-check(cands["resnet18/vulkan/fp32/t8"]["status"] == "exploratory" and cands["resnet18/vulkan/fp32/t8"]["steady"]["n_runs"] == 3, "evidence resnet18 exploratory n3")
+check(cands["resnet18/vulkan/fp32/t8"]["status"] == "valid" and cands["resnet18/vulkan/fp32/t8"]["steady"]["n_runs"] == 5, "evidence resnet18 fp32 valid n5")
+check(cands["resnet18/vulkan/int8/t8"]["status"] == "valid" and cands["resnet18/vulkan/int8/t8"]["steady"]["n_runs"] == 5, "evidence resnet18 int8 valid n5")
 qi = cands["qwen3_0.6b/cpu/int8_block64/t8"]
 check(qi["status"] == "pending" and close(qi["accuracy"]["delta_pct"], 0.944818, 1e-4), "evidence qwen int8 pending & PPL delta v2", qi["accuracy"]["delta_pct"])
 check(qi["accuracy"]["task_accuracy"]["correct"] == 27 and qi["accuracy"]["task_accuracy"]["total"] == 40, "evidence qwen int8 task 27/40", qi["accuracy"]["task_accuracy"])
@@ -153,12 +165,16 @@ check("20261223-resnet18-vk-steady-r2" in excluded and "20261223-resnet18-vk-ste
 check(not any("prof" in x for x in excluded), "ingest does not flag profile runs as steady exclusions")
 adv_v = load(AN / "advisor_demo_vgg16_real.json")
 adv_q = load(AN / "advisor_demo_qwen3_real.json")
+adv_r18 = load(AN / "advisor_demo_resnet18_fp32_vs_int8_real.json")
 check(adv_v["status"] == "single_valid_option_only" and adv_v["recommended"] is None, "advisor vgg16 single_valid no rec", adv_v["status"])
 check(adv_q["status"] == "insufficient_evidence" and adv_q["recommended"] is None, "advisor qwen insufficient no rec", adv_q["status"])
+check(adv_r18["status"] == "recommendation_available" and adv_r18["recommended"] == "resnet18/vulkan/fp32/t8", "advisor real resnet18 recommendation fp32", adv_r18.get("recommended"))
+check({x["id"] for x in adv_r18["frontier"]} == {"resnet18/vulkan/fp32/t8", "resnet18/vulkan/int8/t8"}, "advisor real resnet18 frontier two valid candidates")
+check(any("accuracy_not_measured" in w for w in adv_r18.get("evidence_warnings", [])), "advisor real resnet18 performance/thermal-only warning", adv_r18.get("evidence_warnings"))
 html = (AN / "nninsight_report.html").read_text(encoding="utf-8")
-for needle in ("+14.62%", "3.17942", "48.706732", "49.166922", "26/40", "27/40", "single_valid_option_only", "insufficient_evidence", "<svg"):
+for needle in ("+14.62%", "3.17942", "48.706732", "49.166922", "26/40", "27/40", "single_valid_option_only", "insufficient_evidence", "1.21542", "1.40442", "1.28628", "accuracy_not_measured_for_compared_precisions", "<svg"):
     check(needle in html, "report contains " + needle)
-check(html.count("<table") == 12, "report has 12 tables", html.count("<table"))
+check(html.count("<table") == 13, "report has 13 tables", html.count("<table"))
 
 print("verify_results snapshot 2026-12-23 + 2026-12-24 Vulkan profiling: %d checks passed, %d failed" % (passed, len(failed)))
 if failed:
